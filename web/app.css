@@ -1,0 +1,28 @@
+:root { color-scheme: dark; --bg: #14161a; --bar: #1c1f25; --ink: #e8e6e1; --dim: #9a978f; --accent: #e0a43a; --line: #2c3038; }
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; display: flex; flex-direction: column; }
+.bar { display: flex; align-items: center; gap: 16px; padding: 8px 14px; background: var(--bar); border-bottom: 1px solid var(--line); flex: none; }
+.title { font-weight: 600; letter-spacing: .01em; white-space: nowrap; }
+.year { color: var(--dim); font-weight: 400; margin-left: 6px; font-variant-numeric: tabular-nums; }
+.status { color: var(--dim); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tools { display: flex; gap: 6px; }
+button { font: inherit; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 6px; padding: 5px 11px; cursor: pointer; }
+button:hover { border-color: #4a505c; background: #23272f; }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #1a1408; font-weight: 600; padding: 9px 26px; font-size: 15px; }
+button.primary:hover { background: #ecb552; border-color: #ecb552; }
+main { flex: 1; min-height: 0; padding: 12px; }
+.fit { width: 100%; height: 100%; container-type: size; display: flex; align-items: center; justify-content: center; }
+.stage { position: relative; aspect-ratio: 4 / 3; width: min(100cqw, 100cqh * 4 / 3); flex: none; background: #000; outline: none; box-shadow: 0 0 0 1px var(--line), 0 12px 40px rgba(0,0,0,.5); user-select: none; -webkit-user-select: none; touch-action: none; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.vlayer { position: absolute; inset: 0; pointer-events: none; }
+.vlayer video { position: absolute; object-fit: fill; background: #000; }
+.overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(12,13,16,.86); z-index: 5; cursor: default; }
+.overlay.hidden { display: none; }
+.card { text-align: center; max-width: 420px; padding: 24px; }
+.card h1 { font-size: 26px; font-weight: 600; margin: 0 0 8px; }
+.card p { margin: 0 0 20px; color: var(--dim); }
+.card .fine { font-size: 12px; margin: 20px 0 0; }
+:fullscreen .bar { display: none; }
+:fullscreen main { padding: 0; }

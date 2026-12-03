@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aspects of Electrosurgery (1998)</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="bar">
+  <div class="title">Aspects of Electrosurgery <span class="year">1998</span></div>
+  <div class="status" id="status" aria-live="polite"></div>
+  <nav class="tools">
+    <button id="btnMenu" title="Go to the main menu">Menu</button>
+    <button id="btnMute" title="Mute or unmute sound" aria-pressed="false">Sound on</button>
+    <button id="btnFull" title="Toggle full screen">Full screen</button>
+  </nav>
+</header>
+<main>
+ <div class="fit">
+  <div class="stage" id="stage" tabindex="0">
+    <canvas width="640" height="480"></canvas>
+    <div class="vlayer"></div>
+    <div class="overlay" id="startOverlay">
+      <div class="card">
+        <h1>Aspects of Electrosurgery</h1>
+        <p>An interactive CD-ROM from 1998, rebuilt to run in the browser.</p>
+        <button id="btnStart" class="primary">Start</button>
+        <p class="fine">Originally produced by Medical Engineering, The Toronto Hospital.</p>
+      </div>
+    </div>
+    <div class="overlay hidden" id="msgOverlay"><div class="card"><p id="msgText"></p><button id="msgOk" class="primary">OK</button></div></div>
+  </div>
+ </div>
+</main>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
