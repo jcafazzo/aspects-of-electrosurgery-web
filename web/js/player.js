@@ -417,7 +417,7 @@ export class Player {
         this.focusCh = 0;
         if (top && this.isEditable(top)) { this.focusCh = top; this.dirty = true; }
         // moveable sprites
-        const mv = this.topMoveable(ev.x, ev.y);
+        const mv = this.topMoveable(ev.x, ev.y) || (ev.touch ? this.nearMoveable(ev.x, ev.y, 24) : 0);
         if (mv) { const sp = this.sprites[mv]; this.drag = { ch: mv, dx: ev.x - sp.x, dy: ev.y - sp.y }; }
         this.waitClick = false;
         if (await this.run(this.sendInputEvent('mousedown', ch))) inp.latch = 0;
@@ -445,6 +445,19 @@ export class Player {
       if (this.inSprite(ch, x, y)) return sp.moveable ? ch : 0;
     }
     return 0;
+  }
+  // Fingers are less precise than a mouse: pick up a small draggable sprite (slider knob) near the touch.
+  nearMoveable(x, y, slop) {
+    let best = 0, bd = Infinity;
+    for (let ch = NCH; ch >= 1; ch--) {
+      const sp = this.sprites[ch];
+      if (!sp.member || !sp.visible || !sp.moveable) continue;
+      const r = this.spriteRect(ch);
+      if (r.r - r.l > 60 || r.b - r.t > 60) continue;
+      const dx = Math.max(r.l - x, 0, x - r.r), dy = Math.max(r.t - y, 0, y - r.b), d = Math.hypot(dx, dy);
+      if (d <= slop && d < bd) { bd = d; best = ch; }
+    }
+    return best;
   }
   isEditable(ch) {
     const sp = this.sprites[ch]; const m = this.movie.members.get(sp.member);
@@ -558,7 +571,7 @@ export class Player {
       case 'mousedown':
         // latch very short clicks so scripts that poll "the mouseDown" still see them
         if (inp.down) return 1;
-        if (inp.latch && this.host.now() - inp.latch < 300) { inp.latch = 0; return 1; }
+        if (inp.latch && this.host.now() - inp.latch < 1200) { inp.latch = 0; return 1; }
         return 0;
       case 'stilldown': return inp.down ? 1 : 0;
       case 'mouseup': return inp.down ? 0 : 1;

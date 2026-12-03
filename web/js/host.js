@@ -53,27 +53,50 @@ export class BrowserHost {
     this.renderQueued = false;
     this.muted = !!opts.muted;
     const self = this;
-    this.audioEls = {};
+    this.audioEls = {};   // ch -> active element
+    this.audioPool = {};  // ch -> reusable element (unlocked on the Start tap)
+    this.videoPool = [];
+    const SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
+    this.unlock = () => {
+      for (let ch = 1; ch <= 4; ch++) {
+        const a = self.audioPool[ch] || (self.audioPool[ch] = new Audio()); a.preload = 'auto';
+        if (!self.audioEls[ch]) { a.src = SILENT; a.play().then(() => { if (!self.audioEls[ch]) a.pause(); }).catch(() => {}); }
+      }
+      while (self.videoPool.length < 2) {
+        const el = document.createElement('video'); el.playsInline = true; el.setAttribute('playsinline', ''); el.setAttribute('webkit-playsinline', '');
+        el.play().catch(() => {}); // marks the element as user-activated; no source yet
+        self.videoPool.push(el);
+      }
+    };
     this.audio = {
       play(ch, url, o) {
         this.stop(ch);
-        const a = new Audio(url); a.loop = !!o.loop; a.volume = Math.max(0, Math.min(1, o.volume ?? 1)); a.muted = self.muted;
+        const a = self.audioPool[ch] || (self.audioPool[ch] = new Audio());
+        a.loop = !!o.loop; a.volume = Math.max(0, Math.min(1, o.volume ?? 1)); a.muted = self.muted;
+        a.src = url; a._tok = (a._tok || 0) + 1; a._failed = false;
         self.audioEls[ch] = a; a._started = performance.now(); a._dur = o.dur || 0;
-        a.play().catch(() => { a._failed = true; });
+        const tok = a._tok;
+        a.play().catch(() => { if (a._tok === tok) { a._failed = true; self.blocked = true; } });
       },
-      stop(ch) { const a = self.audioEls[ch]; if (a) { a.pause(); a.src = ''; delete self.audioEls[ch]; } },
+      stop(ch) { const a = self.audioEls[ch]; if (a) { a._tok = (a._tok || 0) + 1; a.pause(); delete self.audioEls[ch]; } },
       busy(ch) { const a = self.audioEls[ch]; if (!a) return false; if (a._failed) return performance.now() - a._started < a._dur * 1000; return !a.ended && !(a.paused && a.currentTime > 0); },
       setVolume(ch, v) { const a = self.audioEls[ch]; if (a) a.volume = Math.max(0, Math.min(1, v)); },
       fade(ch, to, ms) {
         const a = self.audioEls[ch]; if (!a) return;
-        const from = a.volume, t0 = performance.now();
-        const step = () => { if (self.audioEls[ch] !== a) return; const k = Math.min(1, (performance.now() - t0) / Math.max(1, ms)); a.volume = Math.max(0, Math.min(1, from + (to - from) * k)); if (k < 1) requestAnimationFrame(step); else if (to === 0) self.audio.stop(ch); };
+        const from = a.volume, t0 = performance.now(), tok = a._tok;
+        const step = () => { if (self.audioEls[ch] !== a || a._tok !== tok) return; const k = Math.min(1, (performance.now() - t0) / Math.max(1, ms)); a.volume = Math.max(0, Math.min(1, from + (to - from) * k)); if (k < 1) requestAnimationFrame(step); else if (to === 0) self.audio.stop(ch); };
         step();
       },
     };
+    // If the browser refused to start media without a tap, the next tap resumes it.
+    this.resumeBlocked = () => {
+      if (!self.blocked) return; self.blocked = false;
+      for (const a of Object.values(self.audioEls)) if (a._failed) { a._failed = false; a.play().catch(() => { a._failed = true; }); }
+      for (const v of self.videos.values()) if (v.wantPlay && v.el.paused && !v.el.ended) { v.el.muted = self.muted; v.el.play().catch(() => {}); }
+    };
     this.video = {
       state(p, ch) { const v = self.videos.get(ch); if (!v) return null; const el = v.el; const d = isFinite(el.duration) ? el.duration : (self.durations.get(v.file) || 0); const dt = self.origTicks[String(v.file).replace(/^.*\//, '').replace(/\.\w+$/, '').toUpperCase()] || Math.round(d * 60); const atEnd = el.ended || (d > 0 && el.currentTime >= d - 0.05); return { time: el.currentTime, duration: d, rate: el.paused || el.ended ? 0 : 1, ended: el.ended, durTicks: dt, ticks: atEnd ? dt : Math.min(dt, Math.round(el.currentTime * 60)) }; },
-      setRate(p, ch, r) { const v = self.ensureVideo(p, ch); if (!v) return; if (r > 0) { v.wantPlay = true; v.el.play().catch(() => {}); } else { v.wantPlay = false; v.el.pause(); } },
+      setRate(p, ch, r) { const v = self.ensureVideo(p, ch); if (!v) return; if (r > 0) { v.wantPlay = true; self.playVideo(v); } else { v.wantPlay = false; v.el.pause(); } },
       setTime(p, ch, t) { const v = self.ensureVideo(p, ch); if (!v) return; try { v.el.currentTime = Math.max(0, t); } catch (e) { /* not ready */ v.pendingTime = t; } },
       setVolume(p, ch) { const v = self.videos.get(ch); if (v) v.el.volume = self.videoVolume(p, ch); },
       setVolumeAll(p) { for (const [ch, v] of self.videos) v.el.volume = self.videoVolume(p, ch); },
@@ -141,7 +164,7 @@ export class BrowserHost {
   }
   stopAllMedia(p) {
     for (const ch of Object.keys(this.audioEls)) this.audio.stop(ch);
-    for (const [ch, v] of this.videos) { v.el.pause(); v.el.remove(); }
+    for (const [ch, v] of this.videos) this.releaseVideo(v);
     this.videos.clear();
   }
   setMuted(m) { this.muted = m; for (const a of Object.values(this.audioEls)) a.muted = m; for (const v of this.videos.values()) v.el.muted = m; }
@@ -153,20 +176,30 @@ export class BrowserHost {
     if (!m || m.type !== 'digitalvideo') return null;
     let v = this.videos.get(ch);
     const file = this.videoFile(m);
-    if (v && v.file !== file) { v.el.pause(); v.el.remove(); this.videos.delete(ch); v = null; }
+    if (v && v.file !== file) { this.releaseVideo(v); this.videos.delete(ch); v = null; }
     if (!v) {
-      const el = document.createElement('video');
-      el.playsInline = true; el.preload = 'auto'; el.muted = this.muted; el.loop = !!(m.vflags & 0x10);
+      const el = this.videoPool.pop() || document.createElement('video');
+      el.playsInline = true; el.setAttribute('playsinline', ''); el.setAttribute('webkit-playsinline', ''); el.disablePictureInPicture = true;
+      el.preload = 'auto'; el.muted = this.muted; el.loop = !!(m.vflags & 0x10);
       el.src = `video/${file}.mp4`;
       el.volume = this.videoVolume(p, ch);
-      el.addEventListener('loadedmetadata', () => { this.durations.set(file, el.duration); if (v.pendingTime !== undefined) { el.currentTime = v.pendingTime; v.pendingTime = undefined; } });
+      el.onloadedmetadata = () => { if (!v || v.el !== el) return; this.durations.set(file, el.duration); if (v.pendingTime !== undefined) { el.currentTime = v.pendingTime; v.pendingTime = undefined; } };
       this.vlayer.appendChild(el);
       v = { el, file, member: sp.member, wantPlay: false };
       this.videos.set(ch, v);
       const paused = !!(m.vflags & 0x100);
-      if (!paused && sp.rate !== 0) { v.wantPlay = true; el.play().catch(() => {}); }
+      if (!paused && sp.rate !== 0) { v.wantPlay = true; this.playVideo(v); }
     }
     return v;
+  }
+  // Start a video; if sound is not allowed yet, play it silently and restore sound on the next tap.
+  playVideo(v) {
+    v.el.play().catch(() => { if (!v.wantPlay) return; this.blocked = true; v.el.muted = true; v.el.play().catch(() => {}); });
+  }
+  releaseVideo(v) {
+    const el = v.el; el.pause(); el.onloadedmetadata = null; el.remove(); el.removeAttribute('src');
+    try { el.load(); } catch (e) { /* ignore */ }
+    if (this.videoPool.length < 3) this.videoPool.push(el);
   }
   syncVideos(p) {
     const live = new Set();
@@ -182,7 +215,7 @@ export class BrowserHost {
       s.width = ((r.r - r.l) / this.W * 100) + '%'; s.height = ((r.b - r.t) / this.H * 100) + '%';
       s.display = sp.visible ? 'block' : 'none';
     }
-    for (const [ch, v] of this.videos) if (!live.has(ch)) { v.el.pause(); v.el.remove(); this.videos.delete(ch); }
+    for (const [ch, v] of this.videos) if (!live.has(ch)) { this.releaseVideo(v); this.videos.delete(ch); }
   }
 
   // ---------- rendering
@@ -483,20 +516,34 @@ export class BrowserHost {
   }
   bindInput() {
     const el = this.root;
-    el.addEventListener('pointermove', e => { if (!this.player) return; const q = this.stagePos(e); if (this.sbDrag) { const d = this.sbDrag, k = d.b.track - d.b.th; d.b.m.scrollTop = Math.max(0, Math.min(d.b.max, d.s0 + (k > 0 ? (q.y - d.y0) * d.b.max / k : 0))); this.requestRender(this.player); return; } this.player.post({ type: 'mousemove', x: q.x, y: q.y }); this.updateCursor(this.player); });
+    el.addEventListener('pointermove', e => { if (!this.player) return; const q = this.stagePos(e); if (this.sbDrag && this.sbDrag.text) { const d = this.sbDrag; d.b.m.scrollTop = Math.max(0, Math.min(d.b.max, d.s0 - (q.y - d.y0))); this.requestRender(this.player); return; } if (this.sbDrag) { const d = this.sbDrag, k = d.b.track - d.b.th; d.b.m.scrollTop = Math.max(0, Math.min(d.b.max, d.s0 + (k > 0 ? (q.y - d.y0) * d.b.max / k : 0))); this.requestRender(this.player); return; } this.player.post({ type: 'mousemove', x: q.x, y: q.y }); this.updateCursor(this.player); });
     el.addEventListener('pointerdown', e => {
-      if (!this.player || e.button !== 0) return; e.preventDefault(); el.focus();
-      try { el.setPointerCapture(e.pointerId); } catch (x) { /* ignore */ }
+      if (!this.player || e.button !== 0) return; e.preventDefault();
+      this.resumeBlocked(); clearTimeout(this.touchLeave);
+      if (this.upTimer) { clearTimeout(this.upTimer); this.upTimer = 0; this.player.post({ type: 'mouseup', x: this.player.input.x, y: this.player.input.y }); }
+      this.downAt = performance.now();
       const q = this.stagePos(e);
+      // tapping a text field brings up the on-screen keyboard
+      const kb = this.opts.keyboard, hit = this.player.movie ? this.player.spriteAt(q.x, q.y, false) : 0;
+      const hm = hit ? this.player.movie.members.get(this.player.sprites[hit].member) : null;
+      if (kb && e.pointerType !== 'mouse' && hm && hm.type === 'field') kb.focus({ preventScroll: true }); else { if (kb) kb.blur(); el.focus({ preventScroll: true }); }
+      try { el.setPointerCapture(e.pointerId); } catch (x) { /* ignore */ }
       const sb = this.scrollBoxAt(q);
       if (sb && q.x >= sb.bx) { // scroll bar: arrows, page areas, thumb drag
         if (q.y < sb.y + 16) this.scrollBy(sb, -16); else if (q.y >= sb.y + sb.h - 16) this.scrollBy(sb, 16);
         else if (q.y < sb.ty) this.scrollBy(sb, -sb.page); else if (q.y >= sb.ty + sb.th) this.scrollBy(sb, sb.page);
         else this.sbDrag = { b: sb, y0: q.y, s0: sb.m.scrollTop || 0 };
         return;
-      } this.player.post({ type: 'mousemove', x: q.x, y: q.y }); this.player.post({ type: 'mousedown', x: q.x, y: q.y, dbl: e.detail > 1 });
+      }
+      if (sb && e.pointerType !== 'mouse') { this.sbDrag = { b: sb, y0: q.y, s0: sb.m.scrollTop || 0, text: true }; return; } // drag the text itself
+      this.player.post({ type: 'mousemove', x: q.x, y: q.y }); this.player.post({ type: 'mousedown', x: q.x, y: q.y, dbl: e.detail > 1, touch: e.pointerType !== 'mouse' });
     });
-    const up = e => { if (!this.player) return; if (this.sbDrag) { this.sbDrag = null; return; } const q = this.stagePos(e); this.player.post({ type: 'mouseup', x: q.x, y: q.y }); };
+    const up = e => { if (!this.player) return; if (this.sbDrag) { this.sbDrag = null; return; } const q = this.stagePos(e);
+      // keep very quick taps/clicks "down" long enough for scripts that poll the mouse once per frame
+      const held = performance.now() - (this.downAt || 0), rel = () => { this.upTimer = 0; if (this.player) this.player.post({ type: 'mouseup', x: q.x, y: q.y }); };
+      clearTimeout(this.upTimer); if (held < 300) this.upTimer = setTimeout(rel, 300 - held); else rel();
+      // a finger does not hover: once the tap has been handled, move the pointer off the stage so highlights clear
+      if (e.pointerType && e.pointerType !== 'mouse') { clearTimeout(this.touchLeave); this.touchLeave = setTimeout(() => { if (this.player) this.player.post({ type: 'mousemove', x: -100, y: -100 }); }, 1300); } };
     el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
     el.addEventListener('contextmenu', e => e.preventDefault());
     el.addEventListener('wheel', e => { if (!this.player) return; const b = this.scrollBoxAt(this.stagePos(e)); if (b) { e.preventDefault(); this.scrollBy(b, e.deltaY); } }, { passive: false });

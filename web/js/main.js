@@ -16,6 +16,7 @@ const host = new BrowserHost(stage, {
   status: s => { statusEl.textContent = s; },
   onAlert: s => showMsg(s),
   onQuit: () => showMsg('The program has ended.', () => location.reload()),
+  keyboard: $('kbd'),
   onFrame: p => { if (qs.has('debug')) statusEl.textContent = `${p.movie.name} · frame ${p.frame}${p.paused ? ' · paused' : ''}`; },
 });
 
@@ -28,6 +29,7 @@ function showMsg(text, then) {
 
 async function start() {
   $('startOverlay').classList.add('hidden');
+  host.unlock(); // inside the tap, so later narration and video may start on their own
   stage.focus();
   player = new Player(host);
   host.player = player;
@@ -65,3 +67,15 @@ $('btnFull').addEventListener('click', () => { if (document.fullscreenElement) d
 $('btnMenu').addEventListener('click', () => { if (player && player.movie) player.go(1, 'menu'); });
 if (qs.has('mute')) { $('btnMute').textContent = 'Sound off'; $('btnMute').setAttribute('aria-pressed', 'true'); }
 if (qs.has('autostart')) start();
+
+// On-screen keyboard: text typed into the hidden input is forwarded as key presses.
+const kbd = $('kbd');
+kbd.addEventListener('beforeinput', e => {
+  if (!player) return;
+  e.preventDefault();
+  if (e.inputType === 'deleteContentBackward') player.post({ type: 'keydown', key: '\b', keyCode: 51 });
+  else if (e.inputType === 'insertLineBreak') player.post({ type: 'keydown', key: '\r', keyCode: 36 });
+  else if (e.data) for (const c of e.data) player.post({ type: 'keydown', key: c, keyCode: 0 });
+});
+kbd.addEventListener('keydown', e => { if (player && e.key === 'Enter') { e.preventDefault(); player.post({ type: 'keydown', key: '\r', keyCode: 36 }); } });
+if (!document.fullscreenEnabled && !document.webkitFullscreenEnabled) $('btnFull').hidden = true;
