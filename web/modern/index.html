@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0a0d10">
+<meta name="description" content="Aspects of Electrosurgery, 2026 edition (preview). A modern re-presentation of the 1998 CD-ROM from Medical Engineering, The Toronto Hospital.">
+<title>Aspects of Electrosurgery - 2026 edition</title>
+<script>
+  // Apply the saved theme before first paint (dark is the default).
+  try { const t = localStorage.getItem('aes2026.theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
+</script>
+<link rel="stylesheet" href="styles/tokens.css">
+<link rel="stylesheet" href="styles/base.css">
+<link rel="stylesheet" href="styles/home.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#view">Skip to content</a>
+
+<header class="appbar" data-appbar>
+  <div class="appbar__inner wrap">
+    <a class="brand" href="#/" aria-label="Aspects of Electrosurgery, home">
+      <span data-mark></span>
+      <span class="brand__text">
+        <span class="brand__name">Aspects of Electrosurgery</span>
+        <span class="brand__ed">2026 edition &middot; preview</span>
+      </span>
+    </a>
+    <nav class="appbar__nav" aria-label="Primary">
+      <a href="#/" data-nav="home">Course</a>
+      <a href="#/esu" data-nav="esu">ESU model</a>
+      <a href="#/quiz" data-nav="quiz">Exam</a>
+      <a href="#/glossary" data-nav="glossary">Glossary</a>
+    </nav>
+    <div class="appbar__tools">
+      <a class="btn btn--ghost btn--sm appbar__orig" href="../index.html" title="Open the faithful 1998 rebuild">
+        <span data-icon="disc"></span><span>1998 original</span>
+      </a>
+      <button class="btn btn--icon btn--ghost" type="button" data-theme-toggle aria-label="Switch to light theme"></button>
+      <button class="btn btn--icon btn--ghost appbar__menu" type="button" popovertarget="navmenu" aria-label="Menu"><span data-icon="menu"></span></button>
+    </div>
+    <nav id="navmenu" class="navmenu" popover aria-label="Menu">
+      <a href="#/" data-nav="home">Course</a>
+      <a href="#/lesson/circuit">Lecture Hall</a>
+      <a href="#/esu" data-nav="esu">ESU model</a>
+      <a href="#/case/or1">Operating Room case</a>
+      <a href="#/quiz" data-nav="quiz">Exam</a>
+      <a href="#/glossary" data-nav="glossary">Glossary</a>
+      <a href="../index.html">1998 original</a>
+    </nav>
+  </div>
+</header>
+
+<main id="view" class="view" tabindex="-1"></main>
+
+<footer class="sitefoot">
+  <div class="wrap sitefoot__inner">
+    <div class="sitefoot__credit">
+      <p class="sitefoot__title">Aspects of Electrosurgery</p>
+      <p>Originally published 1998, Medical Engineering, The Toronto Hospital.</p>
+      <p>2026 edition (preview): a modern re-presentation of the original content, narration and video.</p>
+    </div>
+    <nav class="sitefoot__links" aria-label="About">
+      <a href="../index.html">Play the faithful 1998 original</a>
+      <a href="#/credits">Credits</a>
+      <a href="#/glossary">Glossary</a>
+      <a href="#/about">About this edition</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
