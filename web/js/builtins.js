@@ -27,7 +27,12 @@ export function makeBuiltins(rt) {
         return;
       }
       st.puppet = true;
-      const n = what instanceof Ref ? what.id : rt.memberNum(what);
+      let n = what instanceof Ref ? what.id : rt.memberNum(what);
+      // a name can be shared with a picture (BIOMED has a bitmap and a sound both called "cut"): take the sound
+      if (typeof what === 'string' && !(rt.movie.members.get(n) && rt.movie.members.get(n).type === 'sound')) {
+        const k = what.toLowerCase();
+        for (const num of rt.movie.nums) { const m = rt.movie.members.get(num); if (m.type === 'sound' && m.name && m.name.toLowerCase() === k) { n = num; break; } }
+      }
       if (n < 0 || !rt.movie.members.get(n)) { rt.interp.warn(`puppetSound: member not found ${V.repr(what)} in ${rt.movie.name}`); rt.host.audio.stop(ch); return; }
       rt.playSoundMember(ch, n);
     },

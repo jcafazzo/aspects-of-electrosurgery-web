@@ -235,6 +235,8 @@ export class Player {
       if (sp.puppet) continue;
       const c = cells[ch];
       const sig = c ? c.join(',') : '';
+      // a member put by a script into a channel the score leaves empty (and not puppeted) lasts only for that frame
+      if (!c && sp.member && sp.sig === '') { sp.member = 0; sp.script = 0; sp.w = sp.h = 0; this.dirty = true; continue; }
       if (sig === sp.sig) continue;
       sp.sig = sig;
       if (!c) { sp.member = 0; sp.script = 0; sp.w = sp.h = 0; continue; }
@@ -412,7 +414,7 @@ export class Player {
         inp.lastClick = this.host.now(); inp.lastEvent = inp.lastClick;
         const top = this.spriteAt(ev.x, ev.y, false);
         const ch = this.spriteAt(ev.x, ev.y, true);
-        this.clickOn = ch;
+        this.clickOn = ch; this.clickFrame = this.frame; this.clickMovie = this.movie;
         // editable field focus
         this.focusCh = 0;
         if (top && this.isEditable(top)) { this.focusCh = top; this.dirty = true; }
@@ -425,7 +427,10 @@ export class Player {
         if (!this.drag && inp.down && this.clickOn && this.sprites[this.clickOn].moveable) { const sp = this.sprites[this.clickOn]; this.drag = { ch: this.clickOn, dx: inp.x - sp.x, dy: inp.y - sp.y }; }
       } else if (ev.type === 'mouseup') {
         inp.lastEvent = this.host.now();
-        const ch = this.spriteAt(ev.x, ev.y, true);
+        // mouseUp belongs to the sprite that took the mouseDown: if the press moved the movie to another
+        // frame, a different sprite now under the pointer must not receive the release as a click.
+        let ch = this.spriteAt(ev.x, ev.y, true);
+        if (ch && this.clickFrame !== undefined && (this.clickFrame !== this.frame || this.clickMovie !== this.movie) && ch !== this.clickOn) ch = 0;
         await this.run(this.sendInputEvent('mouseup', ch));
       } else if (ev.type === 'keydown') {
         inp.lastKey = this.host.now(); inp.lastEvent = inp.lastKey;
