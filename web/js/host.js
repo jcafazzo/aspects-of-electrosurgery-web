@@ -512,11 +512,14 @@ export class BrowserHost {
   // ---------- input
   stagePos(e) {
     const r = this.canvas.getBoundingClientRect();
-    return { x: Math.floor((e.clientX - r.left) * this.W / r.width), y: Math.floor((e.clientY - r.top) * this.H / r.height) };
+    let x = Math.floor((e.clientX - r.left) * this.W / r.width), y = Math.floor((e.clientY - r.top) * this.H / r.height);
+    // a finger is always on the stage; positions past the edge would read as "rolled off" to menu scripts
+    if (e.pointerType && e.pointerType !== 'mouse') { x = Math.max(0, Math.min(this.W - 1, x)); y = Math.max(0, Math.min(this.H - 1, y)); }
+    return { x, y };
   }
   bindInput() {
     const el = this.root;
-    el.addEventListener('pointermove', e => { if (!this.player) return; const q = this.stagePos(e); if (this.sbDrag && this.sbDrag.text) { const d = this.sbDrag; d.b.m.scrollTop = Math.max(0, Math.min(d.b.max, d.s0 - (q.y - d.y0))); this.requestRender(this.player); return; } if (this.sbDrag) { const d = this.sbDrag, k = d.b.track - d.b.th; d.b.m.scrollTop = Math.max(0, Math.min(d.b.max, d.s0 + (k > 0 ? (q.y - d.y0) * d.b.max / k : 0))); this.requestRender(this.player); return; } this.player.post({ type: 'mousemove', x: q.x, y: q.y }); this.updateCursor(this.player); });
+    el.addEventListener('pointermove', e => { if (!this.player) return; const q = this.stagePos(e); if (this.sbDrag && this.sbDrag.text) { const d = this.sbDrag; d.b.m.scrollTop = Math.max(0, Math.min(d.b.max, d.s0 - (q.y - d.y0))); this.requestRender(this.player); return; } if (this.sbDrag) { const d = this.sbDrag, k = d.b.track - d.b.th; d.b.m.scrollTop = Math.max(0, Math.min(d.b.max, d.s0 + (k > 0 ? (q.y - d.y0) * d.b.max / k : 0))); this.requestRender(this.player); return; } if (this.watching) return; this.player.post({ type: 'mousemove', x: q.x, y: q.y }); this.updateCursor(this.player); });
     el.addEventListener('pointerdown', e => {
       if (!this.player || e.button !== 0) return; e.preventDefault();
       this.resumeBlocked(); clearTimeout(this.touchLeave);
@@ -536,26 +539,47 @@ export class BrowserHost {
         return;
       }
       if (sb && e.pointerType !== 'mouse') { this.sbDrag = { b: sb, y0: q.y, s0: sb.m.scrollTop || 0, text: true }; return; } // drag the text itself
-      this.player.post({ type: 'mousemove', x: q.x, y: q.y });
-      const down = () => this.player && this.player.post({ type: 'mousedown', x: q.x, y: q.y, dbl: e.detail > 1, touch: e.pointerType !== 'mouse' });
-      // A finger cannot hover, but many screens open things on rollover (menu doors, contents lists). On a
-      // screen that is holding on one frame, let the rollover scripts see the pointer first; if that alone
-      // moves the playback head, the tap was the "hover" and must not also click what was under it before.
-      const p = this.player, key = () => (p.movie && p.movie.name) + ':' + p.frame + ':' + (p.nextFrame == null || p.nextFrame === p.frame ? '' : p.nextFrame) + ':' + (p.pendingMovie ? 1 : 0);
-      clearTimeout(this.pendDown); this.pendDown = 0; this.tapEaten = false; this.pendUp = null;
-      if (e.pointerType !== 'mouse' && performance.now() - (this.fAt || 0) > 250) {
-        const k0 = key();
-        this.pendDown = setTimeout(() => { this.pendDown = 0; if (!this.player) return;
+      const touch = e.pointerType !== 'mouse'; this.lastQ = q;
+      const move = () => this.player && this.player.post({ type: 'mousemove', x: q.x, y: q.y });
+      const down = () => this.player && this.player.post({ type: 'mousedown', x: q.x, y: q.y, dbl: e.detail > 1, touch });
+      clearTimeout(this.pendDown); this.pendDown = 0; this.tapEaten = false; this.pendUp = null; this.watching = false;
+      if (!touch) { move(); down(); return; }
+      // A finger cannot hover, but many screens open things on rollover (menu doors, contents lists) and
+      // treat a click anywhere else as "go back". So on a screen that is holding on one frame, the scripts
+      // get to see the pointer first; if that alone moves the playback head, the tap was the "hover" and
+      // must not also click. This waits on the player's own progress (frame-script passes), not on a fixed
+      // time, so a tap made during a transition or on a slow device is still judged correctly.
+      const p = this.player, fk = () => (p.movie && p.movie.name) + ':' + p.frame;
+      const key = () => fk() + ':' + (p.nextFrame == null || p.nextFrame === p.frame ? '' : p.nextFrame) + ':' + (p.pendingMovie ? 1 : 0);
+      const fire = () => { down(); this.downAt = performance.now(); if (this.pendUp) { const u = this.pendUp; this.pendUp = null; u(); } };
+      const later = fn => { this.pendDown = setTimeout(() => { this.pendDown = 0; if (this.player === p) fn(); }, 20); };
+      const hover = () => {
+        move();
+        const k0 = key(), p0 = p.passes | 0, y0 = p.yieldCount | 0, tb = performance.now(); let ws = p.waitSeq, wt = tb;
+        const step = () => {
+          const now = performance.now(), el = now - tb;
+          if (p.waitSeq !== ws || !p.inWait) { ws = p.waitSeq; wt = now; }
           if (key() !== k0) { this.tapEaten = true; this.pendUp = null; return; }
-          down(); this.downAt = performance.now(); if (this.pendUp) { const u = this.pendUp; this.pendUp = null; u(); } }, 180);
-      } else down();
+          // judged once the scripts have run two full passes with the pointer there; or the frame is in one
+          // long wait (paused, waiting for a click or a sound) or a script is polling the mouse in a loop
+          if ((p.passes | 0) - p0 >= 2 || (el >= 180 && ((p.inWait && now - wt >= 180) || (p.yieldCount | 0) - y0 >= 2)) || el >= 5000) { fire(); return; }
+          later(step);
+        };
+        later(step);
+      };
+      if (performance.now() - (this.fAt || 0) > 250) hover();
+      else { // the head moved a moment ago: playing (click at once) or just arrived on a holding frame (hover first)?
+        const f0 = fk(), t0 = performance.now();
+        const watch = () => { if (fk() !== f0) { this.watching = false; move(); fire(); } else if (performance.now() - t0 >= 150) { this.watching = false; hover(); } else later(watch); };
+        this.watching = true; later(watch); // finger jitter must not reach the scripts before this is settled
+      }
     });
     // remember when the playback head last moved, to tell a holding screen from a playing one
     setInterval(() => { const p = this.player; if (!p) return; const k = (p.movie && p.movie.name) + ':' + p.frame; if (k !== this.fKey) { this.fKey = k; this.fAt = performance.now(); } }, 40);
     const up = e => { if (!this.player) return; if (this.sbDrag) { this.sbDrag = null; return; }
       if (this.pendDown) { this.pendUp = () => up(e); return; } // the press itself is still waiting on the rollover check
       if (this.tapEaten) { this.tapEaten = false; return; }     // the tap only opened a rollover: no click, keep the pointer there
-      const q = this.stagePos(e);
+      const q = e.type === 'pointercancel' && this.lastQ ? this.lastQ : this.stagePos(e);
       // keep very quick taps/clicks "down" long enough for scripts that poll the mouse once per frame
       const held = performance.now() - (this.downAt || 0), rel = () => { this.upTimer = 0; if (this.player) this.player.post({ type: 'mouseup', x: q.x, y: q.y }); };
       clearTimeout(this.upTimer); if (held < 300) this.upTimer = setTimeout(rel, 300 - held); else rel();

@@ -3,41 +3,333 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#14161a">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<title>Aspects of Electrosurgery (1998)</title>
-<link rel="stylesheet" href="app.css">
+<meta name="theme-color" content="#050607">
+<title>Aspects of Electrosurgery: the 1998 CD-ROM and its 2026 edition</title>
+<meta name="description" content="A 1998 interactive CD-ROM on electrosurgery from Medical Engineering, The Toronto Hospital. Run the original in your browser, or open the 2026 edition built from the same narration and video.">
+<script>
+// Old links pointed at the player here (?m=MOVIE). The player now lives in 1998/.
+if (/[?&](m|original|autostart|mute)\b/.test(location.search)) location.replace('1998/' + location.search + location.hash);
+</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='1' width='30' height='30' rx='9' fill='%230f1a1d'/%3E%3Cpath d='M6 18.5c1.6 0 1.6-5 3.2-5s1.6 5 3.2 5 1.6-5 3.2-5 1.6 5 3.2 5' fill='none' stroke='%23f5b83a' stroke-width='1.9' stroke-linecap='round'/%3E%3Cpath d='M21.5 9.5l4.5 4.5-5.5 5.5' fill='none' stroke='%2363d8c6' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+/* One page, two eras. The 1998 side keeps the disc's own look: black stage, italic serif, sky-blue type and the
+   green / red / yellow room numbers from its menu. The 2026 side uses the new edition's teal and plain sans.
+   The credits sit on paper, set like a film's end roll. Colour pairs (WCAG AA checked):
+   #f3f1ea on #050607 19:1 · #55b8ee on #050607 9.0:1 · #63d8c6 on #050607 11.6:1 · #a9aeb6 on #050607 8.9:1
+   #15171a on #ece6d8 14.5:1 · #5a5346 on #ece6d8 6.1:1 · #050607 on #f3f1ea 19:1 */
+:root{
+  --bg:#050607;--fg:#f3f1ea;--muted:#a9aeb6;--line:#262a30;
+  --sky:#55b8ee;--teal:#63d8c6;--r1:#3fd06c;--r2:#f0584c;--r3:#f2d040;
+  --paper:#ece6d8;--ink:#15171a;--ink2:#5a5346;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+html,body{margin:0;background:var(--bg)}
+body{color:var(--fg);font:400 17px/1.55 var(--sans);overflow-x:hidden}
+h1,h2,h3,p,dl,dd,ol,ul{margin:0}
+ol,ul{padding:0;list-style:none}
+a{color:inherit}
+a:focus-visible,button:focus-visible{outline:2px solid var(--fg);outline-offset:3px}
+img{max-width:100%;display:block}
+.gutter{padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+.mono{font:400 13px/1.45 var(--mono);letter-spacing:.01em}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:12px;top:12px;z-index:9;background:var(--fg);color:var(--bg);padding:8px 12px;border-radius:4px}
+
+/* ---- hero ---- */
+.hero{min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;gap:28px;padding-block:26px 34px}
+.hero .top{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted)}
+.hero h1{align-self:center;font-family:var(--serif);font-style:italic;font-weight:400;line-height:.88;letter-spacing:-.015em;font-size:clamp(3.4rem,13.2vw,12.5rem);color:var(--sky);text-wrap:balance}
+.hero h1 span{display:block}
+.hero h1 span:first-child{font-size:.56em;line-height:1.1;color:var(--fg)}
+.foot{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:22px 48px;align-items:end}
+.years{display:flex;align-items:baseline;gap:.22em;font:800 clamp(3rem,9vw,7.4rem)/.82 var(--sans);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.years .y98{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.02em;color:var(--fg)}
+.years .to{font-weight:300;font-size:.5em;color:var(--muted);transform:translateY(-.25em)}
+.years .y26{color:transparent;-webkit-text-stroke:2px var(--teal)}
+.lede{display:grid;gap:16px;max-width:560px;justify-self:end}
+.lede p{font-size:1.08rem}
+.ctas{display:flex;flex-wrap:wrap;gap:10px}
+.cta{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font:700 1rem/1 var(--sans);padding:14px 18px;border-radius:5px;transition:background .15s,color .15s}
+.cta.c98{background:var(--sky);color:#050607;font-family:var(--serif);font-style:italic;font-weight:700;font-size:1.12rem;padding-block:12px}
+.cta.c98:hover{background:var(--fg)}
+.cta.c26{background:var(--teal);color:#050607}
+.cta.c26:hover{background:var(--fg)}
+.hint{color:var(--muted)}
+
+/* ---- compare ---- */
+.compare{padding-block:34px 90px}
+.compare h2,.editions h2,.how h2{font:800 clamp(2.1rem,5.4vw,4rem)/.98 var(--sans);letter-spacing:-.03em;text-wrap:balance}
+.compare .head{display:grid;gap:14px;margin-bottom:22px}
+.compare .head p{max-width:62ch;color:var(--fg)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tabs button{font:600 .95rem/1 var(--sans);color:var(--fg);background:transparent;border:1px solid #4a5058;border-radius:999px;padding:10px 15px;cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.cmp{--p:50%;position:relative;aspect-ratio:16/10;background:#000;border-radius:6px;overflow:hidden;margin-top:16px;touch-action:pan-y}
+.cmp .new,.cmp .old{position:absolute;inset:0;width:100%;height:100%}
+.cmp .new{object-fit:cover;object-position:top left}
+.cmp .old{background:#000;clip-path:inset(0 calc(100% - var(--p)) 0 0)}
+.cmp .old img{position:absolute;inset:0;margin:auto;height:100%;width:auto;image-rendering:pixelated}
+.cmp input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;z-index:3}
+.cmp .bar{position:absolute;top:0;bottom:0;left:var(--p);width:2px;margin-left:-1px;background:var(--fg);z-index:2;pointer-events:none}
+.cmp .bar::after{content:"";position:absolute;top:50%;left:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:var(--fg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cpath d='M18 15l-7 7 7 7M26 15l7 7-7 7' fill='none' stroke='%23050607' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+.cmp input:focus-visible ~ .bar::after{outline:3px solid var(--teal);outline-offset:3px}
+.cmp .lab{position:absolute;top:12px;z-index:2;pointer-events:none;font:700 13px/1 var(--mono);padding:6px 8px;border-radius:3px;background:var(--fg);color:var(--bg)}
+.cmp .l98{left:12px}.cmp .l26{right:12px}
+.cap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 28px;margin-top:14px;color:var(--muted)}
+.cap b{color:var(--fg);font-weight:500}
+.cap div:last-child{text-align:right}
+
+/* ---- two editions ---- */
+.editions{padding-block:0 96px}
+.editions h2{margin-bottom:26px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.ed{display:grid;gap:18px;align-content:start;padding:26px 26px 28px;border-radius:6px;min-width:0}
+.ed h3{font-size:clamp(2rem,4vw,3rem);line-height:1}
+.ed98{background:#000;border:1px solid #1d3a4c}
+.ed98 h3{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--sky)}
+.ed98 p,.ed98 .rooms{font-family:var(--serif);font-size:1.08rem}
+.rooms{display:grid;gap:2px;color:var(--sky)}
+.rooms li{display:grid;grid-template-columns:1.4em 1fr}
+.rooms b{font:700 1rem/1.7 var(--sans)}
+.rooms li:nth-child(1) b{color:var(--r1)}.rooms li:nth-child(2) b{color:var(--r2)}.rooms li:nth-child(3) b{color:var(--r3)}
+.ed26{background:#0d1418;border:1px solid #1f3a39}
+.ed26 h3{font-weight:800;letter-spacing:-.03em;color:var(--teal)}
+.spec{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;font:400 13.5px/1.5 var(--mono)}
+.spec dt{color:var(--muted)}
+.ed .cta{width:fit-content}
+
+/* ---- how ---- */
+.how{padding-block:0 100px}
+.how h2{margin-bottom:26px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 34px;counter-reset:s}
+.steps li{display:grid;gap:8px;align-content:start;counter-increment:s}
+.steps li::before{content:counter(s);font:800 3.4rem/1 var(--sans);letter-spacing:-.04em;color:var(--fg)}
+.steps h3{font:700 1.15rem/1.25 var(--sans)}
+.steps p{color:var(--fg);font-size:.98rem}
+
+/* ---- credits ---- */
+.credits{background:var(--paper);color:var(--ink);padding-block:70px 80px;color-scheme:light}
+.credits a:focus-visible,.credits button:focus-visible{outline-color:var(--ink)}
+.credits .hd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:22px 40px;align-items:end;margin-bottom:44px}
+.credits h2{font-family:var(--serif);font-style:italic;font-weight:400;font-size:clamp(3rem,9vw,7rem);line-height:.9;letter-spacing:-.02em}
+.credits .hd p{max-width:56ch;margin-top:16px}
+.credits .logo{width:min(392px,100%);height:auto;mix-blend-mode:multiply}
+.roll{columns:4 220px;column-gap:38px}
+.grp{break-inside:avoid;margin:0 0 30px}
+.grp h3{font:500 12px/1.35 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--ink2);margin-bottom:7px}
+.grp .n{font:400 1.32rem/1.2 var(--serif);margin-top:5px}
+.grp .n small{font-size:.72em}
+.grp .l{font-size:.86rem;line-height:1.35;color:#2c2f33}
+.grp .g{height:12px}
+.rollvid{margin-top:14px;display:grid;gap:14px;justify-items:start}
+.btn{font:700 .95rem/1 var(--sans);background:var(--ink);color:var(--paper);border:0;border-radius:5px;padding:13px 16px;cursor:pointer}
+.btn:hover{background:#3a3f46}
+.rollvid video{width:216px;height:480px;max-width:100%;background:#000;border-radius:4px}
+.now{margin-top:46px;padding-top:34px;border-top:1px solid #b9b09c;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:22px 48px}
+.now h3{font:800 clamp(1.7rem,3.4vw,2.5rem)/1 var(--sans);letter-spacing:-.03em}
+.now .txt{display:grid;gap:12px;max-width:68ch}
+.fine{margin-top:38px;font-size:.9rem;line-height:1.5;color:var(--ink2);max-width:86ch;display:grid;gap:8px}
+
+@media (max-width:860px){
+  body{font-size:16px}
+  .foot{grid-template-columns:minmax(0,1fr)}
+  .lede{justify-self:start}
+  .two,.steps,.now{grid-template-columns:minmax(0,1fr)}
+  .credits .hd{grid-template-columns:minmax(0,1fr)}
+  .cap{grid-template-columns:minmax(0,1fr)}.cap div:last-child{text-align:left}
+  .ed{padding:20px}
+  .years .y26{-webkit-text-stroke-width:1.5px}
+}
+@media (prefers-reduced-motion:reduce){.cta{transition:none}}
+</style>
 </head>
 <body>
-<header class="bar">
-  <div class="title">Aspects of Electrosurgery <span class="year">1998</span></div>
-  <div class="status" id="status" aria-live="polite"></div>
-  <nav class="tools">
-    <button id="btnMenu" title="Go to the main menu" aria-label="Main menu">Menu</button>
-    <button id="btnMute" title="Mute or unmute sound" aria-pressed="false">Sound on</button>
-    <button id="btnFull" title="Toggle full screen">Full screen</button>
-  </nav>
+<a class="skip" href="#compare">Skip to the comparison</a>
+
+<header class="hero gutter">
+  <div class="top mono">
+    <span>Medical Engineering, The Toronto Hospital</span>
+    <span>Interactive CD-ROM, 1998 · rebuilt for the browser, 2026</span>
+  </div>
+  <h1><span>Aspects of</span><span>Electrosurgery</span></h1>
+  <div class="foot">
+    <div class="years" aria-hidden="true"><span class="y98">1998</span><span class="to">→</span><span class="y26">2026</span></div>
+    <div class="lede">
+      <p>A teaching disc about the physics, the technology and the clinical practice of electrosurgery, made in 1998. Here it runs again, twice: the original, exactly as it shipped, and a 2026 edition built from the same narration and operating-room video.</p>
+      <div class="ctas">
+        <a class="cta c98" href="1998/">Run the 1998 original</a>
+        <a class="cta c26" href="modern/">Open the 2026 edition</a>
+      </div>
+      <p class="hint mono">Both have sound. Nothing plays until you press Start or Play.</p>
+    </div>
+  </div>
 </header>
+
 <main>
- <div class="fit">
-  <div class="stage" id="stage" tabindex="0">
-    <canvas width="640" height="480"></canvas>
-    <div class="vlayer"></div>
-    <div class="overlay" id="startOverlay">
-      <div class="card">
-        <h1>Aspects of Electrosurgery</h1>
-        <p>An interactive CD-ROM from 1998, rebuilt to run in the browser.</p>
-        <button id="btnStart" class="primary">Start</button>
-        <p class="fine">Originally produced by Medical Engineering, The Toronto Hospital.</p>
+<section class="compare gutter" id="compare" aria-labelledby="cmp-h">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="cmp-h">The same screen, 28 years apart</h2>
+      <p>Drag the handle, or use the arrow keys. On the left is a frame from the 1998 disc at its native 640 × 480. On the right is the same place in the 2026 edition.</p>
+      <div class="tabs" role="group" aria-label="Choose a screen to compare">
+        <button type="button" aria-pressed="true" data-k="menu">The way in</button>
+        <button type="button" aria-pressed="false" data-k="lesson">A lecture</button>
+        <button type="button" aria-pressed="false" data-k="or">The operating room</button>
       </div>
     </div>
-    <input id="kbd" class="kbd" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Type into the selected field">
-    <div class="overlay hidden" id="msgOverlay"><div class="card"><p id="msgText"></p><button id="msgOk" class="primary">OK</button></div></div>
+    <div class="cmp" id="cmp">
+      <img class="new" id="imgNew" src="landing/2026-home.jpg" width="1440" height="900" alt="2026 edition home page: the title Aspects of Electrosurgery over a dim hospital corridor, with a Begin in the Lecture Hall button.">
+      <div class="old"><img id="imgOld" src="landing/1998-menu.png" width="640" height="480" alt="1998 main menu: four 3D blocks numbered 1, 2 and 3 plus an Exit block, with the list Lecture Hall: The Fundamentals, Biomed Lab: The Technology, Operating Room: The Clinical Practice."></div>
+      <input type="range" id="cmpRange" min="0" max="100" value="50" step="1" aria-label="How much of the 1998 screen to show">
+      <div class="bar"></div>
+      <span class="lab l98">1998</span><span class="lab l26">2026</span>
+    </div>
+    <div class="cap mono">
+      <div id="capOld"><b>1998</b> · Main menu. Three rooms and an exit, drawn as building blocks.</div>
+      <div id="capNew"><b>2026</b> · Home. The same three rooms, as a course you can resume.</div>
+    </div>
   </div>
- </div>
- <p class="rotate" id="rotateHint">Turn your phone sideways for a larger picture.</p>
+</section>
+
+<section class="editions gutter" aria-labelledby="ed-h">
+  <div class="wrap">
+    <h2 id="ed-h">Two ways in</h2>
+    <div class="two">
+      <article class="ed ed98">
+        <h3>The 1998 original</h3>
+        <p>The disc as it shipped. You walk into a lecture hall, a biomedical lab and an operating room, and the menus open when you roll over a door.</p>
+        <ol class="rooms">
+          <li><b>1</b><span>Lecture Hall: The Fundamentals</span></li>
+          <li><b>2</b><span>Biomed Lab: The Technology</span></li>
+          <li><b>3</b><span>Operating Room: The Clinical Practice</span></li>
+        </ol>
+        <dl class="spec">
+          <dt>Made with</dt><dd>Macromedia Director, QuickTime</dd>
+          <dt>Stage</dt><dd>640 × 480</dd>
+          <dt>On the disc</dt><dd>268 Director movies, 79 video clips</dd>
+          <dt>Runs on</dt><dd>desktop and touch screens, no plug-in</dd>
+        </dl>
+        <a class="cta c98" href="1998/">Run the 1998 original</a>
+      </article>
+      <article class="ed ed26">
+        <h3>The 2026 edition</h3>
+        <p>A preview. The same sequence of teaching, the same narrator and the same operating-room footage, in an interface made for today's screens, with captions, a glossary you can search and progress that is remembered.</p>
+        <dl class="spec">
+          <dt>Course</dt><dd>3 areas, 11 modules, 33 topics</dd>
+          <dt>Exams</dt><dd>3, one per area</dd>
+          <dt>Glossary</dt><dd>50 terms, from the 1998 text</dd>
+          <dt>Sound and video</dt><dd>all original, from 1998</dd>
+          <dt>New</dt><dd>interface, illustrative images, captions</dd>
+        </dl>
+        <a class="cta c26" href="modern/">Open the 2026 edition</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="how gutter" aria-labelledby="how-h">
+  <div class="wrap">
+    <h2 id="how-h">How a CD-ROM came back</h2>
+    <ol class="steps">
+      <li><h3>Open the disc's own files</h3><p>The 268 Director movies were unpacked into their parts: the score that places every sprite on every frame, the cast of pictures and sounds, and the Lingo scripts.</p></li>
+      <li><h3>Play them, don't redraw them</h3><p>A small player written for the browser reads those parts and runs the original scripts as they were written. What you see in the 1998 version is the disc's own artwork, timing and logic.</p></li>
+      <li><h3>Present it again</h3><p>The 2026 edition keeps the 1998 narration, video, wording and quiz answers, and gives them a new interface. Nothing was added to what the course teaches.</p></li>
+    </ol>
+  </div>
+</section>
 </main>
-<script type="module" src="js/main.js"></script>
+
+<footer class="credits gutter" aria-labelledby="cr-h">
+  <div class="wrap">
+    <div class="hd">
+      <div>
+        <h2 id="cr-h">Credits</h2>
+        <p>As published on the disc in 1998. The names below are transcribed from its rolling credits, with the original line breaks and spellings.</p>
+      </div>
+      <img class="logo" src="assets/baa301ebe808214d.png" width="392" height="138" alt="The Toronto Hospital, A University of Toronto Teaching Hospital, Department of Medical Engineering (1998 logo).">
+    </div>
+    <div class="roll">
+<!--CREDITS-->
+<section class="grp"><h3>Narrator</h3><p class="n">Anthony C. Easty</p><p class="l">PhD PEng CCE</p><p class="l">Director,</p><p class="l">Medical Engineering</p><p class="l">The Toronto Hospital,</p><p class="l">Ontario Cancer Institute,</p><p class="l">Princess Margaret Hospital</p><div class="g"></div><p class="l">Assistant Professor,</p><p class="l">Institute of Biomedical</p><p class="l">Engineering,</p><p class="l">University of Toronto</p></section>
+<section class="grp"><h3>Producer</h3><p class="n">Joseph A. Cafazzo</p><p class="l">MHSc PEng</p><p class="l">Clinical Engineer,</p><p class="l">Medical Engineering</p><p class="l">The Toronto Hospital</p></section>
+<section class="grp"><h3>Editors</h3><p class="n">Joseph A. Cafazzo</p><p class="n">Anthony C. Easty</p></section>
+<section class="grp"><h3>Graphic Designer and Illustrator</h3><p class="n">Ana Rewakowicz</p><p class="l">MFA candidiate,</p><p class="l">Concordia University,</p><p class="l">Montreal</p></section>
+<section class="grp"><h3>Programming</h3><p class="n">Frank Kordy</p></section>
+<section class="grp"><h3>Additional Programming</h3><p class="n">Joseph Cafazzo</p><p class="n">Sonja Markez</p><p class="n">Ana Rewakowicz</p></section>
+<section class="grp"><h3>Additional Graphics and Illustrations</h3><p class="n">Judy Sherwood</p><p class="l">Biomedical Communications,</p><p class="l">University of Toronto</p><div class="g"></div><p class="n">David Campbell</p><p class="l">Animax Animation</p><p class="l">International</p></section>
+<section class="grp"><h3>Audio/Visual</h3><p class="n">Joseph A. Cafazzo</p><p class="n">Ana Rewakowicz</p><p class="n">Frank Kordy</p></section>
+<section class="grp"><h3>Content Development</h3><p class="n">Joseph A. Cafazzo</p><p class="n">Anthony C. Easty</p><p class="n">Miriam McMahon</p><p class="n">Somashree Chatterjee</p><p class="n">Dominic Fernandes</p><p class="n">Kevin O'Grady</p><p class="n">Robert Knetsch</p></section>
+<section class="grp"><h3>Technical Support</h3><p class="n">Jack Lam<small>, PEng</small></p><p class="l">Research Engineer,</p><p class="l">Medical Engineering,</p><p class="l">The Toronto Hospital</p></section>
+<section class="grp"><h3>Administrative Support</h3><p class="n">Katina DiBiase</p><p class="n">Faye Kalambaliki</p><p class="l">Medical Engineering,</p><p class="l">The Toronto Hospital</p></section>
+<section class="grp"><h3>Clinical Consultants</h3><p class="n">Petr Kresta<small>, MHSc PEng</small></p><p class="l">Director,</p><p class="l">Biomedical Engineering</p><p class="l">Winnipeg Health Sciences</p><div class="g"></div><p class="n">Adam Majewski</p><p class="l">Senior Technologist,</p><p class="l">Medical Engineering</p><p class="l">The Toronto Hospital</p></section>
+<section class="grp"><h3>Education Consultant</h3><p class="n">Glenn Regehr<small>, PhD</small></p><p class="l">Professional Educator,</p><p class="l">Centre for Research in</p><p class="l">Education,</p><p class="l">The Toronto Hospital</p></section>
+<section class="grp"><h3>Continuing Education Sponsor</h3><p class="n">Education Design Inc.</p><p class="l">Denver, CO</p></section>
+<section class="grp"><h3>Continuing Education Review</h3><p class="n">Dr. Richard K. Reznick</p><p class="l">MD MEd FRCSC FACS</p><p class="l">Director,  University of</p><p class="l">Toronto Faculty of Medicine</p><p class="l">Centre for Research in</p><p class="l">Education at</p><p class="l">The Toronto Hospital</p><div class="g"></div><p class="n">Dr. Alan W. Hemming</p><p class="l">MD MSc FRCSC</p><p class="l">Assistant Professor of</p><p class="l">Surgery, University of</p><p class="l">Toronto, General Surgery,</p><p class="l">The Toronto Hospital</p><div class="g"></div><p class="n">Dr. Miriam Kim</p><p class="l">MD MSc</p><p class="l">Neurosurgery Resident,</p><p class="l">The Toronto Hospital</p></section>
+<section class="grp"><h3>Additional Media provided by</h3><p class="n">Everest Medical</p><p class="l">Minneapolis, Minnesota</p><div class="g"></div><p class="n">Dr. E.C. Poulin</p><p class="l">Surgeon-In-Chief</p><p class="l">The Wellesley Central</p><p class="l">Hospital, Toronto</p><div class="g"></div><p class="n">Dr. J. Mamazza</p><p class="l">Director, Minimally</p><p class="l">Invasive Surgery</p><p class="l">The Wellesley Central</p><p class="l">Hospital, Toronto</p></section>
+<section class="grp"><p class="n">The Toronto Hospital</p><p class="l">200 Elizabeth Street</p><p class="l">Toronto, CANADA</p><p class="l">http://www.thehosp.org</p><div class="g"></div><p class="l">© 1998 The Toronto Hospital</p></section>
+<!--/CREDITS-->
+    </div>
+    <div class="rollvid">
+      <button class="btn" type="button" id="rollBtn" aria-expanded="false" aria-controls="rollBox">Play the original credit roll</button>
+      <span class="mono" style="color:var(--ink2)">Silent, 2 min 21 s, 19.7 MB. It loads only when you press the button.</span>
+      <div id="rollBox" hidden></div>
+    </div>
+    <div class="now">
+      <h3>The 2026 web editions</h3>
+      <div class="txt">
+        <p>Both web versions were made in 2026 from the original disc. The 1998 rebuild plays the disc's own files. The 2026 edition is a new interface around the original narration, video, text, glossary, bibliography and exam questions.</p>
+        <p>They were built with Claude Code (Anthropic). The illustrative photographs in the 2026 edition are generated images (OpenAI image generation), and its four slow background loops on the home page are generated video (Grok Imagine, xAI). None of them shows a real place, patient or procedure. All operating-room footage is the 1998 original.</p>
+        <p>Captions in the 2026 edition were transcribed by machine from the 1998 narration and have not yet been checked by ear.</p>
+      </div>
+    </div>
+    <div class="fine">
+      <p>Aspects of Electrosurgery is © 1998 The Toronto Hospital. This is teaching material from 1998, kept as a record of its time. It is not current clinical guidance.</p>
+      <p>The disc's continuing-education sign-in is switched off in the 1998 rebuild, and neither version awards credit. Director, Macromedia and QuickTime are trademarks of their owners. Nobody named here has reviewed or endorsed the 2026 web editions.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const PAIRS = {
+    menu: {
+      old: ['landing/1998-menu.png', '1998 main menu: four 3D blocks numbered 1, 2 and 3 plus an Exit block, with the list Lecture Hall: The Fundamentals, Biomed Lab: The Technology, Operating Room: The Clinical Practice.', 'Main menu. Three rooms and an exit, drawn as building blocks.'],
+      neu: ['landing/2026-home.jpg', '2026 edition home page: the title Aspects of Electrosurgery over a dim hospital corridor, with a Begin in the Lecture Hall button.', 'Home. The same three rooms, as a course you can resume.'],
+    },
+    lesson: {
+      old: ['landing/1998-lesson.png', '1998 lecture slide on a pull-down screen: The Cardiovascular Circulation, a heart joined by major vessels to minor vessels and capillaries, above a chalkboard caption.', 'Lecture Hall, “Analogy of the Electric Circuit”. A projector screen above a chalkboard.'],
+      neu: ['landing/2026-lesson.jpg', '2026 lesson page, Analogy of the electric circuit: the electric circuit and the cardiovascular circulation drawn side by side, with a list of steps and a transcript.', 'The same lesson. Both circuits side by side, with steps and a transcript.'],
+    },
+    or: {
+      old: ['landing/1998-or.png', '1998 operating room screen: a whiteboard reading “The electrosurgical unit is designed to produce a variety of cutting and coagulation effects”, above a drawn electrosurgical unit with cut, forced coag and spray coag controls.', 'Operating Room, “Cutting”. A whiteboard over the electrosurgical unit.'],
+      neu: ['landing/2026-or.jpg', '2026 case page, Cutting: a video player with chapters and a transcript of the 1998 narration.', 'The same sequence, as a case with chapters and a transcript.'],
+    },
+  };
+  const $ = id => document.getElementById(id);
+  const cmp = $('cmp'), range = $('cmpRange');
+  const set = v => cmp.style.setProperty('--p', v + '%');
+  range.addEventListener('input', () => set(range.value));
+  document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
+    const p = PAIRS[b.dataset.k];
+    document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+    $('imgOld').src = p.old[0]; $('imgOld').alt = p.old[1]; $('capOld').innerHTML = '<b>1998</b> · ' + p.old[2];
+    $('imgNew').src = p.neu[0]; $('imgNew').alt = p.neu[1]; $('capNew').innerHTML = '<b>2026</b> · ' + p.neu[2];
+  }));
+  const btn = $('rollBtn'), box = $('rollBox');
+  btn.addEventListener('click', () => {
+    if (box.hidden) {
+      box.hidden = false; btn.setAttribute('aria-expanded', 'true'); btn.textContent = 'Hide the credit roll';
+      box.innerHTML = '<video src="video/CREDITS.mp4" width="216" height="480" controls muted playsinline aria-label="The 1998 rolling credits, silent. The same names are listed in text above."></video>';
+      const v = box.firstChild; const p = v.play(); if (p && p.catch) p.catch(() => {});
+    } else { box.innerHTML = ''; box.hidden = true; btn.setAttribute('aria-expanded', 'false'); btn.textContent = 'Play the original credit roll'; }
+  });
+})();
+</script>
 </body>
 </html>
