@@ -1,0 +1,18 @@
+/* contact-monitors: shared module styles + the contact-monitor states. */
+@import url('./pad-design.css');
+
+.pd-lead { stroke: #9aa6ab; stroke-width: 4; }
+.pd-bracket { fill: none; stroke: rgb(234 240 241 / .75); stroke-width: 2; }
+.pd-bracket--part { stroke: var(--amber-300); }
+
+/* BIO35: one half peels away from the tissue when the electrode is dislodged */
+.pd-peel { transform-box: view-box; transform-origin: 232px 236px; transition: transform 1.8s cubic-bezier(.3, 1.1, .5, 1); }
+.ls-stage.is-dislodge .pd-peel { transform: rotate(13deg); }
+
+/* resistance needle: low on good contact, rising when dislodged, past the threshold on alarm */
+.ls-stage.is-measure .pd-needle, .ls-stage.is-good .pd-needle, .ls-stage.is-min .pd-needle { transform: rotate(-58deg); }
+.ls-stage.is-increase .pd-needle { transform: rotate(18deg); }
+.ls-stage.is-alarm .pd-needle { transform: rotate(60deg); }
+.ls-stage.is-alarm .pd-needle path, .ls-stage.is-alarm .pd-needle circle { stroke: #ff6f61; fill: #ff6f61; }
+
+@media (prefers-reduced-motion: reduce) { .pd-peel { transition: none; } }

@@ -1,0 +1,151 @@
+/* Lesson "circuit" (content/lessons/circuit.js): the persistent stage of
+   LEC19-LEC24. One SVG (viewBox 960x540) holds every scene; the step's
+   `scene` (circuit | esu | split) and `zoom` set data-scene / data-zoom on
+   .ls-stage, beats set .is-<beat>. Loaded by the lesson player (module `css`). */
+
+.ls-stage { --ls-current: #63d8c6; --ls-sine: #f5b83a; }
+.ls-svg { width: 100%; height: 100%; }
+.ls-stage[data-zoom="panel"] .ls-zoom { transform: translate(-28.28%, -22.96%) scale(1.5); }
+.ls-stage.is-question .ls-zoom, .ls-stage.is-right .ls-zoom { transform: translate(4.31%, -42.78%) scale(1.7); }
+
+/* scene transitions: one SVG, groups move between layouts */
+.ls-g { transform-box: view-box; transform-origin: 0 0; transition: transform 900ms var(--ease-out), opacity 600ms ease; }
+.ls-stage[data-scene="circuit"] .ls-g-circ { transform: none; opacity: 1; }
+.ls-stage[data-scene="circuit"] .ls-g-esu { transform: translate(480px, 120px) scale(.5); opacity: 0; }
+.ls-stage[data-scene="esu"] .ls-g-circ { transform: translate(-60px, 120px) scale(.5); opacity: 0; }
+.ls-stage[data-scene="esu"] .ls-g-esu { transform: none; opacity: 1; }
+.ls-stage[data-scene="split"] .ls-g-circ { transform: translate(0px, 132px) scale(.5); opacity: 1; }
+.ls-stage[data-scene="split"] .ls-g-esu { transform: translate(476px, 128px) scale(.5); opacity: 1; }
+.ls-stage[data-scene="split"].has-eq .ls-g-circ { transform: translate(0px, 58px) scale(.5); }
+.ls-stage[data-scene="split"].has-eq .ls-g-esu { transform: translate(476px, 54px) scale(.5); }
+.ls-g-eq { opacity: 0; }
+.ls-stage.has-eq .ls-g-eq { opacity: 1; }
+
+/* ---- circuit drawing ---- */
+.ls-wire { fill: none; stroke-linecap: round; }
+.ls-wire--shadow { stroke: #05080a; stroke-width: 12; }
+.ls-wire--core { stroke: #56646b; stroke-width: 6; transition: stroke 400ms ease, filter 400ms ease; }
+.ls-term-cap { fill: #9aa8ae; }
+.ls-lab text, .ls-callout text { font-family: var(--font-sans); fill: #c9d4d8; font-weight: 500; }
+.ls-lab--circ text { font-size: 24px; letter-spacing: 0.01em; transition: font-size 600ms var(--ease-out); }
+.ls-stage[data-scene="split"] .ls-lab--circ text { font-size: 38px; }
+.ls-lab--split { opacity: 0; transition: opacity 500ms ease; }
+.ls-lab--split text { font-size: 38px; }
+.ls-stage[data-scene="split"] .ls-lab--split { opacity: 1; }
+
+/* ---- ESU + patient ---- */
+.ls-cable { fill: none; stroke-linecap: round; transition: stroke 400ms ease, filter 400ms ease; }
+.ls-cable--shadow { stroke: #040607; stroke-width: 7; opacity: .8; }
+.ls-cable--active { stroke: #2e63d6; stroke-width: 3.6; }
+.ls-cable--return { stroke: #a6adb1; stroke-width: 3.6; }
+.ls-plug { fill: #12171b; stroke: #3a464e; stroke-width: 1.2; }
+.ls-plug--ret { stroke: #7d868b; }
+.ls-panel-lab text { font-family: var(--font-sans); font-size: 8.5px; font-weight: 700; letter-spacing: 0.16em; fill: #1d2528; }
+.ls-panel-lab text:nth-child(-n+3) { fill: #2b3438; }
+.ls-panel-lab text:nth-child(5), .ls-panel-lab text:nth-child(6) { fill: #cfe7e3; opacity: .85; }
+.ls-stage[data-scene="split"] .ls-panel-lab, .ls-stage[data-scene="split"] .ls-callout { opacity: 0; }
+.ls-panel-lab, .ls-callout { transition: opacity 500ms ease; }
+.ls-callout path { fill: none; stroke: rgb(234 240 241 / .45); stroke-width: 1.2; }
+.ls-callout text { font-size: 15px; }
+.ls-stage[data-zoom="panel"] .ls-callout { opacity: 0; }
+.ls-field { transition: opacity 700ms ease; }
+.ls-stage[data-zoom="panel"] .ls-field, .ls-stage.is-question .ls-field { opacity: .25; }
+.ls-cable, .ls-plug { transition: opacity 600ms ease, stroke 400ms ease, filter 400ms ease; }
+.ls-stage[data-zoom="panel"] .ls-cable { opacity: .25; }
+
+.ls-ring { fill: none; stroke: var(--teal-300); stroke-width: 2.4; opacity: 0; transition: opacity 400ms ease; }
+.ls-ring--panel { stroke-dasharray: 6 6; stroke-width: 1.6; }
+.ls-stage.is-panel:not(.is-question):not(.is-right) .ls-ring--panel { opacity: .7; }
+.ls-stage.is-power .ls-ring--power { opacity: 1; animation: ls-ring 1.8s ease-in-out infinite; }
+.ls-stage.is-up .ls-ring--up { opacity: 1; animation: ls-press 900ms ease-in-out 3; stroke: var(--amber-300); }
+.ls-stage.is-power:not(.is-right):not([data-zoom="panel"]) .ls-ring--power { stroke: var(--teal-300); }
+@keyframes ls-ring { 50% { stroke-opacity: .35; stroke-width: 4; } }
+@keyframes ls-press { 50% { stroke-width: 5; stroke-opacity: .4; } }
+
+.ls-bar { fill: #ff4b3a; opacity: .12; transition: opacity 260ms ease calc(var(--i) * 140ms); }
+.ls-bar:nth-child(-n+3) { opacity: .95; }
+.ls-stage.is-level .ls-bar:nth-child(-n+6) { opacity: .95; }
+
+.ls-volt { opacity: 0; transition: opacity 500ms ease; }
+.ls-volt rect { fill: rgb(6 43 39 / .85); stroke: var(--teal-300); stroke-width: 1.2; }
+.ls-volt text { font-family: var(--font-sans); font-size: 13px; font-weight: 700; letter-spacing: 0.12em; fill: var(--teal-200); }
+.ls-stage.is-voltage .ls-volt { opacity: 1; }
+.ls-stage[data-scene="split"] .ls-volt, .ls-stage.is-question .ls-volt, .ls-stage.is-right .ls-volt, .ls-stage[data-zoom="panel"] .ls-volt { opacity: 0; }
+.ls-stage.is-voltage .ls-cable--active { filter: drop-shadow(0 0 5px rgb(99 216 198 / .8)); }
+
+.ls-tissue { fill: none; stroke: var(--ls-current); stroke-width: 10; stroke-linecap: round; opacity: 0; filter: blur(6px); transition: opacity 700ms ease, stroke-width 700ms ease; }
+.ls-stage.is-flow .ls-tissue { opacity: .35; }
+.ls-stage.is-delivered .ls-tissue, .ls-stage.is-fast .ls-tissue { opacity: .6; stroke-width: 16; }
+
+/* ---- current particles ---- */
+.ls-dots {
+  fill: none; stroke: var(--ls-current); stroke-width: 5.5; stroke-linecap: round;
+  stroke-dasharray: 0.1 18; opacity: 0;
+  filter: drop-shadow(0 0 3px var(--ls-current));
+  transition: opacity 600ms ease;
+  animation: ls-flow 1.1s linear infinite;
+}
+.ls-dots--tissue { stroke-width: 4; stroke-dasharray: 0.1 14; animation-duration: 1.3s; }
+@keyframes ls-flow { to { stroke-dashoffset: -18.1; } }
+.ls-dots--tissue { animation-name: ls-flow-t; }
+@keyframes ls-flow-t { to { stroke-dashoffset: -14.1; } }
+.ls-stage.is-flow .ls-dots, .ls-stage.is-right .ls-dots { opacity: 1; }
+.ls-stage.is-fast .ls-dots { animation-duration: .55s; }
+.ls-stage.is-fast .ls-dots--tissue { animation-duration: .65s; }
+.ls-stage.is-paused .ls-dots { animation-play-state: paused; }
+.ls-stage[data-zoom="panel"] .ls-dots { opacity: 0; }
+
+/* ---- mapping highlights (LEC23/24) ---- */
+.ls-hl { fill: none; stroke: var(--teal-300); stroke-width: 3; opacity: 0; transition: opacity 450ms ease; filter: drop-shadow(0 0 10px rgb(99 216 198 / .55)); }
+.ls-stage[data-scene="split"] .ls-hl { stroke-width: 6; }
+.ls-stage.is-map-r .ls-hl-r, .ls-stage.is-map-s .ls-hl-s, .ls-stage.is-all .ls-hl { opacity: 1; }
+.ls-stage.is-map-p .ls-wire--core, .ls-stage.is-all .ls-wire--core { stroke: var(--teal-300); filter: drop-shadow(0 0 8px rgb(99 216 198 / .7)); }
+.ls-stage.is-map-p .ls-cable--active, .ls-stage.is-map-p .ls-cable--return,
+.ls-stage.is-all .ls-cable--active, .ls-stage.is-all .ls-cable--return { filter: drop-shadow(0 0 7px rgb(99 216 198 / .9)); }
+.ls-stage[class*="is-map-"] .ls-lab--split text, .ls-stage[class*="is-map-"] .ls-lab--circ text { fill: #8e9ca2; }
+
+/* ---- equation (LEC24) ---- */
+.ls-eq { font-family: var(--font-sans); font-size: 78px; font-weight: 650; letter-spacing: -0.01em; fill: #eaf0f1; }
+.ls-eq__t { opacity: .14; transition: opacity 500ms ease, fill 500ms ease; }
+.ls-up { fill: var(--teal-300); }
+.ls-stage.is-eq-p .ls-eq__p, .ls-stage.is-eq-v .ls-eq__arrow, .ls-stage.is-eq-v .ls-eq__v,
+.ls-stage.is-eq-r .ls-eq__eq, .ls-stage.is-eq-r .ls-eq__r, .ls-stage.is-eq-i .ls-eq__i { opacity: 1; }
+.ls-eq__r { fill: #c9d4d8; }
+.ls-eq-note { font-family: var(--font-sans); font-size: 20px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; fill: var(--teal-200); opacity: 0; transition: opacity 500ms ease; }
+.ls-stage.is-eq-r .ls-eq-note--r { opacity: .9; }
+.ls-stage.is-delivered .ls-eq-note--r { opacity: 0; }
+.ls-stage.is-delivered .ls-eq-note--d { opacity: .9; }
+.ls-stage.is-all .ls-eq-note--d { opacity: 0; }
+
+/* ---- formula cards (LEC21 zoom) ---- */
+.ls-cards { position: absolute; z-index: 4; right: 3.5%; top: 50%; transform: translateY(-50%); width: min(38%, 330px); display: grid; gap: clamp(6px, 1.2vw, 12px); pointer-events: none; }
+.ls-fcard {
+  display: grid; gap: 2px; padding: clamp(8px, 1.3vw, 16px) clamp(12px, 1.6vw, 20px);
+  border-radius: var(--radius-md); border: 1px solid rgb(255 255 255 / .12);
+  background: linear-gradient(180deg, rgb(23 29 34 / .82), rgb(10 13 16 / .82));
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  box-shadow: 0 20px 50px -20px rgb(0 0 0 / .8);
+  opacity: 0; transform: translateY(10px) scale(.98);
+  transition: opacity 500ms ease, transform 600ms var(--ease-out), border-color 400ms ease, box-shadow 400ms ease;
+}
+.ls-fcard__k { font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--teal-200); }
+.ls-fcard__f { font: 600 clamp(1.05rem, 0.6rem + 1.6vw, 2rem)/1.1 var(--font-display); letter-spacing: -0.01em; color: #fff; font-variant-numeric: tabular-nums; }
+.ls-fcard__n { font-size: clamp(0.6875rem, 0.6rem + 0.25vw, 0.8125rem); color: #aab7bc; }
+.ls-stage[data-zoom="panel"].is-f-watts .ls-fcard--watts,
+.ls-stage[data-zoom="panel"].is-f-energy .ls-fcard--energy,
+.ls-stage[data-zoom="panel"].is-f-pvi .ls-fcard--pvi { opacity: 1; transform: none; }
+.ls-stage.is-f-pvi-em .ls-fcard--pvi { border-color: rgb(99 216 198 / .6); box-shadow: 0 0 0 1px rgb(99 216 198 / .3), 0 18px 50px -16px rgb(47 192 171 / .55); }
+
+
+@media (max-width: 760px) {
+  .ls-cards { top: calc(50% + 25px); }
+  .ls-cards { width: 44%; right: 3%; }
+  .ls-fcard__n, .ls-fcard__k { display: none; }
+  .ls-stage.is-f-energy .ls-fcard--watts, .ls-stage.is-f-pvi .ls-fcard--watts, .ls-stage.is-f-pvi .ls-fcard--energy { display: none; }
+  .ls-lab--split text, .ls-stage[data-scene="split"] .ls-lab--circ text { font-size: 44px; }
+  .ls-stage[data-scene="split"] .ls-lab--split text:nth-child(3) { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ls-dots { animation: none; stroke-dasharray: 0.1 22; }
+  .ls-g { transition: none; }
+}

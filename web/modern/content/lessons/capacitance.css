@@ -1,0 +1,126 @@
+/* "Capacitance" (content/lessons/capacitance.js). Classes .cap-*. SVG units are
+   the 960x540 viewBox. */
+
+.cap-lab { font-weight: 500; }
+.cap-leader { fill: none; stroke: rgb(234 240 241 / .5); stroke-width: 2; }
+.cap-cable { fill: none; stroke: #b13a3a; stroke-width: 7; stroke-linecap: round; }
+.cap-glowbox { fill: rgb(99 216 198 / .06); stroke: rgb(99 216 198 / .45); stroke-width: 2; }
+
+/* plates */
+.cap-slab__top { fill: #c9d2d6; }
+.cap-slab__side { fill: #6f7b80; }
+.cap-slab__front { fill: #98a4a9; }
+.cap-slab--top .cap-slab__top { fill: #dfe6e8; }
+.cap-post { fill: #aeb8bc; stroke: #5b666b; stroke-width: 1.5; }
+.cap-gapglow, .cap-areaglow { fill: rgb(99 216 198 / .18); stroke: var(--teal-300); stroke-width: 2; opacity: 0; transition: opacity 400ms ease; }
+.cap-gapglow.is-on, .cap-areaglow.is-on { opacity: 1; filter: drop-shadow(0 0 8px rgb(99 216 198 / .6)); }
+.cap-dim path { fill: none; stroke: #8e9ca2; stroke-width: 2.5; transition: stroke 300ms ease; }
+.cap-dim.is-on path { stroke: var(--teal-300); filter: drop-shadow(0 0 6px rgb(99 216 198 / .7)); }
+.cap-dim--live path { stroke: var(--teal-300); }
+
+/* charges */
+.cap-q { font: 700 30px var(--font-sans); }
+.cap-q--pos { fill: #ff7a6e; }
+.cap-q--neg { fill: #8fb4ff; }
+
+/* cards and formula */
+.cap-card rect, .cap-fbox, .cap-zcf rect, .cap-trace-box { fill: rgb(12 17 21 / .82); stroke: rgb(255 255 255 / .14); stroke-width: 1.5; }
+.cap-card__k { font: 600 30px var(--font-serif, Georgia, serif); font-style: italic; fill: var(--teal-200); }
+.cap-card__t { font: 500 27px var(--font-sans); fill: #eaf0f1; }
+.cap-note .cap-card__t { font-size: 20px; fill: #c9d4d8; }
+.cap-formula text { font-family: var(--font-serif, Georgia, serif); fill: #eaf0f1; }
+.cap-formula__c { font-size: 64px; font-style: italic; }
+.cap-formula__op { font-size: 54px; fill: var(--teal-200) !important; }
+.cap-formula__num, .cap-formula__den { font-size: 38px; font-style: italic; transition: fill 300ms ease; }
+.cap-formula__num.is-on, .cap-formula__den.is-on { fill: var(--teal-300) !important; }
+.cap-formula__bar, .cap-zbar { stroke: #eaf0f1; stroke-width: 2.5; }
+.cap-fbox[data-at] { transition: opacity 500ms ease; }
+
+/* battery */
+.cap-batt__body { fill: #b8641e; }
+.cap-batt__band { fill: #2a2f33; }
+.cap-batt__nub { fill: #b9c3c7; }
+.cap-batt__shine { fill: #fff; opacity: .18; }
+.cap-batt__sign { font: 700 30px var(--font-sans); fill: #fff; }
+.cap-gone { opacity: .16; }
+.cap-battwrap .cap-batt__body { transition: filter 400ms ease; }
+.cap-battwrap.is-on .cap-batt__body { filter: drop-shadow(0 0 12px rgb(99 216 198 / .7)); }
+.cap-lab--was { opacity: .55; }
+.cap-attach { stroke-dasharray: 1200; stroke-dashoffset: 1200; }
+.ls-stage.is-attach .cap-attach { animation: cap-draw 1.2s var(--ease-out, ease-out) forwards; }
+@keyframes cap-draw { to { stroke-dashoffset: 0; } }
+.cap-cut { stroke-dasharray: 100; }
+.cap-cut--end { stroke-dashoffset: -70; }
+.cap-cut--start { stroke-dashoffset: 70; }
+
+/* traces */
+.cap-trace-lab { font: 500 22px var(--font-sans); fill: #c9d4d8; }
+
+/* meter */
+.cap-meter__body { fill: #eef2f3; stroke: #5b666b; stroke-width: 2; }
+.cap-meter__arc { fill: none; stroke: #2a2f33; stroke-width: 2; }
+.cap-meter__ticks path { stroke: #2a2f33; stroke-width: 2; }
+.cap-meter__n { font: 600 16px var(--font-sans); fill: #2a2f33; }
+.cap-meter__unit { font: 700 13px var(--font-sans); letter-spacing: .12em; fill: #2a2f33; }
+.cap-meter__needle { stroke: #c0392b; stroke-width: 3; stroke-linecap: round; }
+.cap-meter__hub { fill: #2a2f33; }
+.cap-meter__lcd { fill: #1d2326; }
+.cap-meter__val { font: 600 24px var(--font-mono, ui-monospace, monospace); fill: var(--amber-300, #ffd36b); }
+.ls-stage.is-meter .cap-meter__body { stroke: var(--teal-300); stroke-width: 4; filter: drop-shadow(0 0 10px rgb(99 216 198 / .6)); }
+
+/* AC scene */
+.cap-ac { position: absolute; inset: 0; }
+.cap-dotpath { fill: none; stroke: none; }
+.cap-dot { fill: var(--teal-300); filter: drop-shadow(0 0 3px var(--teal-300)); }
+.cap-pol { font: 700 56px var(--font-sans); }
+.cap-pol--pos { fill: #ff7a6e; }
+.cap-pol--neg { fill: #8fb4ff; }
+.cap-z { font: italic 500 44px var(--font-serif, Georgia, serif); fill: var(--amber-300, #ffd36b); }
+.cap-zsent { font: 500 22px var(--font-serif, Georgia, serif); font-style: italic; fill: #c9d4d8; }
+.cap-z-hi { fill: var(--amber-300, #ffd36b); }
+.cap-sliders { right: auto; bottom: auto; flex-wrap: nowrap; align-items: stretch; position: absolute; left: 3%; top: 26%; height: 52%; display: flex; gap: clamp(10px, 2.2vw, 28px); padding: 10px 12px; border-radius: 14px; background: rgb(12 17 21 / .72); border: 1px solid rgb(255 255 255 / .12); }
+.cap-slider { display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; }
+.cap-slider__k { font: italic 600 clamp(1rem, 0.7rem + 1.2vw, 1.75rem) var(--font-serif, Georgia, serif); color: #eaf0f1; line-height: 1; }
+.cap-slider input { writing-mode: vertical-lr; direction: rtl; flex: 1; width: 28px; min-height: 0; margin: 0; accent-color: var(--teal-400); cursor: pointer; }
+
+/* LEC53 */
+.cap-axis { fill: none; stroke: #8e9ca2; stroke-width: 2.5; }
+.cap-tick { stroke: #c9d4d8; stroke-width: 2.5; }
+.cap-band { stroke-width: 2; }
+.cap-band--stim { fill: rgb(127 168 255 / .14); stroke: rgb(127 168 255 / .6); }
+.cap-band--esu { fill: rgb(99 216 198 / .16); stroke: rgb(99 216 198 / .7); }
+.cap-rise { fill: none; stroke: var(--amber-400, #f5b83a); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* LEC55 */
+.cap-cannula { fill: #b7c1c5; stroke: #e6ecee; stroke-width: 2; }
+.cap-airgap { fill: #0b1013; }
+.cap-gaphl { fill: none; stroke: var(--teal-300); stroke-width: 22; opacity: 0; transition: opacity 400ms ease; }
+.cap-gaphl.is-on { opacity: .45; }
+.cap-insul { fill: #0f8072; }
+.cap-tubeside { stroke: rgb(255 255 255 / .2); }
+.cap-tubeend { fill: #39444a; stroke: #cfd8db; stroke-width: 2; }
+.cap-photo-layer { position: absolute; inset: 0; pointer-events: none; }
+.cap-photo { position: absolute; left: 3.5%; top: 17%; width: 24%; margin: 0; display: grid; gap: 6px; }
+.cap-photo__img { aspect-ratio: 165 / 135; border-radius: 6px; background-repeat: no-repeat; box-shadow: 0 0 0 1px rgb(255 255 255 / .16), 0 0 0 5px rgb(14 18 22 / .9), 0 14px 30px rgb(0 0 0 / .5); }
+.sc-label.is-on { fill: var(--teal-300); }
+
+/* LEC56 */
+.cap-layer--metal { fill: #9aa6ab; }
+.cap-layer--glove { fill: #d9c9a3; transition: filter 400ms ease; }
+.cap-layer--glove.is-on { filter: drop-shadow(0 0 10px rgb(245 184 58 / .8)); }
+.cap-layer--hand { fill: #c98f73; }
+.cap-layer + .sc-label { fill: #12171a; font-weight: 600; }
+.cap-qmark { font: 700 140px var(--font-serif, Georgia, serif); fill: var(--amber-300, #ffd36b); }
+
+@media (max-width: 760px) {
+  /* phone: fewer, larger labels (the hidden ones are repeated in the step's alt text) */
+  .cap-lab--minor, .cap-note { display: none; }
+  .cap-lab { font-size: 34px !important; }
+  .cap-card__t { font-size: 30px; }
+  .cap-card--def .cap-card__t { font-size: 29px; }
+  .cap-sliders { top: 22%; height: 60%; padding: 6px 8px; gap: 8px; }
+  .cap-slider input { width: 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ls-stage.is-attach .cap-attach { animation: none; stroke-dashoffset: 0; }
+}

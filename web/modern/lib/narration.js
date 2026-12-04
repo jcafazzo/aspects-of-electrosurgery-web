@@ -35,7 +35,9 @@ export function createNarration(resolve = (h) => h) {
   const snapshot = () => ({ time: time(), duration: duration(), index, count: clips.length, state, rate });
 
   let pendingStart = null;
+  let wantPlay = false;    // a pause() before the clip's metadata arrives cancels its autoplay
   function loadClip(i, at = 0, autoplay = true) {
+    wantPlay = autoplay;
     if (pendingStart) el.removeEventListener('loadedmetadata', pendingStart);
     index = i;
     el.src = clips[i].src;
@@ -46,7 +48,7 @@ export function createNarration(resolve = (h) => h) {
       el.playbackRate = rate;
       if (!clips[i].dur && isFinite(el.duration)) clips[i].dur = el.duration;
       if (at) el.currentTime = Math.min(at, el.duration || at);
-      if (autoplay) el.play().catch(() => setState('paused'));
+      if (wantPlay) el.play().catch(() => setState('paused'));
     };
     el.addEventListener('loadedmetadata', start);
     setState(autoplay ? 'loading' : 'paused');
@@ -70,9 +72,10 @@ export function createNarration(resolve = (h) => h) {
       if (!clips.length) return;
       api.seek(at, true);
     },
-    pause() { el.pause(); setState('paused'); },
+    pause() { wantPlay = false; el.pause(); setState('paused'); },
     resume() {
       if (!clips.length) return;
+      wantPlay = true;
       if (state === 'ended') { api.seek(0, true); return; }
       el.play().catch(() => {});
     },

@@ -1,0 +1,156 @@
+/* Scene toolkit (lib/scenes.js). Scenes live inside the lesson stage, which is
+   always a dark "light box" (see styles/lesson.css .ls-frame). Classes .sc-*.
+   Cue states: [data-at] hidden until .is-shown; [data-hl] lit with .is-on. */
+
+.ls-scene { position: absolute; inset: 0; transition: opacity 500ms ease; }
+.ls-scene.is-leaving { opacity: 0; pointer-events: none; }
+.ls-scene.is-entering { opacity: 0; }
+
+/* ---- cue reveal (generic) ---- */
+.ls-scene [data-at] { opacity: 0; transition: opacity 500ms ease, transform 600ms var(--ease-out); }
+.ls-scene [data-at].is-shown { opacity: 1; }
+.ls-scene .sc-card[data-at], .ls-scene .sc-points li[data-at] { transform: translateY(8px); }
+.ls-scene .sc-card[data-at].is-shown, .ls-scene .sc-points li[data-at].is-shown { transform: none; }
+
+/* ---- photo ---- */
+.sc-photo { position: absolute; inset: 0; overflow: hidden; }
+.sc-photo__img { position: absolute; inset: 0; transform-origin: var(--fx) var(--fy); }
+.sc-photo__img img { width: 100%; height: 100%; display: block; }
+.sc-motion--push { animation: sc-push 24s linear both; }
+.sc-motion--pull { animation: sc-pull 24s linear both; }
+.sc-motion--pan-left { animation: sc-pan-l 24s linear both; }
+.sc-motion--pan-right { animation: sc-pan-r 24s linear both; }
+@keyframes sc-push { from { transform: scale(1.02); } to { transform: scale(1.14); } }
+@keyframes sc-pull { from { transform: scale(1.14); } to { transform: scale(1.02); } }
+@keyframes sc-pan-l { from { transform: scale(1.12) translateX(3%); } to { transform: scale(1.12) translateX(-3%); } }
+@keyframes sc-pan-r { from { transform: scale(1.12) translateX(-3%); } to { transform: scale(1.12) translateX(3%); } }
+.ls-stage.is-paused .sc-photo__img { animation-play-state: paused; }
+.sc-photo__dim { position: absolute; inset: 0; background: #05070a; pointer-events: none; }
+.sc-box-pct { position: absolute; border: 2px solid var(--teal-300); border-radius: 10px; box-shadow: 0 0 18px rgb(99 216 198 / .55); }
+.sc-box-pct[data-hl] { opacity: 0; transition: opacity 400ms ease; }
+.sc-box-pct[data-hl].is-on { opacity: 1; }
+
+/* callouts */
+.sc-callout { position: absolute; display: flex; align-items: center; transform: translateY(-50%); pointer-events: none; }
+.sc-callout--left { flex-direction: row-reverse; transform: translate(-100%, -50%); }
+.sc-callout__dot { width: 10px; height: 10px; flex: none; border-radius: 50%; background: var(--teal-300); box-shadow: 0 0 0 4px rgb(99 216 198 / .25), 0 0 12px rgb(99 216 198 / .8); }
+.sc-callout--left .sc-callout__dot { transform: translateX(50%); }
+.sc-callout--right .sc-callout__dot { transform: translateX(-50%); }
+.sc-callout__line { width: clamp(16px, 4vw, 48px); height: 1.5px; background: rgb(234 240 241 / .55); }
+.sc-callout__chip { padding: 4px 10px; border-radius: 8px; font-size: clamp(0.6875rem, 0.55rem + 0.5vw, 0.9375rem); font-weight: 600; color: #eaf0f1; white-space: nowrap; background: rgb(8 11 14 / .78); border: 1px solid rgb(255 255 255 / .14); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.sc-callout[data-hl].is-on .sc-callout__chip { border-color: var(--teal-300); color: #fff; }
+
+/* ---- SVG diagrams ---- */
+.sc-diagram, .sc-interactive, .sc-plain, .sc-html, .sc-layers, .sc-layer { position: absolute; inset: 0; }
+.sc-svg { width: 100%; height: 100%; display: block; }
+.sc-wire { fill: none; stroke: #56646b; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; transition: stroke 400ms ease, filter 400ms ease; }
+.sc-wire[data-hl].is-on { stroke: var(--teal-300); filter: drop-shadow(0 0 8px rgb(99 216 198 / .7)); }
+.sc-flow { --sc-flow: #63d8c6; --sc-flow-dur: 1.1s; fill: none; stroke: var(--sc-flow); stroke-width: 5.5; stroke-linecap: round; stroke-dasharray: 0.1 18; filter: drop-shadow(0 0 3px var(--sc-flow)); animation: sc-flow var(--sc-flow-dur) linear infinite; }
+@keyframes sc-flow { to { stroke-dashoffset: -18.1; } }
+.ls-stage.is-paused .sc-flow { animation-play-state: paused; }
+.sc-label { font-family: var(--font-sans); font-size: calc(24px * var(--sc-ls, 1)); font-weight: 500; fill: #c9d4d8; }
+.sc-label--muted { fill: #8e9ca2; }
+.sc-label--accent { fill: var(--teal-200); }
+.sc-label--cut { fill: var(--amber-300, #f5b83a); }
+.sc-label--coag { fill: #7fa8ff; }
+.sc-tick { font-family: var(--font-sans); font-size: calc(16px * var(--sc-ls, 1)); fill: #8e9ca2; }
+.sc-axlabel { font-family: var(--font-sans); font-size: calc(18px * var(--sc-ls, 1)); font-weight: 600; letter-spacing: .04em; fill: #aab7bc; }
+.sc-axes path { fill: none; stroke: #6c7a80; stroke-width: 2; }
+.sc-arrow path { fill: none; stroke: #c9d4d8; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.sc-box rect { fill: rgb(23 29 34 / .8); stroke: rgb(255 255 255 / .16); stroke-width: 1.5; }
+.sc-box[data-hl].is-on rect { stroke: var(--teal-300); filter: drop-shadow(0 0 10px rgb(99 216 198 / .55)); }
+.sc-hlring { fill: none; stroke: var(--teal-300); stroke-width: 3; opacity: 0; transition: opacity 400ms ease; filter: drop-shadow(0 0 10px rgb(99 216 198 / .55)); }
+.sc-hlring.is-on, .sc-hlring.is-shown { opacity: 1; }
+.sc-wave { fill: none; stroke: var(--teal-300); stroke-width: 3.5; stroke-linejoin: round; stroke-linecap: round; filter: drop-shadow(0 0 6px rgb(99 216 198 / .45)); }
+.sc-wave--cut { stroke: var(--cut); filter: drop-shadow(0 0 6px rgb(245 184 58 / .45)); }
+.sc-wave--coag { stroke: var(--coag); filter: drop-shadow(0 0 6px rgb(90 140 255 / .45)); }
+.sc-wave--blend { stroke: var(--blend); }
+.sc-comp { fill: none; stroke: #c9d4d8; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.sc-comp--source circle { fill: #06201d; stroke: #a5ebdf; }
+.sc-comp__sine { stroke: #f5b83a; stroke-width: 4; }
+.sc-comp .sc-label { stroke: none; }
+.sc-comp[data-hl].is-on { stroke: var(--teal-300); filter: drop-shadow(0 0 8px rgb(99 216 198 / .7)); }
+
+/* ---- formula cards ---- */
+.sc-cards { position: absolute; z-index: 2; top: 50%; transform: translateY(-50%); width: min(38%, 330px); display: grid; gap: clamp(6px, 1.2vw, 12px); pointer-events: none; }
+.sc-cards--right { right: 3.5%; }
+.sc-cards--left { left: 3.5%; }
+.sc-cards--center { left: 50%; transform: translate(-50%, -50%); width: min(60%, 460px); }
+.sc-card {
+  display: grid; gap: 2px; padding: clamp(8px, 1.3vw, 16px) clamp(12px, 1.6vw, 20px);
+  border-radius: var(--radius-md); border: 1px solid rgb(255 255 255 / .12);
+  background: linear-gradient(180deg, rgb(23 29 34 / .82), rgb(10 13 16 / .82));
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  box-shadow: 0 20px 50px -20px rgb(0 0 0 / .8);
+  transition: border-color 400ms ease, box-shadow 400ms ease, opacity 500ms ease, transform 600ms var(--ease-out);
+}
+.sc-card__k { font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--teal-200); }
+.sc-card__f { font: 600 clamp(1.05rem, 0.6rem + 1.6vw, 2rem)/1.15 var(--font-display); letter-spacing: -0.01em; color: #fff; font-variant-numeric: tabular-nums; }
+.sc-card__n { font-size: clamp(0.6875rem, 0.6rem + 0.25vw, 0.8125rem); color: #aab7bc; }
+.sc-card.is-on { border-color: rgb(99 216 198 / .6); box-shadow: 0 0 0 1px rgb(99 216 198 / .3), 0 18px 50px -16px rgb(47 192 171 / .55); }
+
+/* ---- key points ---- */
+.sc-points { position: absolute; z-index: 2; top: 50%; transform: translateY(-50%); width: min(46%, 440px); padding: clamp(12px, 2vw, 24px); border-radius: var(--radius-lg); background: rgb(10 13 16 / .78); border: 1px solid rgb(255 255 255 / .12); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.sc-points--left { left: 4%; }
+.sc-points--right { right: 4%; }
+.sc-points--center { left: 50%; transform: translate(-50%, -50%); width: min(70%, 620px); }
+.sc-points__title { font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--teal-200); margin-bottom: 8px; }
+.sc-points ul { margin: 0; padding: 0; list-style: none; display: grid; gap: clamp(4px, 0.8vw, 10px); }
+.sc-points li { position: relative; padding-left: 18px; color: #eaf0f1; font-size: clamp(0.8125rem, 0.6rem + 0.7vw, 1.125rem); line-height: 1.4; }
+.sc-points li::before { content: ""; position: absolute; left: 0; top: .6em; width: 7px; height: 7px; border-radius: 50%; background: var(--teal-300); }
+
+/* ---- compare ---- */
+.sc-compare { position: absolute; inset: 7% 4% 12%; display: grid; grid-template-columns: 1fr 1fr; gap: 3%; }
+.sc-compare__side { position: relative; margin: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; border-radius: var(--radius-lg); overflow: hidden; background: rgb(14 18 21 / .7); border: 1px solid rgb(255 255 255 / .1); }
+.sc-compare__body { position: relative; min-height: 0; }
+.sc-compare__scene { position: absolute; inset: 0; }
+.sc-compare__body > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sc-compare__title { padding: 8px 14px; font-size: clamp(0.75rem, 0.6rem + 0.5vw, 1rem); font-weight: 600; color: #eaf0f1; border-top: 1px solid rgb(255 255 255 / .08); }
+
+/* ---- original 1998 figure / sprite animation ---- */
+.sc-figure { position: absolute; inset: 0; display: grid; place-items: center; }
+.sc-figure__frame { margin: 0; position: relative; width: var(--w, 480px); padding: 10px 10px 0; border-radius: 6px; background: #e9e4d6; box-shadow: 0 0 0 1px rgb(0 0 0 / .4), 0 30px 70px -24px rgb(0 0 0 / .9); }
+.sc-figure__frame img { display: block; width: 100%; height: var(--h, auto); object-fit: contain; image-rendering: auto; filter: contrast(1.04) saturate(1.05); }
+.sc-figure__frame.is-pixelated img { image-rendering: pixelated; }
+.sc-figure__cap { padding: 6px 2px 8px; font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #5a5446; }
+
+/* ---- interactive (sliders) ---- */
+.sc-interactive .sc-svg { position: absolute; inset: 0 0 64px; height: auto; width: 100%; }
+.sc-controls { position: absolute; left: 3%; right: 3%; bottom: 10px; display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; padding: 8px 14px; border-radius: var(--radius-md); background: rgb(10 13 16 / .78); border: 1px solid rgb(255 255 255 / .12); }
+.sc-control { display: inline-flex; align-items: center; gap: 10px; color: #eaf0f1; font-size: 0.875rem; font-weight: 600; }
+.sc-control input[type=range] { width: clamp(90px, 16vw, 200px); accent-color: var(--teal-400); }
+.sc-control__out { min-width: 4ch; color: var(--teal-200); }
+.sc-control__readout { margin-left: auto; color: #aab7bc; font-size: 0.875rem; }
+
+@media (max-width: 760px) {
+  /* phones: no scene text under 12 px */
+  .sc-callout__chip { font-size: .75rem; padding: 3px 7px; }
+  .sc-figure__cap { font-size: .75rem; padding-block: 4px 5px; letter-spacing: .06em; }
+  .sc-compare__title { font-size: .75rem; padding: 5px 9px; }
+  .sc-control { font-size: .75rem; }
+  .sc-cards { width: 46%; }
+  .sc-card__n, .sc-card__k { display: none; }
+  .sc-points { width: 60%; padding: 10px 12px; }
+  .sc-callout__line { width: 12px; }
+  .sc-controls { gap: 4px 12px; padding: 6px 10px; }
+  .sc-control__readout { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sc-photo__img { animation: none !important; }
+  .sc-flow { animation: none; stroke-dasharray: 0.1 22; }
+}
+
+/* ---- HTML labels over a diagram (svg text[data-html], e.g. axes({ html: true })) ---- */
+.sc-hlabels { position: absolute; pointer-events: none; }
+.sc-hlabel { position: absolute; transform: translate(0, -78%); white-space: nowrap; line-height: 1; font-family: var(--font-sans); font-weight: 500;
+  font-size: max(var(--sc-html-min, 12px), var(--fs, 16px)); color: #c9d4d8; text-shadow: 0 1px 6px rgb(0 0 0 / .7); }
+.sc-hlabel--middle { transform: translate(-50%, -78%); }
+.sc-hlabel--end { transform: translate(-100%, -78%); }
+.sc-hlabel.sc-tick { color: #8e9ca2; }
+.sc-hlabel.sc-axlabel { font-weight: 600; letter-spacing: .04em; color: #aab7bc; }
+.sc-hlabel.sc-label--muted { color: #8e9ca2; }
+.sc-hlabel.sc-label--accent { color: var(--teal-200); }
+.sc-hlabel.sc-label--cut { color: var(--cut); }
+.sc-hlabel.sc-label--coag { color: #7fa8ff; }
+.ls-scene .sc-hlabel[data-at] { opacity: 0; transition: opacity 500ms ease; }
+.ls-scene .sc-hlabel[data-at].is-shown { opacity: 1; }

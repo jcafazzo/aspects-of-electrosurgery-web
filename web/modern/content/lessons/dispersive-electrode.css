@@ -1,0 +1,142 @@
+/* "The dispersive electrode" (#/lesson/dispersive-electrode): scene styles.
+   Classes de-*; beat states come from the player's .ls-stage.is-<beat>
+   classes and [data-at]/.is-shown, [data-hl]/.is-on (see lib/scenes.js). */
+
+/* ---------- labels and leaders ---------- */
+.de-lab { font-family: var(--font-sans); font-size: 24px; font-weight: 600; fill: #e8eff1; paint-order: stroke; stroke: rgb(7 11 13 / .88); stroke-width: 7px; stroke-linejoin: round; letter-spacing: .01em; }
+.de-lab--accent { fill: #8ff0df; }
+.de-lab--mb { display: none; }
+.de-lab--warn { fill: #ffb36b; }
+.de-lead path { fill: none; stroke: #a9bcc2; stroke-width: 2; }
+.de-lead circle { fill: #e8eff1; }
+
+/* ---------- patient circuit (top view) ---------- */
+.de-table { fill: #0f171b; stroke: #22313700; stroke-width: 2; }
+.de-body { fill: url(#de-bodyfill); filter: drop-shadow(0 6px 14px rgb(0 0 0 / .55)); }
+.de-pad rect:first-child { fill: #e9eef0; stroke: #ffffff; stroke-opacity: .2; stroke-width: 2; transition: stroke 400ms, filter 400ms; }
+.de-pad__foil { fill: #a7b6bc; opacity: .75; }
+.de-pad[data-hl].is-on rect:first-child { stroke: #63d8c6; stroke-opacity: 1; stroke-width: 4; filter: drop-shadow(0 0 12px rgb(99 216 198 / .8)); }
+.de-cable { fill: none; stroke-width: 7; stroke-linecap: round; transition: stroke 400ms; }
+.de-cable--act { stroke: #3c6f86; }
+.de-cable--ret { stroke: #7d8a90; }
+.de-pencil { fill: none; stroke: #2bb3a3; stroke-width: 13; stroke-linecap: round; }
+.de-pencil__tip { fill: none; stroke: #d8e1e4; stroke-width: 4; stroke-linecap: round; }
+.de-site { fill: #ffcf7a; filter: drop-shadow(0 0 8px #ff9a52); }
+.de-sitering { fill: none; stroke: #63d8c6; stroke-width: 3; opacity: 0; transition: opacity 400ms; }
+.de-sitering.is-on { opacity: 1; filter: drop-shadow(0 0 8px rgb(99 216 198 / .8)); }
+.de-fan { fill: none; stroke: #f0a35a; stroke-opacity: .28; stroke-width: 10; stroke-linecap: round; }
+.de-fanglow { opacity: .55; }
+.de-flow { transition: opacity 500ms; }
+.de-flow--body { --sc-flow: #ffc06b; }
+.de-esu__disp { fill: #3a0d0d; stroke: #b8343a; stroke-opacity: .6; }
+.de-fault { opacity: 0; transition: opacity 300ms; }
+.de-fault path { stroke: #ff6b5b; stroke-width: 6; stroke-linecap: round; fill: none; }
+
+.ls-stage.is-fault .de-fault { opacity: 1; }
+.ls-stage.is-fault .de-cable--ret { stroke: #b4473f; stroke-dasharray: 14 10; }
+.ls-stage.is-fault .de-flow--ret, .ls-stage.is-fault .de-pc--intro .de-flow--body { opacity: 0; }
+.ls-stage.is-ret .de-cable--ret { stroke: #63d8c6; }
+
+/* ECG variant (CLIN40) */
+.de-lead-wire { fill: none; stroke: #c9c27a; stroke-width: 3; opacity: .75; }
+.de-ecgpad { fill: #eef2f3; stroke: #9fb2b8; stroke-width: 2; }
+.de-ecgtrace { fill: none; stroke: #63d8c6; stroke-width: 3; stroke-linejoin: round; }
+.de-gnd path, .de-gndsym { fill: none; stroke: #c9d4d8; stroke-width: 4; stroke-linecap: round; }
+.de-iso path { stroke: #63d8c6; stroke-width: 6; stroke-linecap: round; }
+.de-altpath { fill: none; stroke: #ff9a52; stroke-opacity: .35; stroke-width: 9; stroke-linecap: round; opacity: 0; transition: opacity 500ms; }
+.de-flow--alt { opacity: 0; }
+.de-burn { opacity: 0; transition: opacity 600ms; transform-box: fill-box; transform-origin: center; }
+.ls-stage.is-alt .de-altpath, .ls-stage.is-alt .de-flow--alt { opacity: 1; }
+.ls-stage.is-alt .de-pc--ecg .de-flow--body, .ls-stage.is-alt .de-pc--ecg .de-flow--ret { opacity: .12; }
+.ls-stage.is-burn .de-burn { opacity: 1; animation: de-pulse 1.6s ease-in-out infinite; }
+.ls-stage.is-iso .de-altpath, .ls-stage.is-iso .de-flow--alt, .ls-stage.is-iso .de-burn { opacity: 0; animation: none; }
+.ls-stage.is-iso .de-pc--ecg .de-flow--body, .ls-stage.is-iso .de-pc--ecg .de-flow--ret { opacity: 1; }
+.ls-stage.is-iso .de-gnd { opacity: .3 !important; }
+.ls-stage.is-burn .de-alt-lab { opacity: 0 !important; }
+.ls-stage.is-iso .de-rtg-lab, .ls-stage.is-iso .de-alt-lab, .ls-stage.is-iso .de-burn-lab { opacity: 0 !important; }
+
+/* ---------- cross-sections ---------- */
+.de-cline { fill: none; stroke: #ffc06b; stroke-opacity: .22; stroke-width: 3; }
+.de-gel { fill: #9fe3d7; opacity: .55; }
+.de-tipheat { mix-blend-mode: screen; }
+.de-padheat > * { transition: opacity 700ms; }
+.de-padheat__hot { fill: #ff9a3c; opacity: 0; filter: blur(4px); }
+.de-padheat__cool { fill: #ffcf7a; opacity: 0; filter: blur(3px); }
+.de-padheat__patch { opacity: 0; fill: #ff8a3c; filter: blur(5px); }
+.ls-stage.is-heat .de-padheat__hot { opacity: .85; }
+.ls-stage.is-cool .de-padheat__hot { opacity: 0; }
+.ls-stage.is-cool .de-padheat__cool { opacity: .45; }
+.ls-stage.is-uneven .de-padheat__cool { opacity: .18; }
+.ls-stage.is-uneven .de-padheat__patch { opacity: .95; }
+.ls-stage.is-density .de-xs .de-cline { stroke-opacity: .42; }
+.de-dim path, .de-posmark path, .de-press path { fill: none; stroke: #8ff0df; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.de-hot { mix-blend-mode: screen; transform-box: fill-box; transform-origin: center; }
+.ls-stage.is-hot .de-hot { animation: de-pulse 1.8s ease-in-out infinite; }
+
+/* skin (CLIN42) */
+.de-dermis { opacity: .9; }
+.de-vessels ellipse { fill: #d6474a; transition: opacity 600ms; }
+.de-vessels { transition: opacity 600ms; }
+.de-epi { fill: #c9a27e; transform-box: fill-box; transform-origin: center bottom; transition: transform 600ms var(--ease-out, ease); }
+.de-kera { opacity: 0; transition: opacity 700ms; }
+.de-padfoil { transition: filter 400ms; }
+.ls-stage.is-circ .de-vessels { opacity: .25; }
+.ls-stage.is-frail .de-epi { transform: scaleY(.4); }
+.ls-stage.is-sun .de-vessels { opacity: 1; }
+.ls-stage.is-sun .de-epi { transform: none; }
+.ls-stage.is-sun .de-eld { opacity: 0 !important; }
+.ls-stage.is-keratin .de-kera { opacity: 1; }
+.de-skin .de-padfoil, .de-skin .de-gel { transition: transform 600ms var(--ease-out, ease); }
+.ls-stage.is-frail .de-skin .de-padfoil, .ls-stage.is-frail .de-skin .de-gel { transform: translateY(11px); }
+.ls-stage.is-sun .de-skin .de-padfoil, .ls-stage.is-sun .de-skin .de-gel { transform: none; }
+.ls-stage.is-keratin .de-skin .de-padfoil, .ls-stage.is-keratin .de-skin .de-gel { transform: translateY(-18px); }
+.ls-stage.is-reduce .de-flow--skin { opacity: .3; --sc-flow-dur: 3.2s; }
+.ls-stage.is-reduce .de-skin .de-cline { stroke-opacity: .08; }
+.de-sun circle { fill: #ffcf5a; }
+.de-sun path { stroke: #ffcf5a; stroke-width: 5; stroke-linecap: round; }
+
+/* monitor (CLIN45) */
+.de-contact { fill: #63d8c6; opacity: 0; transition: opacity 500ms; filter: blur(2px); }
+.de-contact.is-on { opacity: .9; }
+.de-padfoil[data-hl].is-on { filter: drop-shadow(0 0 10px rgb(99 216 198 / .85)); }
+.de-monlamp { fill: #24443f; stroke: #63d8c6; stroke-opacity: .5; stroke-width: 2; transition: fill 400ms, filter 400ms; }
+.de-monlamp.is-on { fill: #63d8c6; filter: drop-shadow(0 0 10px #63d8c6); }
+.de-ohm .sc-comp { stroke: #8ff0df; stroke-width: 4; }
+
+/* factor cards (CLIN38) */
+.de-card > rect { fill: rgb(14 22 26 / .92); stroke: rgb(255 255 255 / .12); stroke-width: 2; }
+.de-ico-skin { fill: none; stroke: #c9a27e; stroke-width: 8; stroke-linecap: round; }
+.de-ico-cut { stroke: #ff9a52; stroke-width: 5; stroke-linecap: round; }
+
+/* bipolar reminder panel (CLIN33) */
+.de-panel { fill: rgb(10 14 17 / .9); stroke: rgb(255 255 255 / .14); stroke-width: 2; }
+.de-tine { fill: none; stroke: #c9d4d8; stroke-width: 9; stroke-linecap: round; }
+.de-arc { fill: none; stroke: #ffc06b; stroke-opacity: .35; stroke-width: 8; stroke-linecap: round; }
+.de-nopad rect { fill: #e9eef0; opacity: .8; }
+.de-nopad path { stroke: #ff6b5b; stroke-width: 7; stroke-linecap: round; }
+.ls-stage.is-bipolar .sc-photo__img { opacity: .4; transition: opacity 600ms; }
+.ls-stage.is-bipolar .sc-callout, .ls-stage.is-bipolar .sc-box-pct { opacity: 0 !important; }
+
+/* heat patches over the pad photo (CLIN35) */
+.de-heatmap { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.de-blob { position: absolute; width: var(--s); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, rgb(255 214 130 / 1), rgb(245 130 55 / .7) 38%, rgb(200 60 40 / 0) 70%); mix-blend-mode: screen; }
+.ls-stage.is-vary .de-blob { animation: de-pulse 2.6s ease-in-out infinite; animation-delay: var(--d); }
+
+@keyframes de-pulse { 0%, 100% { transform: translate(var(--tx, 0), var(--ty, 0)) scale(1); opacity: 1; } 50% { transform: translate(var(--tx, 0), var(--ty, 0)) scale(1.18); opacity: .7; } }
+.de-blob { --tx: -50%; --ty: -50%; }
+.ls-stage.is-paused .de-blob, .ls-stage.is-paused .de-burn, .ls-stage.is-paused .de-hot { animation-play-state: paused; }
+
+@media (prefers-reduced-motion: reduce) {
+  .de-blob, .ls-stage.is-burn .de-burn, .ls-stage.is-hot .de-hot, .ls-stage.is-vary .de-blob { animation: none; }
+}
+
+/* phones: fewer, larger labels */
+@media (max-width: 760px) {
+  .de-lab { font-size: 36px; stroke-width: 9px; }
+  .de-lab--2, .de-lab--dt { display: none; }
+  .de-lab--mb { display: inline; }
+}
+
+/* original placement renders (CLIN37) */
+.de-figs { position: absolute; inset: 16% 3% 14%; display: flex; align-items: center; justify-content: center; gap: 4%; }
+.de-crop { background-repeat: no-repeat; filter: contrast(1.04) saturate(1.05); }

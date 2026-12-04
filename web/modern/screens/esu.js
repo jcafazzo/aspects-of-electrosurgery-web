@@ -475,7 +475,7 @@ export function mount(root, ctx) {
           <div class="esu-guide__nav">
             <a class="btn btn--secondary" href="#/quiz" data-act="next"><span>Next: Biomed Lab exam</span>${icon('arrowRight', { size: 18 })}</a>
             <a class="btn btn--ghost" href="#/">${icon('arrowLeft', { size: 18 })}<span>Course</span></a>
-            <a class="btn btn--ghost" href="../index.html?m=BIOMED">${icon('disc', { size: 18 })}<span>1998 original</span></a>
+            <a class="btn btn--ghost" href="../1998/?m=BIOMED">${icon('disc', { size: 18 })}<span>1998 original</span></a>
           </div>
         </aside>
       </section>

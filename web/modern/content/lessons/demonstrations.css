@@ -1,0 +1,34 @@
+/* Lesson "demonstrations" (content/lessons/demonstrations.js): LEC41-LEC42. */
+.dm-scale, .dm-demo { position: absolute; inset: 0; }
+.dm-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.dm-axis path { fill: none; stroke: #8e9ca2; stroke-width: 2; }
+.dm-axis .dm-axis__line { stroke: #56646b; stroke-width: 5; stroke-linecap: round; }
+.dm-axis text, .dm-mark text { font-family: var(--font-sans); font-size: 19px; font-weight: 700; fill: #c9d4d8; font-variant-numeric: tabular-nums; }
+.dm-band rect { stroke-width: 1.6; }
+.dm-band text { font-family: var(--font-sans); font-size: 20px; font-weight: 700; fill: #fff; }
+.dm-band--stim rect { fill: rgb(214 44 44 / .35); stroke: #ff6b5e; }
+.dm-band--esu rect { fill: rgb(47 192 171 / .28); stroke: var(--teal-300); }
+.dm-band--esu text { font-size: 26px; letter-spacing: .1em; }
+.dm-mark path { stroke: rgb(234 240 241 / .6); stroke-width: 1.6; stroke-dasharray: 5 5; }
+.dm-iec path { fill: none; stroke: rgb(234 240 241 / .5); stroke-width: 1.4; }
+.dm-iec text { font-family: var(--font-sans); font-size: 18px; font-weight: 600; fill: #a5ebdf; }
+.ls-stage.is-esu .dm-band--esu rect { filter: drop-shadow(0 0 14px rgb(99 216 198 / .5)); }
+.dm-notes { position: absolute; left: 6%; right: 6%; top: 76%; margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.dm-notes li { position: relative; padding-left: 20px; font-size: clamp(.75rem, .5rem + .75vw, 1.125rem); color: #eaf0f1; }
+.dm-notes li::before { content: ""; position: absolute; left: 0; top: .55em; width: 10px; height: 2px; background: var(--teal-300); }
+
+.dm-photo { position: absolute; left: 7%; top: 21%; width: 46%; margin: 0; padding: 9px 9px 0; border-radius: 6px; background: #e9e4d6; box-shadow: 0 0 0 1px rgb(0 0 0 / .4), 0 30px 70px -24px rgb(0 0 0 / .9); }
+.dm-photo img { display: block; width: 100%; height: auto; filter: contrast(1.04) saturate(1.05); }
+.dm-photo figcaption { padding: 6px 2px 8px; font-size: clamp(.5rem, .35rem + .4vw, .6875rem); font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: #5a5446; }
+.dm-points { position: absolute; left: 59%; right: 4%; top: 28%; margin: 0; padding: 0; list-style: none; display: grid; gap: clamp(6px, 1.4vw, 16px); }
+.dm-points li { padding: clamp(6px, 1vw, 12px) clamp(10px, 1.4vw, 16px); border-radius: var(--radius-md); background: rgb(10 13 16 / .8); border: 1px solid rgb(99 216 198 / .35); font-size: clamp(.75rem, .5rem + .8vw, 1.1875rem); font-weight: 600; color: #eaf0f1; }
+.dm-points .dm-points__sum { border-color: #ffd36b; color: #ffe8a6; }
+
+@media (max-width: 760px) {
+  .dm-axis text, .dm-mark text { font-size: 26px; }
+  .dm-band text { font-size: 24px; }
+  .dm-band--stim text { font-size: 21px; }
+  .dm-iec text { font-size: 24px; }
+  .dm-notes { display: none; }
+  .dm-photo figcaption { display: none; }
+}

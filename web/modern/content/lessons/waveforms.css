@@ -1,0 +1,153 @@
+/* Waveforms + Variables affecting output (Biomed Lab, "Electrosurgical unit").
+   Phosphor oscilloscope and glass panels, styled after the interactive ESU
+   (styles/esu.css .esu-scope). Loaded by ./waveforms.js and (via @import) ./variables.css.
+   The stage is always dark, so colours are fixed (not theme tokens that flip). */
+
+.wf-scene { position: absolute; inset: 0; --wf-cut: #f5b83a; --wf-coag: #8db8ff; --wf-blend: #4fd18b; --wf-phos: rgb(120 245 215 / .88); }
+
+/* ---- lab-bench backdrop (the area art, dimmed) ---- */
+.wf-backdrop { position: absolute; inset: 0; overflow: hidden; }
+.wf-backdrop img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: .34; filter: blur(3px) saturate(.75); transform: scale(1.06); }
+.wf-backdrop::after { content: ""; position: absolute; inset: 0; background:
+  radial-gradient(110% 90% at 50% 50%, transparent 30%, rgb(5 7 10 / .6) 72%, rgb(5 7 10 / .92) 100%),
+  linear-gradient(180deg, rgb(5 7 10 / .55), transparent 22%, transparent 70%, rgb(5 7 10 / .8)); }
+
+/* ---- video steps: the player's split layout (video.layout 'split'): the clip
+   left, the scope/panel filling the right-hand panel (stacked on phones) ---- */
+.wf-scene--side .wf-backdrop { display: none; }
+.wf-scene--side .wf-scope--side, .wf-scene--side .wf-panel { left: 0; right: 0; width: auto; top: 50%; transform: translateY(-50%); max-height: 100%; }
+
+/* ---- the scope (bezel, screen, readouts) ---- */
+.wf-scope {
+  position: absolute; z-index: 1; display: grid; gap: clamp(6px, .8vw, 10px);
+  padding: clamp(8px, 1vw, 13px); border-radius: 18px;
+  background: linear-gradient(180deg, rgb(255 255 255 / .06), transparent 30%), linear-gradient(180deg, #1a1f23, #111417);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / .07) inset, 0 -1px 0 rgb(0 0 0 / .6) inset, 0 24px 60px -24px rgb(0 0 0 / .9);
+}
+.wf-scope--side { right: 3%; top: 52%; transform: translateY(-50%); width: 35.5%; }
+.wf-scope--main { left: 5%; top: 57%; transform: translateY(-50%); width: 47%; }
+.wf-scope__top { display: flex; align-items: center; justify-content: space-between; padding-inline: 3px; }
+.wf-scope__name { font: 600 .625rem/1 var(--font-sans); letter-spacing: .14em; text-transform: uppercase; color: #8e9ca2; }
+.wf-scope__led { width: 7px; height: 7px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #eaffef, #4fd18b 55%); box-shadow: 0 0 8px 1px rgb(79 209 139 / .8); }
+.wf-scope__screen {
+  position: relative; aspect-ratio: 3 / 2; border-radius: 10px; overflow: hidden;
+  background: radial-gradient(120% 100% at 50% 45%, #04110e 0%, #020706 70%, #010303 100%);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / .9), 0 0 0 3px #0b0e10, 0 0 0 4px rgb(255 255 255 / .05), 0 6px 18px rgb(0 0 0 / .6) inset;
+}
+.wf-scope__svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+.wf-scope__glass { position: absolute; inset: 0; pointer-events: none; background:
+  radial-gradient(140% 110% at 50% 50%, transparent 55%, rgb(0 0 0 / .55) 100%),
+  linear-gradient(165deg, rgb(255 255 255 / .07) 0%, rgb(255 255 255 / .015) 32%, transparent 33%); }
+.wf-grid { fill: none; stroke: rgb(120 220 200 / .1); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.wf-axis { fill: none; stroke: rgb(140 235 215 / .22); stroke-width: 1; vector-effect: non-scaling-stroke; }
+
+/* phosphor trace: glow + body + core (as the esu.js beam), and a moving bright beam */
+.wf-tr path { fill: none; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
+.wf-tr__glow { stroke: rgb(40 220 190 / .2); stroke-width: 7; }
+.wf-tr__body { stroke: rgb(90 245 215 / .55); stroke-width: 2.4; }
+.wf-tr__core { stroke: rgb(228 255 249 / .92); stroke-width: 1.15; }
+.wf-tr__beam { stroke: rgb(240 255 251 / .95); stroke-width: 3; stroke-dasharray: .035 .965; animation: wf-sweep var(--wf-sweep, 2.2s) linear infinite; filter: drop-shadow(0 0 5px rgb(120 255 225 / .9)); }
+@keyframes wf-sweep { from { stroke-dashoffset: .035; } to { stroke-dashoffset: -.965; } }
+.ls-stage.is-paused .wf-tr__beam { animation-play-state: paused; }
+.wf-tr--draw[data-at] path:not(.wf-tr__beam) { stroke-dasharray: 1 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.4s cubic-bezier(.3, .6, .3, 1); }
+.wf-tr--draw[data-at].is-shown path:not(.wf-tr__beam) { stroke-dashoffset: 0; }
+.ls-scene .wf-tr--dim[data-at].is-shown { opacity: .4; }
+.wf-tr--dim .wf-tr__beam { display: none; }
+
+/* markers */
+.wf-mark { fill: none; stroke: rgb(234 240 241 / .7); stroke-width: 1.4; stroke-dasharray: 7 6; vector-effect: non-scaling-stroke; }
+.wf-mark--peak { stroke: rgb(255 211 107 / .85); }
+.wf-mark--avg { stroke: rgb(141 184 255 / .9); }
+.wf-mark--zero { stroke: rgb(170 183 188 / .45); }
+.wf-brk { fill: none; stroke: rgb(234 240 241 / .8); stroke-width: 1.6; vector-effect: non-scaling-stroke; }
+.wf-varrow path { fill: none; stroke: rgb(234 240 241 / .85); stroke-width: 1.6; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
+
+/* on-screen labels (HTML over the screen; positions in % of the screen) */
+.wf-scope__labs, .wf-panel__labs { position: absolute; inset: 0; pointer-events: none; }
+.wf-lab {
+  position: absolute; white-space: nowrap;
+  font: 600 clamp(.625rem, .35rem + .55vw, .8125rem)/1.2 var(--font-mono); letter-spacing: .05em; text-transform: uppercase;
+  color: var(--wf-phos); text-shadow: 0 0 6px rgb(60 230 200 / .45);
+}
+.wf-scope .wf-lab { padding: 1px 5px; border-radius: 4px; background: rgb(2 9 8 / .72); }
+.wf-lab--middle { transform: translateX(-50%); }
+.wf-lab--end { transform: translateX(-100%); }
+.wf-lab--sm { font-size: clamp(.5625rem, .3rem + .45vw, .6875rem); }
+.wf-lab--cut { color: var(--wf-cut); text-shadow: 0 0 8px rgb(245 184 58 / .45); }
+.wf-lab--coag { color: var(--wf-coag); text-shadow: 0 0 8px rgb(91 149 255 / .5); }
+.wf-lab--blend { color: var(--wf-blend); text-shadow: 0 0 8px rgb(79 209 139 / .45); }
+.wf-lab--muted { color: rgb(170 183 188 / .75); text-shadow: none; }
+.wf-lab--note { color: #f2f6f7; text-shadow: 0 1px 6px rgb(0 0 0 / .9); text-transform: none; letter-spacing: .01em; }
+
+/* readouts (as .esu-read) */
+.wf-read { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); margin: 0; border-radius: 10px; background: rgb(0 0 0 / .28); box-shadow: 0 0 0 1px rgb(255 255 255 / .05) inset; }
+.wf-read__cell { padding: 7px 10px; min-width: 0; }
+.wf-read__cell + .wf-read__cell { border-left: 1px solid rgb(255 255 255 / .08); }
+.wf-read dt { font: 600 .5625rem/1.2 var(--font-sans); letter-spacing: .1em; text-transform: uppercase; color: #8e9ca2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wf-read dd { margin: 4px 0 0; display: grid; min-height: 1.2em; font: 600 clamp(.75rem, .55rem + .4vw, .9375rem)/1.2 var(--font-sans); color: #eef3f4; }
+.wf-read__v { grid-area: 1 / 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wf-read__v--cut { color: var(--wf-cut); }
+.wf-read__v--coag { color: var(--wf-coag); }
+.wf-read__v--blend { color: var(--wf-blend); }
+
+/* ---- formula card (crest factor) ---- */
+.wf-eq {
+  position: absolute; z-index: 1; right: 4.5%; top: 57%; transform: translateY(-50%); width: 38%;
+  display: grid; gap: 10px; padding: clamp(12px, 1.6vw, 22px) clamp(14px, 1.8vw, 24px);
+  border-radius: 16px; border: 1px solid rgb(255 255 255 / .12);
+  background: linear-gradient(180deg, rgb(23 29 34 / .86), rgb(10 13 16 / .86)); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  box-shadow: 0 20px 50px -20px rgb(0 0 0 / .8);
+}
+.ls-scene .wf-eq[data-at] { transform: translateY(calc(-50% + 8px)); }
+.ls-scene .wf-eq[data-at].is-shown { transform: translateY(-50%); }
+.wf-eq__k { margin: 0; font-size: .6875rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #a5ebdf; }
+.wf-eq__f { margin: 0; display: flex; align-items: center; gap: .55em; font: 600 clamp(.95rem, .55rem + 1.1vw, 1.6rem)/1.15 var(--font-display); color: #fff; }
+.wf-eq__f > span:first-child { text-align: right; }
+.wf-eq__eq { color: #a5ebdf; }
+.wf-eq__frac { display: inline-grid; text-align: center; }
+.wf-eq__frac > span:first-child { padding-bottom: 4px; border-bottom: 2px solid rgb(255 255 255 / .75); color: #ffd36b; }
+.wf-eq__frac > span:last-child { padding-top: 4px; color: #8db8ff; }
+.wf-eq__n { margin: 0; font-size: clamp(.75rem, .6rem + .35vw, .9375rem); line-height: 1.45; color: #c9d4d8; }
+
+/* ---- glass panel beside a video (variables.js) ---- */
+.wf-panel {
+  position: absolute; z-index: 1; right: 3%; top: 52%; transform: translateY(-50%); width: 35.5%;
+  display: grid; gap: 8px; padding: clamp(10px, 1.2vw, 16px);
+  border-radius: 18px; border: 1px solid rgb(255 255 255 / .1);
+  background: linear-gradient(180deg, rgb(23 29 34 / .88), rgb(10 13 16 / .9)); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  box-shadow: 0 24px 60px -24px rgb(0 0 0 / .9);
+}
+.wf-panel__title { margin: 0; font-size: .625rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #a5ebdf; }
+.wf-panel__fig { position: relative; width: 100%; }
+.wf-panel__fig svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+.wf-panel__foot { margin: 0; font-size: .625rem; line-height: 1.35; color: #8e9ca2; }
+.wf-panel .wf-lab { text-transform: none; letter-spacing: .01em; font-family: var(--font-sans); font-size: clamp(.625rem, .4rem + .45vw, .8125rem); color: #dfe7ea; text-shadow: 0 1px 4px rgb(0 0 0 / .9); }
+.wf-panel .wf-lab--accent { color: #a5ebdf; }
+.wf-panel .wf-lab--cut { color: var(--wf-cut); }
+.wf-panel .wf-lab--coag { color: var(--wf-coag); }
+.wf-panel .wf-lab--muted { color: #8e9ca2; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wf-tr__beam { display: none; }
+  .wf-tr--draw[data-at] path:not(.wf-tr__beam) { transition: none; }
+}
+
+/* Phones: the footage gets the whole stage on video steps; the redrawn scope/panel
+   is hidden there (the notebook text stays below the stage). Narration-step
+   scopes grow to stay legible. */
+@media (max-width: 760px) {
+  .ls-stage:has(.wf-scene--side) { --ls-panel-ar: 1 / 1.12; }
+  .wf-scope__name { font-size: .75rem; }
+  .wf-scene--side .wf-scope--side, .wf-scene--side .wf-panel { padding: 6px; gap: 5px; border-radius: 12px; }
+  .wf-scene--side .wf-lab { font-size: .75rem; }
+  .wf-scene--side .wf-read dt { font-size: .6875rem; }
+  .wf-scene--side .wf-read dd { font-size: .8125rem; }
+  .wf-scene--side .wf-read__cell { padding: 4px 7px; }
+  .wf-scene--side .wf-panel__title, .wf-scene--side .wf-panel__foot { font-size: .75rem; }
+  .wf-scope--main { left: 3%; width: 62%; top: 60%; padding: 5px; gap: 4px; border-radius: 10px; }
+  .wf-scope--main .wf-scope__top, .wf-scope--main .wf-read { display: none; }
+  .wf-eq { right: 2.5%; width: 33%; padding: 8px 9px; gap: 4px; top: 60%; }
+  .wf-eq__k, .wf-eq__n { display: none; }
+  .wf-eq__f { font-size: .8125rem; gap: .35em; }
+  .wf-lab { font-size: .6875rem; letter-spacing: .02em; }
+}

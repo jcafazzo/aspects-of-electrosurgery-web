@@ -1,0 +1,15 @@
+/* safety-monitors: shared module styles + orientation / return-fault states. */
+@import url('./pad-design.css');
+
+.pd-lead { stroke: #9aa6ab; stroke-width: 3; fill: none; }
+.pd-heat--corner { mix-blend-mode: normal; opacity: .95; }
+
+/* BIO38: current entering each half */
+.ls-stage.is-monitor .pd-bar--a .pd-bar__fill, .ls-stage.is-monitor .pd-bar--b .pd-bar__fill { transform: scaleX(.55); }
+.ls-stage.is-exceed .pd-bar--a .pd-bar__fill, .ls-stage.is-alarm .pd-bar--a .pd-bar__fill { transform: scaleX(.94); fill: var(--amber-400); }
+.ls-stage.is-exceed .pd-bar--b .pd-bar__fill, .ls-stage.is-alarm .pd-bar--b .pd-bar__fill { transform: scaleX(.38); }
+
+/* BIO39: current entering vs exiting the patient */
+.ls-stage.is-monitor .pd-bar--in .pd-bar__fill { transform: scaleX(.8); }
+.ls-stage.is-compare .pd-bar--out .pd-bar__fill { transform: scaleX(.8); }
+.ls-stage.is-diff .pd-bar--out .pd-bar__fill { transform: scaleX(.46); fill: var(--amber-400); }

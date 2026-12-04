@@ -1,0 +1,28 @@
+# Mechanical fixes applied to every whisper caption (regex<TAB>replacement, Python re, case-sensitive).
+# Add a line when you meet a recurring mishearing; keep fixes unambiguous. Proofread by ear anyway.
+\b[Ee]lectro[- ]surgical\b	electrosurgical
+\b[Ee]lectro[- ]surgery\b	electrosurgery
+\bE\.? ?S\.? ?U\.?(?=\W|$)	ESU
+\b[Dd]esecration\b	desiccation
+\b[Dd]essication\b	desiccation
+\b[Ff]ulgeration\b	fulguration
+\b[Ff]ulgaration\b	fulguration
+\b[Hh]emo stasis\b	hemostasis
+\b[Hh]emostatis\b	hemostasis
+\b[Tt]rochar\b	trocar
+\b[Cc]anula\b	cannula
+\b[Ll]aproscopic\b	laparoscopic
+\b[Dd]ispersed electrode\b	dispersive electrode
+\b[Cc]apacitative\b	capacitive
+\bOhms law\b	Ohm's law
+\b[Bb]io heat\b	bioheat
+\b[Mm]ono polar\b	monopolar
+\b[Bb]i polar\b	bipolar
+\b[Ee]lectro-surgical\b	electrosurgical
+\bChords\b	Cords
+\bchords\b	cords
+\b[Ee]lectro[- ]medical\b	electromedical
+\b[Ii]onto[- ]phoresis\b	iontophoresis
+\b[Ee]sch?ar\b	eschar
+\b[Rr]esecto scope\b	resectoscope
+\b[Aa]systoli\b	asystole

@@ -134,6 +134,7 @@ export class Player {
       if (!this.running) break;
       if (this.pendingMovie || this.nextFrame !== null) { this.advance(); continue; }
       await this.run(this.sendFrameEvent('exitframe'));
+      this.passes = (this.passes || 0) + 1; // completed frame-script passes (the host's touch logic counts these)
       // `pause` in exitFrame holds the playback head on this frame until continue/go
       if (this.running && this.paused && !this.pendingMovie && this.nextFrame === null) { await this.frameWait(true); if (!this.running) break; }
       this.advance();
@@ -483,6 +484,10 @@ export class Player {
   }
 
   async frameWait(holdOnly) {
+    this.inWait = true; this.waitSeq = (this.waitSeq || 0) + 1;
+    try { return await this.frameWait1(holdOnly); } finally { this.inWait = false; }
+  }
+  async frameWait1(holdOnly) {
     const host = this.host;
     const start = host.now();
     const fps = this.puppetTempo || this.tempo || 15;
@@ -575,7 +580,7 @@ export class Player {
       case 'frame': return this.nextFrame !== null && !this.pendingMovie ? this.nextFrame : this.frame; // `go` moves the playback head at once
       case 'mousedown':
         // latch very short clicks so scripts that poll "the mouseDown" still see them
-        if (inp.down) return 1;
+        if (inp.down) { inp.latch = 0; return 1; } // seen while held: nothing left to latch
         if (inp.latch && this.host.now() - inp.latch < 1200) { inp.latch = 0; return 1; }
         return 0;
       case 'stilldown': return inp.down ? 1 : 0;

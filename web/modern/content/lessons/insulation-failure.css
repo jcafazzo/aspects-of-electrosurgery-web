@@ -1,0 +1,156 @@
+/* Laparoscopic-instrument scenes (lapArt in ./insulation-failure.js), shared by
+   the "Insulation failure" and "Electrosurgical applications in laparoscopy"
+   lessons. Palette: CUT amber = current / stray current, teal = zones and
+   highlights, graphite = insulation, steel = cannula and tip. */
+
+.lap-scene text { font-family: var(--font-sans); }
+
+/* ---- instrument ---- */
+.lap-shaft { fill: url(#lapg-ins); stroke: rgb(255 255 255 / .16); stroke-width: 1; }
+.lap-shaft-hi { fill: #fff; opacity: .10; }
+.lap-tip { fill: none; stroke: #dfe7ea; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 3px rgb(255 255 255 / .35)); }
+.lap-cable { fill: none; stroke: #1b2226; stroke-width: 7; stroke-linecap: round; }
+.lap-corerod { fill: url(#lapg-core); }
+.lap-cut-bg { fill: #06090b; }
+.lap-cut-end { fill: #2a3338; stroke: rgb(255 255 255 / .25); stroke-width: .8; }
+.lap-defect__gap { fill: #06090b; stroke: rgb(255 211 107 / .7); stroke-width: .8; }
+.lap-cannula__body { stroke-width: 1.2; stroke-linejoin: round; }
+.lap-cannula--metal .lap-cannula__body, .lap-cannula--metal-fill { fill: url(#lapg-metal); stroke: rgb(255 255 255 / .35); }
+.lap-cannula--plastic .lap-cannula__body { fill: url(#lapg-plastic); stroke: rgb(240 246 248 / .7); }
+.lap-cannula__lip { fill: none; stroke: #fff; stroke-opacity: .28; stroke-width: 1.4; }
+.lap-anchor { fill: url(#lapg-metal); stroke: rgb(255 255 255 / .3); stroke-width: 1; }
+.lap-cannula--plastic .lap-anchor { fill: url(#lapg-plastic); stroke: rgb(240 246 248 / .6); }
+.lap-anchor__threads { fill: none; stroke: #2c363c; stroke-width: 1.6; opacity: .7; }
+.lap-housing { fill: url(#lapg-metal); stroke: rgb(255 255 255 / .3); stroke-width: 1; }
+.lap-cannula--plastic .lap-housing { fill: #d9e1e4; fill-opacity: .55; }
+.lap-stopcock { stroke: #c9d4d8; stroke-width: 5; stroke-linecap: round; }
+.lap-seal { fill: #39444a; }
+.lap-knob { fill: url(#lapg-metal); }
+.lap-grip { fill: url(#lapg-ins); stroke: rgb(255 255 255 / .2); }
+.lap-ring { fill: none; stroke: #d8e1e4; stroke-width: 6; stroke-linecap: round; }
+.lap-current { stroke-width: 4.5; }
+.lap-stray { stroke-width: 6; filter: drop-shadow(0 0 6px var(--cut)); }
+.lap-faint { stroke-width: 3.5; opacity: .55; }
+.lap-tipglow { fill: url(#lapg-tipglow); }
+
+/* ---- zones ---- */
+.lap-zone__glow { fill: url(#lapg-zone); opacity: .55; transition: opacity 500ms ease; }
+.lap-zone__ring { fill: none; stroke: var(--teal-300); stroke-width: 2; stroke-dasharray: 3 7; opacity: .35; transition: opacity 500ms ease, stroke-width 500ms ease; }
+.lap-zone__label { font-size: 30px; font-weight: 600; font-style: italic; fill: #dfe8eb; letter-spacing: .01em; transition: fill 400ms ease; }
+.lap-zone[data-hl].is-on .lap-zone__glow { opacity: 1; }
+.lap-zone[data-hl].is-on .lap-zone__ring { opacity: 1; stroke-dasharray: none; stroke-width: 3; filter: drop-shadow(0 0 10px rgb(99 216 198 / .6)); }
+.lap-zone[data-hl].is-on .lap-zone__label { fill: var(--teal-200); }
+/* a zone not in focus recedes while another one is highlighted */
+.ls-stage:is(.is-z2, .is-z3, .is-z4, .is-z234) .lap-zone:not(.is-on) .lap-zone__glow { opacity: .25; }
+
+/* ---- abdominal wall ---- */
+.lap-wall__peri { fill: #e8d2c8; opacity: .55; }
+.lap-wall__muscle { fill: #8a4148; opacity: .55; }
+.lap-wall__fat { fill: #c9a86a; opacity: .38; }
+.lap-wall__skin { fill: #d9b39a; opacity: .6; }
+.lap-wall__fade { fill: none; }
+.lap-wall--v { opacity: .75; }
+.lap-wall--h path { fill: none; }
+.lap-wall__skinS { stroke: #d9b39a; opacity: .75; }
+.lap-wall__fatS { stroke: #c9a86a; opacity: .42; }
+.lap-wall__muscleS { stroke: #8a4148; opacity: .7; }
+.lap-wall__periS { stroke: #e8d2c8; opacity: .6; }
+.lap-small { font-size: 17px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; fill: #8e9ca2; }
+
+/* ---- cavity, organs (schematic, muted) ---- */
+.lap-cavity { fill: url(#lapg-cavity); opacity: .9; }
+.lap-target { fill: #6f7a3e; opacity: .55; }
+.lap-hot { fill: url(#lapg-hot); }
+.lap-hot--big { animation: lap-pulse 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.lap-converge { fill: none; stroke: var(--amber-300); stroke-width: 2.5; stroke-dasharray: 4 6; opacity: .8; }
+@keyframes lap-pulse { 50% { transform: scale(1.18); opacity: .75; } }
+
+/* ---- labels, callouts, markers ---- */
+.lap-label { font-size: 24px; font-weight: 600; fill: #eaf0f1; paint-order: stroke; stroke: rgb(6 9 11 / .7); stroke-width: 5px; }
+.lap-label--em { font-style: italic; font-size: 27px; }
+.lap-callout path { fill: none; stroke: rgb(234 240 241 / .7); stroke-width: 1.6; }
+.lap-callout circle { fill: var(--teal-300); filter: drop-shadow(0 0 6px rgb(99 216 198 / .8)); }
+.lap-callout text { font-size: 24px; font-weight: 600; font-style: italic; fill: #eaf0f1; paint-order: stroke; stroke: rgb(6 9 11 / .7); stroke-width: 5px; }
+.lap-badge__ring { fill: rgb(99 216 198 / .08); stroke: var(--teal-300); stroke-width: 2.5; opacity: .5; transition: opacity 400ms ease; }
+.lap-badge__dot { fill: #0b2e2a; stroke: var(--teal-300); stroke-width: 2; }
+.lap-badge text { font-size: 19px; font-weight: 700; fill: var(--teal-100); }
+.lap-badge[data-hl].is-on .lap-badge__ring { opacity: 1; filter: drop-shadow(0 0 10px rgb(99 216 198 / .7)); }
+.lap-badge[data-hl].is-on .lap-badge__dot { fill: var(--teal-400); }
+.lap-badge[data-hl].is-on text { fill: #032420; }
+.lap-dent { fill: none; stroke: #1d2529; stroke-width: 3; stroke-linejoin: round; }
+.lap-block { fill: none; stroke: var(--teal-200); stroke-width: 3; }
+.lap-else { fill: none; stroke: var(--cut); stroke-width: 3; stroke-dasharray: 2 9; stroke-linecap: round; animation: lap-dash 1.2s linear infinite; }
+@keyframes lap-dash { to { stroke-dashoffset: -22; } }
+.lap-eye { fill: rgb(165 235 223 / .15); stroke: var(--teal-200); stroke-width: 2.5; }
+.lap-eye__iris { fill: var(--teal-300); }
+.lap-seen__ray { stroke: var(--teal-200); stroke-width: 2; stroke-dasharray: 3 5; }
+
+/* ---- magnifier (CLIN71) ---- */
+.lap-loupe__bg { fill: #0a0e11; }
+.lap-loupe__rim { fill: none; stroke: #c9d4d8; stroke-width: 7; filter: drop-shadow(0 6px 14px rgb(0 0 0 / .7)); }
+.lap-loupe__handle { stroke: #39444a; stroke-width: 16; stroke-linecap: round; }
+.lap-loupe__beam { fill: none; stroke: rgb(165 235 223 / .35); stroke-width: 1.5; stroke-dasharray: 4 6; }
+
+/* ---- spark ---- */
+.lap-spark polyline { fill: none; stroke: #fff2c4; stroke-width: 2.6; stroke-linejoin: round; filter: drop-shadow(0 0 4px var(--cut)) drop-shadow(0 0 10px var(--cut)); animation: lap-flicker .42s steps(3, end) infinite; }
+.lap-spark__glow { fill: url(#lapg-hot); opacity: .75; animation: lap-flicker .42s steps(3, end) infinite; }
+@keyframes lap-flicker { 0% { opacity: 1; } 33% { opacity: .35; } 66% { opacity: .9; } }
+
+/* ---- muscle (CLIN77) ---- */
+.lap-muscle { transform-box: fill-box; transform-origin: center; }
+.lap-muscle__body { fill: url(#lapg-muscle); stroke: #e6a3a3; stroke-width: 1.5; opacity: .9; }
+.lap-muscle__fibres { fill: none; stroke: #f1c0c0; stroke-width: 1.2; opacity: .45; }
+.lap-muscle__tendon { stroke: #d9cfc4; stroke-width: 6; stroke-linecap: round; }
+.ls-stage.is-stim .lap-muscle { animation: lap-twitch 0.9s cubic-bezier(.3, 0, .2, 1) infinite; }
+@keyframes lap-twitch { 0%, 55%, 100% { transform: scale(1, 1); } 12% { transform: scale(.9, 1.16); } 28% { transform: scale(1, 1); } 38% { transform: scale(.93, 1.1); } }
+
+/* ---- zone 3 plastic -> metal swap (CLIN75) ---- */
+.lap-swap { transition: opacity 700ms ease; }
+.lap-swap--metal { opacity: 0; }
+.ls-stage.is-metal .lap-swap--metal { opacity: 1; }
+.ls-stage.is-metal .lap-swap--plastic { opacity: 0; }
+
+/* ---- failure-mode cards (CLIN68) ---- */
+.lap-modes { position: absolute; inset: 22% 4% 15%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.4%; }
+.lap-mode { margin: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; border-radius: var(--radius-lg); overflow: hidden; background: linear-gradient(180deg, rgb(23 29 34 / .85), rgb(10 13 16 / .85)); border: 1px solid rgb(255 255 255 / .12); box-shadow: 0 24px 60px -26px rgb(0 0 0 / .9); }
+.lap-mode[data-at] { transform: translateY(10px); }
+.lap-mode[data-at].is-shown { transform: none; }
+.lap-mode__art { position: relative; min-height: 0; display: grid; place-items: center; padding: 6%; background: radial-gradient(70% 70% at 50% 60%, rgb(245 184 58 / .08), transparent 70%); }
+.lap-mode__art svg { width: 100%; height: 100%; overflow: visible; }
+.lap-mode figcaption { display: flex; align-items: baseline; gap: .5em; padding: clamp(6px, 1.2vw, 14px) clamp(10px, 1.5vw, 18px); border-top: 1px solid rgb(255 255 255 / .08); font: italic 600 clamp(.8rem, .55rem + .9vw, 1.3rem)/1.2 var(--font-sans); color: #eaf0f1; }
+.lap-mode__n { font-style: normal; font-weight: 700; color: var(--teal-200); font-variant-numeric: tabular-nums; }
+.lap-tissue-mini { fill: #8b4c55; opacity: .55; }
+.lap-scope { fill: url(#lapg-metal); }
+.lap-cannula-mini { fill: url(#lapg-plastic); stroke: rgb(240 246 248 / .6); }
+.lap-field { stroke: var(--cut); stroke-width: 2.5; stroke-dasharray: 2 6; stroke-linecap: round; animation: lap-dash 1.4s linear infinite; opacity: .85; }
+
+/* ---- pause and reduced motion ---- */
+.ls-stage.is-paused :is(.lap-spark polyline, .lap-spark__glow, .lap-else, .lap-field, .lap-hot--big, .lap-muscle, .lap-slidein) { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) {
+  .lap-spark polyline, .lap-spark__glow, .lap-else, .lap-field, .lap-hot--big, .ls-stage.is-stim .lap-muscle, .lap-slidein { animation: none !important; }
+}
+
+/* ---- small screens: drop secondary labels ---- */
+@media (max-width: 760px) {
+  .lap-small { display: none; }
+  .lap-zone__label { font-size: 34px; }
+  .lap-label, .lap-callout text { font-size: 30px; }
+  .lap-label--em { font-size: 32px; }
+  .lap-modes { inset: 24% 2.5% 6%; gap: 2%; }
+  .lap-mode figcaption { font-size: .68rem; padding: 4px 6px; }
+}
+
+/* bowel tube, dispersal rays (added) */
+.lap-bowel path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.lap-bowel__wall { stroke: #b9737a; stroke-width: 50; opacity: .4; }
+.lap-bowel__lumen { stroke: #6e3840; stroke-width: 44; opacity: .7; }
+.lap-bowel__hi { stroke: #e0a2a6; stroke-width: 5; opacity: .25; transform: translateY(-12px); }
+.lap-disp { stroke-width: 4; opacity: .85; }
+
+/* CLIN66 (laparoscopy lesson): the electrode slides in along its axis */
+.lap-slidein { animation: lap-slide 3.4s cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes lap-slide { from { transform: translateX(300px); opacity: 0; } 30% { opacity: 1; } to { transform: none; } }
+.lap-current--mag { stroke-width: 9; }
+/* CLIN65 photograph: keep it clear of the step heading */
+.ls-stage.lap-fig .sc-figure { inset: 13% 0 5%; }
+@media (max-width: 760px) { .ls-stage.lap-fig .sc-figure { inset: 16% 0 2%; } }

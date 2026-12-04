@@ -1,0 +1,69 @@
+/* Lesson "heat-generation" (content/lessons/heat-generation.js): LEC28-LEC32.
+   One persistent SVG (unit + patient, figure styles embedded); data-scene
+   (overview | tip | spread | exit) zooms the world group; beats set is-<beat>. */
+.hg-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hg-world { transform-box: view-box; transform-origin: 0 0; transition: transform 1200ms var(--ease-out); }
+.hg-world image, .hg-world .ep-cable, .hg-world .ep-dots { transition: opacity 800ms ease; }
+.ls-stage:not([data-scene="overview"]) .hg-world image,
+.ls-stage:not([data-scene="overview"]) .hg-world .ep-cable,
+.ls-stage:not([data-scene="overview"]) .hg-world .ep-dots { opacity: .15; }
+.ls-stage:not([data-scene="overview"]) .ep-labels { opacity: 0; }
+.ep-labels { transition: opacity 600ms ease; }
+
+/* current only while narration says so (beat flow), as in 1998 */
+.hg-world .ep.s-flow .ep-dots, .hg-world .ep.s-flow .ep-fan, .hg-world .ep.s-flow .ep-cone, .hg-world .ep.s-flow .ep-tipglow { opacity: 0; }
+.ls-stage.is-flow .hg-world .ep.s-flow .ep-dots { opacity: 1; }
+.ls-stage.is-flow .hg-world .ep.s-flow .ep-fan { opacity: .95; }
+.ls-stage.is-flow .hg-world .ep.s-flow .ep-cone { opacity: 1; }
+.ls-stage.is-flow .hg-world .ep.s-flow .ep-tipglow { opacity: .8; }
+.ls-stage.is-heat .ep-tipglow, .ls-stage.is-density .ep-tipglow { transform: scale(1.6); }
+
+
+/* LEC30: converging current, the small area a */
+.hg-conc { fill: none; stroke: #ffd36b; stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: .1 6; opacity: 0; transition: opacity 500ms ease; animation: hg-in .8s linear infinite; filter: drop-shadow(0 0 2px #f5b83a); }
+@keyframes hg-in { to { stroke-dashoffset: -6.1; } }
+.hg-area { fill: none; stroke: #fff; stroke-width: 1.4; stroke-dasharray: 2 2; opacity: 0; transition: opacity 500ms ease; }
+.ls-stage.is-conc .hg-conc { opacity: .95; }
+.ls-stage.is-density .hg-area { opacity: 1; }
+
+/* LEC31: cross-sections grow, glow fades */
+.hg-xs { fill: rgb(255 211 107 / .12); stroke: #ffd36b; stroke-width: 1.4; opacity: 0; transition: opacity 600ms ease calc(var(--i) * 350ms); }
+.ls-stage.is-xs .hg-xs { opacity: 1; }
+.ls-stage.is-drops .hg-xs:nth-child(2) { stroke: #ffa45a; }
+.ls-stage.is-drops .hg-xs:nth-child(3) { stroke: #c9d4d8; fill: rgb(201 212 216 / .06); }
+
+/* LEC32: the pad */
+.hg-padring { fill: none; stroke: var(--teal-300); stroke-width: 2; opacity: 0; transition: opacity 500ms ease; filter: drop-shadow(0 0 8px rgb(99 216 198 / .7)); }
+.ls-stage.is-pad .hg-padring, .ls-stage.is-disperse .hg-padring { opacity: 1; }
+
+/* overlays (frame layer, not zoomed) */
+.hg-over { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.hg-card {
+  position: absolute; left: 4%; top: 34%; width: min(46%, 420px); display: grid; gap: 2px;
+  padding: clamp(8px, 1.3vw, 16px) clamp(12px, 1.6vw, 20px); border-radius: var(--radius-md);
+  border: 1px solid rgb(255 255 255 / .12); background: linear-gradient(180deg, rgb(23 29 34 / .86), rgb(10 13 16 / .86));
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 20px 50px -20px rgb(0 0 0 / .8);
+  opacity: 0; transform: translateY(10px); transition: opacity 500ms ease, transform 600ms var(--ease-out);
+}
+.hg-card__k { font-size: .6875rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--teal-200); }
+.hg-card__f { font: 600 clamp(1rem, .55rem + 1.3vw, 1.75rem)/1.15 var(--font-serif); color: #fff; white-space: nowrap; }
+.hg-card__f i { font-style: italic; color: #ffd36b; }
+.hg-card__n { font-size: clamp(.6875rem, .6rem + .25vw, .8125rem); color: #aab7bc; }
+.ls-stage[data-scene="tip"].is-density .hg-card--density { opacity: 1; transform: none; }
+
+.hg-photo { position: absolute; left: 4%; top: 30%; width: min(36%, 330px); margin: 0; padding: 8px 8px 0; border-radius: 6px; background: #e9e4d6;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / .4), 0 30px 70px -24px rgb(0 0 0 / .9); opacity: 0; transform: translateY(10px) rotate(-1deg); transition: opacity 600ms ease, transform 700ms var(--ease-out); }
+.hg-photo img { display: block; width: 100%; height: auto; }
+.hg-photo figcaption { padding: 5px 2px 7px; font-size: clamp(.5rem, .35rem + .4vw, .6875rem); font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: #5a5446; }
+.ls-stage[data-scene="exit"].is-pads .hg-photo, .ls-stage[data-scene="exit"].is-disperse .hg-photo { opacity: 1; transform: none; }
+.ls-stage:not([data-scene="exit"]) .hg-photo, .ls-stage:not([data-scene="tip"]) .hg-card { transition-duration: 200ms; }
+
+.ls-stage.is-paused .hg-svg * { animation-play-state: paused !important; }
+@media (max-width: 760px) {
+  .hg-svg .ep-lab { font-size: 28px; }
+  .hg-card__n, .hg-card__k { display: none; }
+  .hg-card { top: 40%; }
+  .hg-photo { top: 34%; width: 40%; }
+  .hg-photo figcaption { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .hg-world { transition: none; } .hg-svg * { animation: none !important; } }

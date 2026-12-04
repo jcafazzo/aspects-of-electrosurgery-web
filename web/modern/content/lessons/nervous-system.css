@@ -1,0 +1,50 @@
+/* Lesson "nervous-system" (content/lessons/nervous-system.js): LEC35-LEC36.
+   The figure's own styles (nb-*) are embedded in its SVG (BODY_CSS). */
+
+
+.ns-intro, .ns-effects { position: absolute; inset: 0; }
+.ns-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* ---- LEC35 title ---- */
+.ns-title text { font-family: var(--font-serif); font-style: italic; fill: #eaf0f1; }
+.ns-t1 { font-size: 54px; }
+.ns-t2 { font-size: 26px; fill: #aab7bc !important; }
+.ns-tag path { fill: none; stroke: rgb(234 240 241 / .5); stroke-width: 1.4; }
+.ns-tag text { font-family: var(--font-sans); font-size: 22px; font-weight: 600; fill: #ffc2c8; }
+
+/* ---- LEC36 graph ---- */
+.ns-axis path { fill: none; stroke: #8e9ca2; stroke-width: 2; }
+.ns-axis path:first-child { stroke-width: 5; stroke: #56646b; stroke-linecap: round; }
+.ns-ticklabs text { font-family: var(--font-sans); font-size: 19px; font-weight: 600; fill: #c9d4d8; }
+.ns-ref { font-family: var(--font-serif); font-style: italic; font-size: 14px; fill: #8e9ca2; }
+.ns-leg { fill: none; stroke: rgb(234 240 241 / .45); stroke-width: 1.6; }
+.ns-bar rect { fill: color-mix(in oklab, var(--c) 78%, #000); stroke: color-mix(in oklab, var(--c) 60%, #fff); stroke-width: 1.4; transition: fill 250ms ease, filter 250ms ease; }
+.ns-bar text { font-family: var(--font-sans); font-size: 16px; font-weight: 650; fill: #fff; pointer-events: none; }
+.ns-bar.is-on rect { fill: var(--c); filter: drop-shadow(0 0 12px var(--c)); stroke: #fff; }
+.ns-leg.is-on { stroke: #fff; stroke-width: 2.4; }
+
+/* in-stage caption of the selected level (the 1998 caption box) */
+.ns-cap {
+  position: absolute; left: 50%; right: 3%; top: 7%; margin: 0;
+  padding: clamp(6px, 1vw, 12px) clamp(10px, 1.4vw, 16px); border-radius: var(--radius-md);
+  background: rgb(10 13 16 / .82); border: 1px solid rgb(255 255 255 / .14);
+  font-size: clamp(0.75rem, 0.5rem + 0.6vw, 1rem); line-height: 1.38; color: #eaf0f1;
+  opacity: 0; transform: translateY(6px); transition: opacity 300ms ease, transform 400ms var(--ease-out);
+  pointer-events: none;
+}
+.ns-cap.is-shown { opacity: 1; transform: none; }
+
+@media (max-width: 760px) {
+  .ns-cap { display: none; }               /* the explanation is in the panel under the stage */
+  .ns-ref { display: none; }
+  .ns-bar text { font-size: 19px; }
+  .ns-ticklabs text { font-size: 26px; }
+  .ns-t1 { font-size: 64px; }
+  .ns-tag text { font-size: 30px; }
+}
+
+/* LEC35: the functions named on the slide, revealed as spoken */
+.ns-sys { position: absolute; left: 5%; top: 30%; margin: 0; padding: 0; list-style: none; display: grid; gap: clamp(4px, 1vw, 12px); }
+.ns-sys li { position: relative; padding-left: 22px; font-size: clamp(0.875rem, 0.55rem + 1vw, 1.5rem); font-weight: 600; color: #eaf0f1; }
+.ns-sys li::before { content: ""; position: absolute; left: 0; top: .5em; width: 9px; height: 9px; border-radius: 50%; background: var(--teal-300); box-shadow: 0 0 10px var(--teal-300); }
+@media (max-width: 760px) { .ns-sys { top: 26%; } }

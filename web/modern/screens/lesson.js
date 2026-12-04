@@ -1,276 +1,181 @@
-// LESSON: step-based narrated lesson player (#/lesson/circuit).
+// LESSON: generic step-based lesson player (#/lesson/<slug>).
 //
-// Re-presents the 1998 movies LEC19-LEC24 ("The Electrosurgical Circuit"):
-// same slide sequence, original narration WAVs, original on-screen text and the
-// LEC20 question ("Where is the voltage control...?"), with a vector/photoreal
-// stage driven by narration time, timed captions, transcript, step list,
-// keyboard support and auto-advance. Content lives in content/lesson-circuit.js.
+// Dynamically imports content/lessons/<slug>.js (lesson-module contract:
+// AUTHORING.md) and plays its steps: original narration clips (or an original
+// 1998 video, or a silent self-paced step) drive a 16:9 stage, timed
+// captions, the original on-screen text, cues/beats, in-lesson questions and a
+// transcript; keyboard support, auto-advance, resume, and previous/next topic
+// navigation from the catalog. The stage shows either a persistent custom
+// stage (lesson.stage, e.g. circuit) or per-step scenes from lib/scenes.js.
 
 import { createTransport } from '../lib/transport.js';
-import { clips, steps, glossary, meta, PROGRESS_ID } from '../content/lesson-circuit.js';
+import { createArchivalVideo } from '../lib/archival.js';
+import { esc, fmt, store, ensureCss } from '../lib/util.js';
+import { findByRoute, neighbours, positionInModule } from '../content/catalog.js';
+import { entryFor, glossaryRoute } from '../content/glossary.js';
 
-export const title = meta.title;
+export const title = 'Lesson';
 
-const CSS_HREF = new URL('../styles/lesson.css', import.meta.url).href;
 const K_AUTO = 'aes2026.lesson.autoadvance';
 const K_CC = 'aes2026.lesson.captions';
-const K_POS = 'aes2026.lesson.circuit';
+const kPos = (id) => `aes2026.lesson.${id}`;
 
-const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
-const fmt = (s) => { s = Math.max(0, Math.round(s || 0)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
-const store = {
-  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } },
-};
-
-/* ------------------------------------------------------------------ stage geometry
-   One SVG (viewBox 960x540) holds every scene; CSS moves groups between scenes.
-   E = the photoreal ESU front (img/lesson_esu.jpg, 16:9), F = the surgical field
-   (img/lesson_field.jpg, mirrored so both cables leave on the left, 4:3).
-   Fractions were measured on the generated images. */
-const E = { x: 8, y: 150, w: 500, h: 281.25 };
-const F = { x: 548, y: 96, w: 412, h: 309 };
-const ep = (fx, fy) => [+(E.x + fx * E.w).toFixed(1), +(E.y + fy * E.h).toFixed(1)];
-const er = (x0, y0, x1, y1) => { const [ax, ay] = ep(x0, y0); const [bx, by] = ep(x1, y1); return { x: ax, y: ay, w: +(bx - ax).toFixed(1), h: +(by - ay).toFixed(1) }; };
-const fp = (fx, fy) => [+(F.x + fx * F.w).toFixed(1), +(F.y + fy * F.h).toFixed(1)];
-
-const ZONES = {
-  cut: er(0.142, 0.319, 0.320, 0.582),
-  blend: er(0.333, 0.319, 0.502, 0.582),
-  coag: er(0.517, 0.319, 0.685, 0.582),
-  power: er(0.713, 0.322, 0.860, 0.576),
-  display: er(0.721, 0.335, 0.852, 0.444),
-  up: er(0.721, 0.473, 0.776, 0.565),
-  onoff: er(0.155, 0.644, 0.228, 0.783),
-  ret: er(0.560, 0.667, 0.677, 0.765),
-  act: er(0.738, 0.667, 0.851, 0.765),
-  esu: er(0.08, 0.17, 0.92, 0.84),
-};
-const HOTSPOTS = [
-  { key: 'cut', zone: 'cut', label: 'Cut mode button', wrong: 'That is the cut mode button.' },
-  { key: 'blend', zone: 'blend', label: 'Blend mode button', wrong: 'That is the blend mode button.' },
-  { key: 'coag', zone: 'coag', label: 'Coag mode button', wrong: 'That is the coag mode button.' },
-  { key: 'power', zone: 'power', label: 'Power display and up/down buttons' },
-  { key: 'onoff', zone: 'onoff', label: 'On/off switch', wrong: 'That is the on/off switch.' },
-  { key: 'ret', zone: 'ret', label: 'Return electrode connector', wrong: 'That is the return electrode connector.' },
-  { key: 'act', zone: 'act', label: 'Active electrode connector', wrong: 'That is the active electrode connector.' },
-];
-
-function circuitGroup() {
-  // Simple electric circuit: AC voltage source, current path, resistive element.
-  const loop = 'M250 196 C250 96 710 86 710 200 L710 340 C710 452 250 444 250 344 Z';
-  const sine = 'M196 270 C214 222 232 222 250 270 S286 318 304 270';
-  return `
-  <g class="ls-g ls-g-circ">
-    <path class="ls-wire ls-wire--shadow" d="M250 196 C250 96 710 86 710 200 M710 340 C710 452 250 444 250 344"/>
-    <path class="ls-wire ls-wire--core" d="M250 196 C250 96 710 86 710 200 M710 340 C710 452 250 444 250 344"/>
-    <path class="ls-dots ls-dots--circ" d="${loop}"/>
-    <g class="ls-source">
-      <circle class="ls-hl ls-hl-s" cx="250" cy="270" r="96"/>
-      <rect x="236" y="178" width="28" height="22" rx="5" class="ls-term-cap"/>
-      <rect x="236" y="340" width="28" height="22" rx="5" class="ls-term-cap"/>
-      <circle cx="250" cy="270" r="76" fill="#06201d"/><circle cx="250" cy="270" r="76" fill="url(#ls-glass)" stroke="url(#ls-rim)" stroke-width="2.5"/>
-      <ellipse cx="226" cy="232" rx="34" ry="16" fill="#fff" opacity=".10" transform="rotate(-28 226 232)"/>
-      <path d="${sine}" fill="none" stroke="var(--ls-sine)" stroke-width="6" stroke-linecap="round"/>
-    </g>
-    <g class="ls-resistor">
-      <rect class="ls-hl ls-hl-r" x="660" y="178" width="100" height="184" rx="30"/>
-      <rect x="704" y="176" width="12" height="30" rx="3" class="ls-term-cap"/>
-      <rect x="704" y="334" width="12" height="30" rx="3" class="ls-term-cap"/>
-      <rect x="680" y="200" width="60" height="140" rx="18" fill="url(#ls-metal)" stroke="rgba(255,255,255,.14)"/>
-      <rect x="680" y="222" width="60" height="9" fill="#c99a4a" opacity=".85"/>
-      <rect x="680" y="246" width="60" height="9" fill="#2fc0ab" opacity=".8"/>
-      <rect x="680" y="270" width="60" height="9" fill="#8a6bd8" opacity=".75"/>
-      <rect x="680" y="306" width="60" height="9" fill="#d65b5b" opacity=".75"/>
-      <rect x="684" y="202" width="10" height="136" rx="5" fill="#fff" opacity=".07"/>
-    </g>
-    <g class="ls-lab ls-lab--circ">
-      <text x="150" y="262" text-anchor="end">voltage</text><text x="150" y="292" text-anchor="end">source</text>
-      <text x="780" y="262">resistive</text><text x="780" y="292">element</text>
-      <text x="480" y="78" text-anchor="middle">current path</text>
-    </g>
-  </g>`;
-}
-
-function esuGroup() {
-  const [ax, ay] = [ZONES.act.x + ZONES.act.w / 2, ZONES.act.y + ZONES.act.h / 2];
-  const [rx, ry] = [ZONES.ret.x + ZONES.ret.w / 2, ZONES.ret.y + ZONES.ret.h / 2];
-  const blueExit = fp(0, 0.505), greyExit = fp(0, 0.958);
-  const tip = fp(0.459, 0.347);
-  const handle = fp(0.228, 0.41);
-  const padC = fp(0.266, 0.829);
-  const activeCable = `M${ax} ${ay + 8} C${ax + 4} ${ay + 62} ${ax + 70} ${ay + 66} ${ax + 92} ${ay + 6} S${blueExit[0] - 26} ${blueExit[1] + 2} ${blueExit[0] + 4} ${blueExit[1]}`;
-  const returnTail = `C${greyExit[0] - 60} ${greyExit[1] + 70} ${rx + 30} ${ry + 110} ${rx} ${ry + 8}`;
-  const returnCable = `M${greyExit[0] + 4} ${greyExit[1]} ${returnTail}`;
-  // Conventional current path for the particles: ESU active -> pencil -> tissue -> pad -> return -> ESU.
-  const inField = (pts) => pts.map(([x, y]) => fp(x, y).join(' ')).join(' L');
-  const activeIn = `L${inField([[0.09, 0.543], [0.138, 0.529], [0.18, 0.46], [0.205, 0.418]])} L${handle.join(' ')} L${tip.join(' ')}`;
-  const returnIn = `M${padC.join(' ')} L${inField([[0.228, 0.842], [0.172, 0.861], [0.103, 0.912], [0.041, 0.949]])} L${greyExit[0] + 4} ${greyExit[1]}`;
-  const fan = [[0.30, 0.80], [0.36, 0.80], [0.42, 0.80]].map(([x, y]) => `M${tip.join(' ')} Q${fp(0.43, 0.60).join(' ')} ${fp(x, y).join(' ')}`).join(' ');
-  const bars = Array.from({ length: 8 }, (_, i) => {
-    const d = ZONES.display, bw = (d.w - 16) / 8;
-    return `<rect class="ls-bar" style="--i:${i}" x="${(d.x + 8 + i * bw + 1).toFixed(1)}" y="${(d.y + 7).toFixed(1)}" width="${(bw - 3).toFixed(1)}" height="${(d.h - 14).toFixed(1)}" rx="1.5"/>`;
-  }).join('');
-  const z = ZONES;
-  const lab = (k, text, dy = 0) => `<text x="${(z[k].x + z[k].w / 2).toFixed(1)}" y="${(z[k].y + 12 + dy).toFixed(1)}" text-anchor="middle">${text}</text>`;
-  return `
-  <g class="ls-g ls-g-esu">
-    <g class="ls-field">
-      <rect class="ls-hl ls-hl-r" x="${F.x - 6}" y="${F.y - 6}" width="${F.w + 12}" height="${F.h + 12}" rx="22"/>
-      <image href="img/lesson_field.jpg" x="${F.x}" y="${F.y}" width="${F.w}" height="${F.h}" mask="url(#ls-fieldmask)" preserveAspectRatio="xMidYMid slice"/>
-      <path class="ls-tissue" d="${fan}"/>
-      <path class="ls-dots ls-dots--tissue" d="${fan}"/>
-    </g>
-    <path class="ls-cable ls-cable--shadow" d="${activeCable}"/>
-    <path class="ls-cable ls-cable--active" d="${activeCable}"/>
-    <path class="ls-cable ls-cable--shadow" d="${returnCable}"/>
-    <path class="ls-cable ls-cable--return" d="${returnCable}"/>
-    <rect class="ls-hl ls-hl-s" x="${z.esu.x - 6}" y="${z.esu.y - 6}" width="${z.esu.w + 12}" height="${z.esu.h + 12}" rx="22"/>
-    <image class="ls-esu-img" href="img/lesson_esu.jpg" x="${E.x}" y="${E.y}" width="${E.w}" height="${E.h}" mask="url(#ls-esumask)"/>
-    <rect class="ls-plug" x="${ax - 13}" y="${ay - 7}" width="26" height="18" rx="4"/>
-    <rect class="ls-plug ls-plug--ret" x="${rx - 13}" y="${ry - 7}" width="26" height="18" rx="4"/>
-    <g class="ls-panel-hl">
-      <rect class="ls-ring ls-ring--panel" x="${(E.x + 0.1 * E.w).toFixed(1)}" y="${(E.y + 0.29 * E.h).toFixed(1)}" width="${(0.8 * E.w).toFixed(1)}" height="${(0.32 * E.h).toFixed(1)}" rx="12"/>
-      <rect class="ls-ring ls-ring--power" x="${z.power.x - 4}" y="${z.power.y - 4}" width="${z.power.w + 8}" height="${z.power.h + 8}" rx="11"/>
-      <rect class="ls-ring ls-ring--up" x="${z.up.x - 3}" y="${z.up.y - 3}" width="${z.up.w + 6}" height="${z.up.h + 6}" rx="7"/>
-    </g>
-    <g class="ls-level">${bars}</g>
-    <g class="ls-panel-lab">
-      ${lab('cut', 'CUT')}${lab('blend', 'BLEND')}${lab('coag', 'COAG')}
-      <text x="${(z.power.x + z.power.w / 2).toFixed(1)}" y="${(z.power.y - 1).toFixed(1)}" text-anchor="middle">POWER</text>
-      <text x="${(z.ret.x + z.ret.w / 2).toFixed(1)}" y="${(z.ret.y - 4).toFixed(1)}" text-anchor="middle">RETURN</text>
-      <text x="${(z.act.x + z.act.w / 2).toFixed(1)}" y="${(z.act.y - 4).toFixed(1)}" text-anchor="middle">ACTIVE</text>
-    </g>
-    <path class="ls-dots ls-dots--active" d="${activeCable} ${activeIn}"/>
-    <path class="ls-dots ls-dots--return" d="${returnIn} ${returnTail}"/>
-    <g class="ls-volt" transform="translate(${ax + 64} ${ay + 40})">
-      <rect x="0" y="-17" width="112" height="34" rx="17"/>
-      <text x="56" y="6" text-anchor="middle">VOLTAGE ↑</text>
-    </g>
-    <g class="ls-callout">
-      <path d="M${tip[0] + 4} ${tip[1] - 6} L${tip[0] + 40} ${tip[1] - 52} L${tip[0] + 120} ${tip[1] - 52}"/>
-      <text x="${tip[0] + 44}" y="${tip[1] - 60}">active electrode</text>
-      <path d="M${padC[0] + 50} ${padC[1] + 6} L${padC[0] + 90} ${padC[1] + 52} L${padC[0] + 172} ${padC[1] + 52}"/>
-      <text x="${padC[0] + 94}" y="${padC[1] + 44}">dispersive electrode</text>
-    </g>
-    <g class="ls-lab ls-lab--split">
-      <text x="${E.x + E.w / 2}" y="${E.y + E.h + 72}" text-anchor="middle">electrosurgery unit</text>
-      <text x="${F.x + F.w / 2}" y="${F.y - 26}" text-anchor="middle">patient</text>
-      <text x="${F.x + 70}" y="${E.y + E.h + 72}" text-anchor="middle">cables</text>
-    </g>
-  </g>`;
-}
-
-function equationGroup() {
-  // ↑P → ↑V = ↑I R   (LEC24 on-screen text, Symbol-font arrows restored)
-  return `
-  <g class="ls-g ls-g-eq" text-anchor="middle">
-    <text class="ls-eq" x="480" y="455">
-      <tspan class="ls-eq__t ls-eq__p"><tspan class="ls-up">↑</tspan>P</tspan>
-      <tspan class="ls-eq__t ls-eq__arrow" dx="18">→</tspan>
-      <tspan class="ls-eq__t ls-eq__v" dx="18"><tspan class="ls-up">↑</tspan>V</tspan>
-      <tspan class="ls-eq__t ls-eq__eq" dx="18">=</tspan>
-      <tspan class="ls-eq__t ls-eq__i" dx="18"><tspan class="ls-up">↑</tspan>I</tspan>
-      <tspan class="ls-eq__t ls-eq__r" dx="14">R</tspan>
-    </text>
-    <text class="ls-eq-note ls-eq-note--r" x="740" y="500">resistance constant</text>
-    <text class="ls-eq-note ls-eq-note--d" x="480" y="508">more power delivered to the system</text>
-  </g>`;
-}
-
-function stageSvg() {
-  return `<svg class="ls-svg" viewBox="0 0 960 540" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
-    <defs>
-      <radialGradient id="ls-glass" cx="40%" cy="35%" r="75%">
-        <stop offset="0" stop-color="#3fd0bd" stop-opacity=".55"/>
-        <stop offset=".55" stop-color="#0f6f66" stop-opacity=".55"/>
-        <stop offset="1" stop-color="#062b27" stop-opacity=".9"/>
-      </radialGradient>
-      <linearGradient id="ls-rim" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#a5ebdf"/><stop offset="1" stop-color="#0b6157"/>
-      </linearGradient>
-      <linearGradient id="ls-metal" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0" stop-color="#2a343b"/><stop offset=".35" stop-color="#5d6b73"/><stop offset=".7" stop-color="#3a464e"/><stop offset="1" stop-color="#1e262c"/>
-      </linearGradient>
-      <linearGradient id="ls-fade-h" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".06" stop-color="#fff" stop-opacity="1"/><stop offset=".94" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
-      </linearGradient>
-      <linearGradient id="ls-fade-v" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".08" stop-color="#fff" stop-opacity="1"/><stop offset=".9" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
-      </linearGradient>
-      <radialGradient id="ls-soft" cx="50%" cy="50%" r="50%">
-        <stop offset=".62" stop-color="#fff"/><stop offset=".86" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
-      </radialGradient>
-      <radialGradient id="ls-soft-esu" cx="50%" cy="46%" r="50%">
-        <stop offset=".7" stop-color="#fff"/><stop offset=".9" stop-color="#fff" stop-opacity=".4"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
-      </radialGradient>
-      <mask id="ls-fieldmask" maskUnits="userSpaceOnUse" x="${F.x - 10}" y="${F.y - 10}" width="${F.w + 20}" height="${F.h + 20}">
-        <rect x="${F.x}" y="${F.y}" width="${F.w}" height="${F.h}" fill="url(#ls-soft)"/>
-      </mask>
-      <mask id="ls-esumask" maskUnits="userSpaceOnUse" x="${E.x}" y="${E.y}" width="${E.w}" height="${E.h}">
-        <rect x="${E.x}" y="${E.y}" width="${E.w}" height="${E.h}" fill="url(#ls-soft-esu)"/>
-      </mask>
-    </defs>
-    ${circuitGroup()}
-    ${esuGroup()}
-    ${equationGroup()}
-  </svg>`;
-}
-
-/* ------------------------------------------------------------------ text helpers */
 const termRe = /\[\[([^|\]]+)\|([^\]]+)\]\]/g;
-const rich = (s) => esc(s).replace(termRe, (_, word, key) =>
-  glossary[key] ? `<button type="button" class="ls-term" data-term="${key}" aria-haspopup="dialog">${word}</button>` : word);
-const plain = (s) => s.replace(termRe, '$1');
+
+/* ------------------------------------------------------------------ media sources
+   The player talks to one "source" with the narration API (lib/narration.js):
+   ctx.audio for narration steps, a wrapper around a <video> for video steps,
+   and a null source for silent steps. */
+// `limit` (s): the step's video.dur. Some original clips carry a longer video
+// track than their sound/teaching time (HALL5.mov: 60.8 s of picture, sound
+// ends at 30.43 s), so the step ends at `limit`, not at the media length.
+function videoSource(video, rateOf, limit = 0) {
+  const handlers = { time: new Set(), state: new Set(), clip: new Set(), ended: new Set() };
+  let state = 'loading';
+  let finishing = false;
+  const emit = (t, p) => handlers[t].forEach((fn) => { try { fn(p); } catch (e) { console.error(e); } });
+  const mediaDur = () => (Number.isFinite(video.duration) ? video.duration : 0);
+  const duration = () => (limit && (!mediaDur() || limit < mediaDur()) ? limit : mediaDur());
+  const snapshot = () => ({ time: Math.min(video.currentTime || 0, duration() || Infinity), duration: duration(), index: 0, count: 1, state, rate: video.playbackRate });
+  const set = (s) => { if (s !== state) { state = s; emit('state', s); } };
+  const on = (ev, fn) => video.addEventListener(ev, fn);
+  const finish = () => {
+    if (state === 'ended') return;
+    finishing = true; video.pause(); finishing = false;
+    set('ended'); emit('time', snapshot()); emit('ended', snapshot());
+  };
+  // End at `limit` (checked on timeupdate and on every animation frame via tick()).
+  const check = () => { if (limit && !video.paused && (video.currentTime || 0) >= limit - 0.04) finish(); };
+  on('playing', () => set('playing'));
+  on('waiting', () => set('loading'));
+  on('pause', () => { if (!video.ended && !finishing && state !== 'ended') set('paused'); });
+  on('ended', finish);
+  on('timeupdate', () => { check(); if (state !== 'ended') emit('time', snapshot()); });
+  on('loadedmetadata', () => emit('time', snapshot()));
+  video.playbackRate = rateOf();
+  const api = {
+    play() { video.play().catch(() => set('paused')); },
+    pause() { video.pause(); set('paused'); },
+    resume() { if (state === 'ended' || (limit && video.currentTime >= limit - 0.04)) video.currentTime = 0; video.play().catch(() => set('paused')); },
+    toggle() { state === 'playing' || state === 'loading' ? api.pause() : api.resume(); },
+    seek(t, autoplay = state === 'playing') { video.currentTime = Math.max(0, Math.min(t, duration() ? duration() - 0.05 : t)); if (autoplay) api.resume(); emit('time', snapshot()); },
+    tick: check,
+    skip(d) { api.seek((video.currentTime || 0) + d); },
+    setRate(r) { video.playbackRate = r; emit('time', snapshot()); },
+    stop() { video.pause(); },
+    on(t, fn) { handlers[t].add(fn); return () => handlers[t].delete(fn); },
+    get state() { return state; },
+    get rate() { return video.playbackRate; },
+    snapshot,
+    element: video,
+  };
+  return api;
+}
+const nullSource = () => ({
+  play() {}, pause() {}, resume() {}, toggle() {}, seek() {}, skip() {}, setRate() {}, stop() {},
+  on() { return () => {}; }, state: 'idle', rate: 1, snapshot: () => ({ time: 0, duration: 0, index: 0, count: 0, state: 'idle', rate: 1 }),
+});
+
+/* ------------------------------------------------------------------ loading */
+async function loadLesson(slug) {
+  if (!/^[\w-]+$/.test(slug || '')) throw new Error('bad lesson id');
+  // Slugs starting with '_' are developer demos (e.g. #/lesson/_toolkit): no catalog entry.
+  let entry = findByRoute('lesson', slug);
+  if (!entry && !slug.startsWith('_')) throw new Error(`Lesson "${slug}" is not in the catalog`);
+  const lesson = (await import(`../content/lessons/${slug}.js`)).default;
+  if (!lesson?.steps?.length) throw new Error(`Lesson "${slug}" has no steps`);
+  entry ||= { item: { id: `dev.${slug}`, title: lesson.title || slug, route: `#/lesson/${slug}`, movies: lesson.movies || [] }, area: null, module: null };
+  return { lesson, entry };
+}
+
+const stepDur = (lesson, st) => (st.video ? st.video.dur || 0 : (st.clips || []).reduce((a, k) => a + (lesson.clips?.[k]?.dur || 0), 0));
+const range = (mv) => (mv.length > 5 ? `${mv[0]}–${mv[mv.length - 1]}` : mv.length > 1 ? `${mv.slice(0, -1).join(', ')} and ${mv[mv.length - 1]}` : mv[0] || '');
 
 /* ------------------------------------------------------------------ mount */
-export function mount(root, ctx) {
-  const id = ctx.params[0] || 'circuit';
-  if (id !== 'circuit') throw new Error(`Lesson "${id}" is not in the preview`);
+export async function mount(root, ctx) {
+  const { lesson, entry } = await loadLesson(ctx.params[0]);
   const { icon, audio, progress } = ctx;
+  const steps = lesson.steps;
+  const clips = lesson.clips || {};
+  // Glossary: lessons name TERMS codes; term and definition always come from
+  // content/glossary.js (one place for the agreed encoding/typo fixes).
+  const glossary = Object.fromEntries(Object.entries(lesson.glossary || {}).map(([k, g]) => {
+    const e = g?.code ? entryFor(g.code) : null;
+    return [k, e ? { ...g, ...e } : g];
+  }));
+  const item = entry.item;
+  const PROGRESS_ID = item.id;
+  if (lesson.progressId && lesson.progressId !== PROGRESS_ID) console.warn(`lesson ${lesson.id}: progressId ${lesson.progressId} != catalog ${PROGRESS_ID}`);
+  const K_POS = kPos(lesson.id || ctx.params[0]);
+  const lessonTitle = lesson.title || item.title;
+  const pos = positionInModule(item.id);
+  const { prev: prevE, next: nextE } = neighbours(item.id);
+  document.title = `${lessonTitle} - Aspects of Electrosurgery`;
 
-  // Stylesheet (screen-owned; injected once).
-  let link = document.querySelector('link[data-lesson-css]');
-  if (!link) {
-    link = document.createElement('link');
-    link.rel = 'stylesheet'; link.href = CSS_HREF; link.dataset.lessonCss = '';
-    document.head.append(link);
-  }
-  const cssReady = link.sheet ? Promise.resolve() : new Promise((r) => { link.addEventListener('load', r, { once: true }); link.addEventListener('error', r, { once: true }); setTimeout(r, 1500); });
+  const cssReady = Promise.all([
+    ensureCss(new URL('../styles/lesson.css', import.meta.url).href),
+    ensureCss(new URL('../styles/scenes.css', import.meta.url).href),
+    lesson.css ? ensureCss(lesson.css) : null,
+    steps.some((s) => s.video) ? ensureCss(new URL('../styles/archival.css', import.meta.url).href) : null,
+  ]);
   root.classList.add('ls');
   root.style.visibility = 'hidden';
 
+  // Slide/question text: escaped, glossary links, and a <sub>/<sup> whitelist
+  // (Z<sub>tissue</sub>, V<sub>Output</sub>, I<sup>2</sup>).
+  const rich = (s) => esc(s)
+    .replace(/&lt;(\/?)(sub|sup)&gt;/g, '<$1$2>')
+    .replace(termRe, (_, word, key) =>
+      glossary[key] ? `<button type="button" class="ls-term" data-term="${esc(key)}" aria-haspopup="dialog">${word}</button>` : word);
+
   const S = {
     i: 0,
-    answered: false,
+    answered: false,       // any question answered (1998 gThisIsThePowerSetting-style flags)
     qmode: false,
     confirming: false,
+    confirmed: false,
     started: false,
     done: new Set(store.get(K_POS, {}).done || []),
     auto: store.get(K_AUTO, true),
     cc: store.get(K_CC, true),
-    track: null,       // { clips:[], offsets:[], cues:[], beats:[], dur }
+    track: null,           // { kind, clips, offsets, cues, beats, dur }
     beats: new Set(),
     cue: -1,
     raf: 0,
     advanceTimer: 0,
     completed: progress.isDone(PROGRESS_ID),
+    match: { pairs: {}, pick: null },
+    explored: new Set(),
+    audio: 'idle',         // state of the current step's media source
+    hot: null,             // hotspot key under pointer/focus
+    picked: null,          // last selected hotspot key
+    holding: false,        // hold step: narration ended, waiting for the learner
   };
   const resume = store.get(K_POS, {}).step;
   if (Number.isInteger(resume) && resume > 0 && resume < steps.length && !S.completed) S.i = resume;
 
-  const totalDur = steps.reduce((s, st) => s + st.clips.reduce((a, k) => a + clips[k].dur, 0), 0);
-  const stepDur = (st) => st.clips.reduce((a, k) => a + clips[k].dur, 0);
+  const totalDur = steps.reduce((s, st) => s + stepDur(lesson, st), 0);
+  const area = entry.area, mod = entry.module;
+  const crumbHere = pos.n ? `Topic ${pos.n}` : 'Introduction';
+  const navCard = (e, dir) => {
+    if (!e) return `<a class="ls-navcard ls-navcard--${dir}" href="#/"><span class="ls-navcard__dir meta">${dir === 'prev' ? icon('arrowLeft', { size: 16 }) : ''}<span>Course</span>${dir === 'next' ? icon('arrowRight', { size: 16 }) : ''}</span><span class="ls-navcard__title">Back to the course</span></a>`;
+    const what = e.kind === 'exam' ? 'Area exam' : e.kind === 'interactive' ? 'Interactive' : e.kind === 'intro' ? 'Introduction' : e.module && e.module !== mod ? (dir === 'next' ? 'Next module' : 'Previous module') : dir === 'next' ? 'Next topic' : 'Previous topic';
+    return `<a class="ls-navcard ls-navcard--${dir}" href="${esc(e.item.route || '#/')}">
+      <span class="ls-navcard__dir meta">${dir === 'prev' ? icon('arrowLeft', { size: 16 }) : ''}<span>${what}</span>${dir === 'next' ? icon('arrowRight', { size: 16 }) : ''}</span>
+      <span class="ls-navcard__title">${esc(e.item.title)}</span>
+      <span class="ls-navcard__meta meta">${esc([e.area?.name, e.module?.title].filter(Boolean).join(' · '))}</span></a>`;
+  };
+  const nextHref = nextE?.item.route || '#/';
 
   root.innerHTML = `
   <header class="ls-head">
-    <div class="ls-head__art" aria-hidden="true"><img src="img/lesson_cover.jpg" alt="" width="1600" height="900" decoding="async" fetchpriority="high"></div>
+    <div class="ls-head__art" aria-hidden="true"><img src="${esc(lesson.cover || area?.image || 'img/lesson_cover.jpg')}" alt="" width="1600" height="900" decoding="async" fetchpriority="high"></div>
     <div class="wrap ls-head__inner">
       <div class="ls-head__text">
         <nav class="ls-crumbs meta" aria-label="Breadcrumb">
-          <a href="#/">Course</a><span aria-hidden="true">/</span><span>${esc(meta.area)}</span><span aria-hidden="true">/</span><span>${esc(meta.module)}</span><span aria-hidden="true">/</span><span class="ls-crumbs__here">Topic ${meta.topicIndex}</span>
+          <a href="#/">Course</a>${area ? `<span aria-hidden="true">/</span><span>${esc(area.name)}</span>` : ''}${mod ? `<span aria-hidden="true">/</span><span>${esc(mod.title)}</span>` : ''}<span aria-hidden="true">/</span><span class="ls-crumbs__here">${crumbHere}</span>
         </nav>
-        <h1 class="ls-title serif">${esc(meta.title)}</h1>
+        <h1 class="ls-title serif">${esc(lessonTitle)}</h1>
       </div>
       <p class="ls-head__meta meta">
         <span class="ls-done-chip chip chip--accent" ${S.completed ? '' : 'hidden'}>${icon('check', { size: 14 })}Completed</span>
@@ -284,22 +189,16 @@ export function mount(root, ctx) {
   <div class="wrap ls-body">
     <div class="ls-main">
       <section class="ls-card" aria-labelledby="ls-heading">
-        <div class="ls-stage" data-scene="circuit">
+        <div class="ls-stage">
         <div class="ls-frame">
           <div class="ls-zoom">
-            ${stageSvg()}
-            <div class="ls-hotspots" role="group" aria-label="Electrosurgical unit controls">
-              ${HOTSPOTS.map((h) => { const z = ZONES[h.zone]; return `<button type="button" class="ls-hot" data-hot="${h.key}" aria-label="${esc(h.label)}" tabindex="-1" disabled style="left:${(z.x / 9.6).toFixed(2)}%;top:${(z.y / 5.4).toFixed(2)}%;width:${(z.w / 9.6).toFixed(2)}%;height:${(z.h / 5.4).toFixed(2)}%"></button>`; }).join('')}
-            </div>
+            <div class="ls-scenes"></div>
+            <div class="ls-hotspots" role="group" aria-label="Question hotspots"></div>
           </div>
+          <div class="ls-videohost" hidden></div>
           <div class="ls-frame__head">
             <p class="ls-step-kicker"><span class="num" data-k="stepno"></span><span aria-hidden="true">&middot;</span><span class="mono" data-k="movie"></span></p>
             <h2 class="ls-heading serif" id="ls-heading" data-k="heading"></h2>
-          </div>
-          <div class="ls-cards" aria-hidden="true">
-            <div class="ls-fcard ls-fcard--watts"><span class="ls-fcard__k">Power</span><span class="ls-fcard__f">1&nbsp;W = 1&nbsp;J/s</span><span class="ls-fcard__n">watts = joules per second</span></div>
-            <div class="ls-fcard ls-fcard--energy"><span class="ls-fcard__k">Energy</span><span class="ls-fcard__f">E = P &times; t</span><span class="ls-fcard__n">power &times; time activated</span></div>
-            <div class="ls-fcard ls-fcard--pvi"><span class="ls-fcard__k">Power</span><span class="ls-fcard__f">P = V &times; I</span><span class="ls-fcard__n">voltage &times; current</span></div>
           </div>
           <p class="visually-hidden" data-k="alt"></p>
           <button type="button" class="ls-start" data-act="start" hidden>
@@ -310,9 +209,10 @@ export function mount(root, ctx) {
           <div class="ls-complete" data-k="complete" hidden>
             <span class="ls-complete__icon">${icon('check', { size: 26 })}</span>
             <p class="ls-complete__title">Topic complete</p>
-            <p class="ls-complete__body">${esc(meta.next.note)}</p>
+            <p class="ls-complete__body">${nextE ? `${esc(nextE.item.title)} is next in the 1998 sequence.` : 'This is the end of the course.'}</p>
             <div class="ls-complete__actions">
-              <a class="btn btn--primary btn--sm" href="#/">${icon('arrowLeft', { size: 16 })}<span>Back to the course</span></a>
+              ${nextE ? `<a class="btn btn--primary btn--sm" href="${esc(nextHref)}"><span>Continue</span>${icon('arrowRight', { size: 16 })}</a>` : ''}
+              <a class="btn ${nextE ? 'btn--ghost' : 'btn--primary'} btn--sm" href="#/">${icon('arrowLeft', { size: 16 })}<span>Back to the course</span></a>
               <button type="button" class="btn btn--ghost btn--sm" data-act="replay">${icon('back10', { size: 16 })}<span>Replay lesson</span></button>
             </div>
           </div>
@@ -322,6 +222,7 @@ export function mount(root, ctx) {
         <div class="ls-slide" data-k="slide" aria-live="polite"></div>
         <div class="ls-player" data-k="player">
           <button type="button" class="btn btn--icon btn--ghost ls-nav" data-act="prev" aria-label="Previous step" aria-keyshortcuts="ArrowLeft">${icon('arrowLeft', { size: 18 })}</button>
+          <p class="ls-selfpaced meta" hidden>${icon('clock', { size: 16 })}<span>Self-paced step: read, then continue.</span></p>
           <button type="button" class="btn btn--icon ls-nav ls-nav--next" data-act="next" aria-label="Next step" aria-keyshortcuts="ArrowRight">${icon('arrowRight', { size: 18 })}</button>
         </div>
       </section>
@@ -331,10 +232,11 @@ export function mount(root, ctx) {
         <div class="ls-toggles">
           <label class="ls-switch"><input type="checkbox" role="switch" data-act="auto" ${S.auto ? 'checked' : ''}><span class="ls-switch__ui" aria-hidden="true"></span><span>Auto-advance</span></label>
           <label class="ls-switch"><input type="checkbox" role="switch" data-act="cc" ${S.cc ? 'checked' : ''}><span class="ls-switch__ui" aria-hidden="true"></span><span>Captions</span></label>
-          <a class="ls-orig btn btn--ghost btn--sm" data-k="orig" href="../" title="Open this slide in the faithful 1998 rebuild">${icon('disc', { size: 16 })}<span>1998 slide</span></a>
+          <a class="ls-orig btn btn--ghost btn--sm" data-k="orig" href="../1998/" title="Open this slide in the faithful 1998 rebuild">${icon('disc', { size: 16 })}<span>1998 slide</span></a>
         </div>
       </div>
       <p class="ls-keys meta"><kbd>Space</kbd> play / pause &middot; <kbd>&larr;</kbd> <kbd>&rarr;</kbd> previous / next step &middot; <kbd>C</kbd> captions</p>
+      <nav class="ls-topicnav" aria-label="Topic sequence">${navCard(prevE, 'prev')}${navCard(nextE, 'next')}</nav>
     </div>
 
     <aside class="ls-side" aria-label="Lesson outline and transcript">
@@ -343,7 +245,7 @@ export function mount(root, ctx) {
         <ol class="ls-steps" role="list">
           ${steps.map((st, i) => `<li><button type="button" class="ls-stepbtn" data-step="${i}">
             <span class="ls-stepbtn__n mono">${String(i + 1).padStart(2, '0')}</span>
-            <span class="ls-stepbtn__body"><span class="ls-stepbtn__title">${esc(st.title)}</span><span class="ls-stepbtn__meta meta"><span class="num">${fmt(stepDur(st))}</span> &middot; <span class="mono">${st.movie}</span>${st.question ? ' &middot; question' : ''}</span></span>
+            <span class="ls-stepbtn__body"><span class="ls-stepbtn__title">${esc(st.title)}</span><span class="ls-stepbtn__meta meta">${st.video ? `${icon('video', { size: 12 })} ` : ''}<span class="num">${st.video || st.clips?.length ? fmt(stepDur(lesson, st)) : 'self-paced'}</span> &middot; <span class="mono">${esc(st.movie)}</span>${st.question ? ' &middot; question' : ''}</span></span>
             <span class="check">${icon('check', { size: 12 })}</span>
             <span class="ls-stepbtn__bar" aria-hidden="true"></span>
           </button></li>`).join('')}
@@ -352,7 +254,7 @@ export function mount(root, ctx) {
       <section class="ls-panel">
         <div class="ls-panel__row"><h2 class="ls-panel__title kicker">Transcript</h2><span class="meta">Select a line to replay it</span></div>
         <ol class="ls-transcript" role="list" data-k="transcript"></ol>
-        <p class="ls-source meta">Narration and on-screen text from the 1998 disc (LEC19&ndash;LEC24). Captions transcribed from the original audio.</p>
+        <p class="ls-source meta">${esc(lesson.sourceNote || `Narration, video and on-screen text from the 1998 disc (${range(item.movies || [])}). Captions transcribed from the original audio.`)}</p>
       </section>
     </aside>
   </div>
@@ -360,20 +262,98 @@ export function mount(root, ctx) {
 
   const $ = (sel) => root.querySelector(sel);
   const K = (k) => root.querySelector(`[data-k="${k}"]`);
-  const frame = $('.ls-stage');
+  const frame = $('.ls-stage');          // carries data-scene / data-zoom / is-<beat> classes
+  const frameBox = $('.ls-frame');
+  const layer = $('.ls-zoom');
+  const scenesBox = $('.ls-scenes');
+  const hotBox = $('.ls-hotspots');
+  const videoHost = $('.ls-videohost');
   const slide = K('slide');
   const ccText = $('.ls-cc__text');
   const startBtn = $('[data-act=start]');
   const transcript = K('transcript');
   const stepBtns = [...root.querySelectorAll('.ls-stepbtn')];
   const pips = [...root.querySelectorAll('.ls-pip')];
-  const hotBtns = [...root.querySelectorAll('.ls-hot')];
+  const player = K('player');
+  let cueEls = [];
+  const refreshCueEls = () => { cueEls = [...frame.querySelectorAll('[data-at], [data-hl]'), ...slide.querySelectorAll('[data-at], [data-hl]')]; };
 
-  // Transport (shared component), docked.
-  const bar = createTransport(audio, { title: meta.title });
-  bar.el.classList.add('ls-transport');
-  K('player').insertBefore(bar.el, K('player').querySelector('.ls-nav--next'));
-  const barTitle = bar.el.querySelector('.transport__title');
+  // Scene api. Besides time/beats: `audio` = narration/video state of the step
+  // ('idle' | 'loading' | 'playing' | 'paused' | 'ended'; silent steps 'idle'),
+  // `ended` = the step's narration has finished (looping animations may go on),
+  // `hot` = the explore/hotspot key under the pointer or focus, `picked` = the
+  // last selected one. The stage mirrors them as data-audio, is-ended,
+  // is-hot-<key> and is-picked-<key> (and fires 'ls:hot' events).
+  const sceneApi = (extra = {}) => ({
+    t: 0, beats: S.beats, step: steps[S.i], lesson, ctx, stage: frame, frame: frameBox, layer,
+    reduced: ctx.reducedMotion(), asset: ctx.assets, video: ctx.video, icon,
+    audio: S.audio, ended: S.audio === 'ended', hot: S.hot, picked: S.picked, ...extra,
+  });
+
+  // The heading block's bottom edge (px from the top of the stage): archival
+  // video viewports start below it so a 2x clip never sits under the heading.
+  const headEl = frameBox.querySelector('.ls-frame__head');
+  const headRO = new ResizeObserver(() => frame.style.setProperty('--ls-head-b', `${Math.ceil(headEl.offsetTop + headEl.offsetHeight)}px`));
+  headRO.observe(headEl);
+
+  // Phones: SVG labels drawn for a 960-wide stage shrink to ~40 % on a 390 px
+  // screen. Grow every SVG <text> of the stage in place (about its own anchor:
+  // font-size only) until it renders at >= 11.5 px, by at most 1.6x, so the
+  // drawings stay as authored but their words stay legible. Undone above 760 px.
+  const MIN_PX = 11.5, MAX_GROW = 1.6;
+  function boostLabels() {
+    const phone = innerWidth <= 760;
+    const box = layer.getBoundingClientRect();
+    for (const t of layer.querySelectorAll('svg text')) {
+      if (t.dataset.fs0 != null) { t.style.fontSize = t.dataset.fs0; if (!phone) delete t.dataset.fs0; }
+      if (!phone) continue;
+      const m = t.getScreenCTM?.(); if (!m) continue;
+      const fs = parseFloat(getComputedStyle(t).fontSize); if (!fs) continue;
+      const px = fs * Math.hypot(m.a, m.b);
+      if (!(px > 0) || px >= MIN_PX) continue;
+      t.dataset.fs0 = t.style.fontSize || '';
+      let grow = Math.min(MAX_GROW, MIN_PX / px);
+      t.style.fontSize = `${(fs * grow).toFixed(2)}px`;
+      // never push a label out of the stage: give back what it needs to fit
+      const r = t.getBoundingClientRect();
+      const over = Math.max(0, r.right - (box.right - 2), (box.left + 2) - r.left);
+      if (over > 0 && r.width > 0) {
+        const fit = Math.max(1, grow * (1 - over / r.width));
+        t.style.fontSize = `${(fs * fit).toFixed(2)}px`;
+      }
+    }
+  }
+  let boostRaf = 0;
+  const scheduleBoost = () => { cancelAnimationFrame(boostRaf); boostRaf = requestAnimationFrame(() => requestAnimationFrame(boostLabels)); };
+  const boostRO = new ResizeObserver(scheduleBoost);
+  boostRO.observe(layer);
+
+  // Persistent custom stage (optional).
+  let stageInst = null;
+  if (lesson.stage?.mount) stageInst = lesson.stage.mount(sceneApi()) || lesson.stage;
+
+  /* ---------- media source + transport ---------- */
+  let src = audio;
+  let bar = null, barTitle = null, barSrc = null;
+  let srcOffs = [];
+  let av = null;   // archival video of the current video step
+  function useSource(next) {
+    srcOffs.forEach((f) => f()); srcOffs = [];
+    if (src !== next && src !== audio) src.stop();
+    if (src === audio && next !== audio) audio.stop();
+    src = next;
+    if (barSrc !== next) {
+      bar?.destroy(); bar = null; barTitle = null; barSrc = null;
+      if (next === audio || next.element) {   // no transport for silent steps
+        bar = createTransport(next, { title: lessonTitle });
+        bar.el.classList.add('ls-transport');
+        player.insertBefore(bar.el, player.querySelector('.ls-selfpaced'));
+        barTitle = bar.el.querySelector('.transport__title');
+        barSrc = next;
+      }
+    }
+    srcOffs.push(next.on('state', onState), next.on('time', (snap) => { if (snap.state !== 'playing') update(snap.time); }), next.on('ended', onEnded));
+  }
 
   /* ---------- glossary popovers ---------- */
   const pop = document.createElement('div');
@@ -386,7 +366,7 @@ export function mount(root, ctx) {
   function openTerm(btn) {
     const g = glossary[btn.dataset.term];
     if (!g) return;
-    pop.innerHTML = `<p class="ls-pop__k kicker">Glossary &middot; <span class="mono">${g.code}</span></p><p class="ls-pop__t">${esc(g.term)}</p><p class="ls-pop__d">${esc(g.def)}</p>`;
+    pop.innerHTML = `<p class="ls-pop__k kicker">Glossary${g.code ? ` &middot; <span class="mono">${esc(g.code)}</span>` : ''}</p><p class="ls-pop__t">${esc(g.term)}</p><p class="ls-pop__d">${esc(g.def)}</p>${g.code ? `<a class="ls-pop__more link-arrow" href="${esc(glossaryRoute(g.code))}">Open in the glossary${icon('arrowRight', { size: 14 })}</a>` : ''}`;
     popFor = btn;
     try { pop.showPopover(); } catch { /* unsupported */ }
     const r = btn.getBoundingClientRect();
@@ -399,76 +379,156 @@ export function mount(root, ctx) {
   }
   pop.addEventListener('toggle', (e) => { if (e.newState === 'closed' && popFor) { popFor.setAttribute('aria-expanded', 'false'); popFor = null; } });
 
-  /* ---------- track building ---------- */
-  function buildTrack(keys) {
+  /* ---------- tracks ---------- */
+  const beatsOf = (list, off = 0) => (list || []).map(([a, name, end]) => ({ t: off + a, name, off: end != null ? off + end : Infinity }));
+  const cuesOf = (list, off = 0) => (list || []).map(([a, b, text]) => ({ t0: off + a, t1: off + b, text }));
+  function audioTrack(keys) {
     const offsets = []; let t = 0;
-    const list = keys.map((k) => { offsets.push(t); t += clips[k].dur; return clips[k]; });
+    const list = keys.map((k) => { const cl = clips[k]; if (!cl) throw new Error(`lesson ${lesson.id}: unknown clip "${k}"`); offsets.push(t); t += cl.dur; return cl; });
     const cues = [], beats = [];
-    list.forEach((cl, ci) => {
-      cl.cues.forEach(([a, b, text]) => cues.push({ t0: offsets[ci] + a, t1: offsets[ci] + b, text }));
-      cl.beats.forEach(([a, name, off]) => beats.push({ t: offsets[ci] + a, name, off: off != null ? offsets[ci] + off : Infinity }));
-    });
-    return { keys, clips: list, offsets, cues, beats, dur: t };
+    list.forEach((cl, ci) => { cues.push(...cuesOf(cl.cues, offsets[ci])); beats.push(...beatsOf(cl.beats, offsets[ci])); });
+    return { kind: 'audio', keys, clips: list, offsets, cues, beats, dur: t };
   }
-
   function playTrack(track, { autoplay = true } = {}) {
-    S.track = track; S.cue = -1;
-    audio.play(track.clips.map((cl) => ({ src: cl.snd, dur: cl.dur })));
-    if (!autoplay) audio.pause();
+    S.track = track; S.cue = -2;   // force the caption to repaint
+    if (track.kind === 'audio') {
+      useSource(audio);
+      audio.play(track.clips.map((cl) => ({ src: cl.snd, dur: cl.dur })));
+      if (!autoplay) audio.pause();
+    } else if (track.kind === 'video') {
+      useSource(videoSource(av.video, () => audio.rate, track.dur));
+      if (autoplay) av.video.play().catch(() => { startBtn.hidden = false; });
+    } else {
+      useSource(nullSource());
+      startBtn.hidden = true;   // nothing to start on a self-paced step
+      onState('idle');
+    }
+    player.classList.toggle('is-silent', track.kind === 'none');
+    setHold(false);
     renderTranscript();
     update(0);
   }
 
   /* ---------- step rendering ---------- */
+  let sceneInst = null, sceneEl = null, stepClasses = [];
+  // Outgoing scenes cross-fade for 500 ms before destroy(). A scene object can
+  // be mounted again in that window (the learner comes straight back to the
+  // step); its pending destroy() would then tear down the NEW mount (shared
+  // closure state: ResizeObservers, listeners, audio). So a pending destroy of
+  // the same object is flushed synchronously before the object mounts again.
+  // destroy() receives the mount element (toolkit builders keep per-element
+  // state and clean only that mount; older scenes ignore the argument).
+  const leaving = new Set();   // { el, inst, timer }
+  const finishLeave = (l) => {
+    clearTimeout(l.timer); leaving.delete(l);
+    try { l.inst?.destroy?.(l.el); } catch (e) { console.error(e); }
+    l.el.remove();
+  };
   function setScene(st) {
-    frame.dataset.scene = st.scene;
+    frame.dataset.scene = typeof st.scene === 'string' ? st.scene : st.scene ? 'custom' : '';
     frame.dataset.step = st.id;
     frame.dataset.zoom = st.zoom || '';
-    frame.classList.toggle('has-eq', !!st.equation);
+    frame.dataset.kind = st.video ? (st.video.audioOnly ? 'audio' : 'video') : (st.clips?.length ? 'audio' : 'silent');
+    frame.dataset.layout = st.video?.layout === 'split' && !st.video.audioOnly ? 'split' : '';
+    const want = [].concat(st.stageClass || []);
+    stepClasses.forEach((c) => { if (!want.includes(c)) frame.classList.remove(c); });
+    want.forEach((c) => frame.classList.add(c));
+    stepClasses = want;
+    // Per-step toolkit scene (object); cross-fade from the previous one.
+    if (sceneEl) {
+      const l = { el: sceneEl, inst: sceneInst, timer: 0 };
+      sceneEl.classList.add('is-leaving');
+      leaving.add(l);
+      l.timer = setTimeout(() => finishLeave(l), ctx.reducedMotion() ? 0 : 500);
+    }
+    sceneEl = null; sceneInst = null;
+    if (st.scene && typeof st.scene === 'object') {
+      for (const l of [...leaving]) if (l.inst === st.scene) finishLeave(l);
+      sceneEl = document.createElement('div');
+      sceneEl.className = 'ls-scene is-entering';
+      scenesBox.append(sceneEl);
+      sceneInst = st.scene;
+      try { sceneInst.mount(sceneEl, sceneApi()); } catch (e) { console.error(e); }
+      const el = sceneEl;
+      requestAnimationFrame(() => el.classList.remove('is-entering'));
+    }
+    scheduleBoost();
+    // Video step: framed archival footage (or, for audio-only clips such as
+    // HALL5.mov, a hidden player whose sound narrates the step's scene).
+    av?.destroy(); av = null;
+    videoHost.hidden = !st.video || !!st.video.audioOnly;
+    if (st.video?.audioOnly) {
+      const v = document.createElement('video');
+      v.src = ctx.video(st.video.src); v.preload = 'auto'; v.playsInline = true; v.setAttribute('playsinline', '');
+      v.setAttribute('aria-hidden', 'true'); v.className = 'ls-audiovideo';
+      videoHost.append(v);
+      av = { video: v, destroy() { v.pause(); v.removeAttribute('src'); v.load(); v.remove(); } };
+    } else if (st.video) {
+      av = createArchivalVideo(videoHost, {
+        src: ctx.video(st.video.src), w: st.video.w || 320, h: st.video.h || 240,
+        label: `${st.video.src}, 1998 footage: ${st.title}`, source: `${st.movie} · ${st.video.source || st.video.src}`,
+        backdrop: st.video.backdrop ?? 'img/case_theatre.jpg',
+      });
+    }
+    // Hotspots (question of type hotspot / explore).
+    const hs = st.question?.hotspots || [];
+    hotBox.setAttribute('aria-label', st.question?.groupLabel || 'Question hotspots');
+    hotBox.innerHTML = hs.map((h) => `<button type="button" class="ls-hot" data-hot="${esc(h.key)}" aria-label="${esc(h.label)}" tabindex="-1" disabled style="left:${h.x}%;top:${h.y}%;width:${h.w}%;height:${h.h}%"></button>`).join('');
+  }
+
+  function questionMarkup(q) {
+    const head = `<p class="ls-q__k kicker">${icon('info', { size: 16 })}Question</p><p class="ls-q__prompt">${rich(q.prompt)}</p>`;
+    const type = q.type || (q.hotspots ? 'hotspot' : 'choice');
+    if (type === 'hotspot') return `${head}<p class="ls-q__hint meta" data-k="qhint">${esc(q.hint || 'Select the answer in the picture.')}</p><div class="ls-q__actions"><button type="button" class="btn btn--ghost btn--sm" data-act="reveal">Show me</button></div>`;
+    if (type === 'explore') return `${head}<p class="ls-q__hint meta" data-k="qhint">${esc(q.hint || 'Select each highlighted part to learn more.')}</p><div class="ls-q__info" data-k="qinfo" aria-live="polite"></div><div class="ls-q__actions"><button type="button" class="btn btn--primary btn--sm" data-act="explored">Continue${icon('arrowRight', { size: 16 })}</button></div>`;
+    if (type === 'match') {
+      const placed = new Set(Object.values(S.match.pairs));
+      return `${head}<p class="ls-q__hint meta" data-k="qhint">${esc(q.hint || 'Choose an item, then where it belongs.')}</p>
+        <div class="ls-match">
+          <div class="ls-match__items" role="group" aria-label="Items">${q.items.map((it) => `<button type="button" class="ls-chip" data-item="${esc(it.id)}" aria-pressed="${S.match.pick === it.id}" ${placed.has(it.id) ? 'hidden' : ''}>${esc(it.label)}</button>`).join('')}</div>
+          <ol class="ls-match__targets" role="list">${q.targets.map((t) => { const it = q.items.find((x) => x.id === S.match.pairs[t.id]); return `<li><span class="ls-match__label">${esc(t.label)}</span><button type="button" class="ls-slot${it ? ' is-filled' : ''}" data-slot="${esc(t.id)}">${it ? esc(it.label) : (S.match.pick ? 'Place here' : 'Empty')}</button></li>`; }).join('')}</ol>
+        </div>
+        <div class="ls-q__actions"><button type="button" class="btn btn--primary btn--sm" data-act="check" ${q.targets.every((t) => S.match.pairs[t.id]) ? '' : 'disabled'}>Check</button><button type="button" class="btn btn--ghost btn--sm" data-act="reveal">Show me</button></div>`;
+    }
+    const opts = type === 'truefalse' ? [{ key: true, text: 'True' }, { key: false, text: 'False' }] : q.options;
+    return `${head}<div class="ls-q__opts" role="group" aria-label="Answers">${opts.map((o) => `<button type="button" class="ls-opt" data-opt="${esc(String(o.key))}"><span class="ls-opt__k mono">${esc(type === 'truefalse' ? String(o.text)[0] : String(o.key))}</span><span>${rich(o.text)}</span></button>`).join('')}</div>
+      <p class="ls-q__hint meta" data-k="qhint">${esc(q.hint || 'Choose an answer.')}</p><div class="ls-q__actions"><button type="button" class="btn btn--ghost btn--sm" data-act="reveal">Show me</button></div>`;
   }
 
   function renderSlide(st) {
     if (S.qmode && st.question) {
+      slide.innerHTML = `<div class="ls-q">${questionMarkup(st.question)}</div>`;
+    } else if (S.confirmed && st.question) {
       const q = st.question;
-      slide.innerHTML = `<div class="ls-q">
-        <p class="ls-q__k kicker">${icon('info', { size: 16 })}Question</p>
-        <p class="ls-q__prompt">${rich(q.prompt)}</p>
-        <p class="ls-q__hint meta" data-k="qhint">${esc(q.hint)}</p>
-        <div class="ls-q__actions"><button type="button" class="btn btn--ghost btn--sm" data-act="reveal">Show me</button></div>
-      </div>`;
-      return;
-    }
-    if (S.confirmed && st.question) {
-      slide.innerHTML = `<div class="ls-q is-right"><p class="ls-q__k kicker">${icon('check', { size: 16 })}Correct</p><p class="ls-q__prompt">This is the power setting.</p>
+      slide.innerHTML = `<div class="ls-q is-right"><p class="ls-q__k kicker">${icon('check', { size: 16 })}Correct</p>${q.correctText ? `<p class="ls-q__prompt">${rich(q.correctText)}</p>` : ''}${q.explanation ? `<p class="ls-q__exp">${rich(q.explanation)}</p>` : ''}
         <div class="ls-q__actions" data-k="cont" hidden><button type="button" class="btn btn--primary btn--sm" data-act="next">Continue${icon('arrowRight', { size: 16 })}</button></div></div>`;
-      return;
+    } else if (st.map) {
+      slide.innerHTML = `<ul class="ls-map" role="list">${st.map.map((m) => `<li class="ls-map__row" data-at="map-${esc(m.key)}"><span class="ls-map__a">${rich(m.a)}</span><span class="ls-map__tilde" aria-label="corresponds to">~</span><span class="ls-map__b">${rich(m.b)}</span></li>`).join('')}</ul>`;
+    } else if (st.slide?.length) {
+      slide.innerHTML = `<ul class="ls-lines" role="list">${st.slide.map((l) => `<li class="ls-line${l.formula ? ' ls-line--formula' : ''}"${l.at ? ` data-at="${esc(l.at)}"` : ''}>${rich(l.text)}</li>`).join('')}</ul>`;
+    } else {
+      slide.innerHTML = st.question ? '<p class="ls-slide__empty meta">Listen, then answer the question that follows.</p>' : '';
     }
-    if (st.map) {
-      slide.innerHTML = `<ul class="ls-map" role="list">${st.map.map((m) => `<li class="ls-map__row" data-map="${m.key}"><span class="ls-map__a">${rich(m.a)}</span><span class="ls-map__tilde" aria-label="corresponds to">~</span><span class="ls-map__b">${rich(m.b)}</span></li>`).join('')}</ul>`;
-      return;
-    }
-    if (st.slide?.length) {
-      slide.innerHTML = `<ul class="ls-lines" role="list">${st.slide.map((l) => `<li class="ls-line${l.formula ? ' ls-line--formula' : ''}"${l.at ? ` data-at="${l.at}"` : ''}>${rich(l.text)}</li>`).join('')}</ul>`;
-      return;
-    }
-    slide.innerHTML = st.question ? `<p class="ls-slide__empty meta">Listen, then answer the question that follows.</p>` : '';
+    refreshCueEls();
   }
 
   function renderTranscript() {
     const tr = S.track;
-    transcript.innerHTML = tr.cues.map((c, i) => `<li><button type="button" class="ls-cue" data-cue="${i}"><span class="ls-cue__t mono">${fmt(c.t0)}</span><span class="ls-cue__x">${esc(c.text)}</span></button></li>`).join('');
+    transcript.innerHTML = tr.cues.length
+      ? tr.cues.map((c, i) => `<li><button type="button" class="ls-cue" data-cue="${i}"><span class="ls-cue__t mono">${fmt(c.t0)}</span><span class="ls-cue__x">${esc(c.text)}</span></button></li>`).join('')
+      : `<li class="ls-cue ls-cue--none meta">${tr.kind === 'none' ? 'No narration in this step.' : 'No captions for this step.'}</li>`;
   }
 
   function renderChrome() {
     const st = steps[S.i];
     K('stepno').textContent = `Step ${S.i + 1} of ${steps.length}`;
     K('movie').textContent = st.movie;
-    K('heading').textContent = st.heading;
-    K('alt').textContent = st.alt;
-    K('orig').href = `../?m=${st.movie}`;
+    K('heading').textContent = st.heading || st.title;
+    K('alt').textContent = st.alt || '';
+    K('orig').href = `../1998/?m=${st.movie}`;
     $('[data-act=next]').setAttribute('aria-label', S.i === steps.length - 1 ? 'Finish lesson' : 'Next step');
     $('[data-act=prev]').disabled = S.i === 0;
-    barTitle.textContent = `${S.i + 1}. ${st.title}`;
+    if (barTitle) barTitle.textContent = `${S.i + 1}. ${st.title}`;
     stepBtns.forEach((b, i) => {
       b.classList.toggle('is-current', i === S.i);
       b.classList.toggle('is-done', S.done.has(i));
@@ -485,92 +545,137 @@ export function mount(root, ctx) {
     root.classList.remove('is-upnext');
     S.i = Math.max(0, Math.min(steps.length - 1, i));
     S.qmode = false; S.confirming = false; S.confirmed = false;
+    S.match = { pairs: {}, pick: null }; S.explored = new Set();
+    setHot(null); setPicked(null);
     frame.classList.remove('is-question', 'is-complete', 'is-right');
     K('complete').hidden = true;
-    setHotspots(false);
     const st = steps[S.i];
-    const keys = [...st.clips];
-    if (st.preIfUnanswered && !S.answered) keys.unshift(st.preIfUnanswered);
     setScene(st);
+    setHotspots(false);
     renderChrome();
     renderSlide(st);
-    playTrack(buildTrack(keys), { autoplay });
+    let track;
+    if (st.video) track = { kind: 'video', cues: cuesOf(st.video.captions), beats: beatsOf(st.video.beats), dur: st.video.dur || 0 };
+    else if (st.clips?.length) {
+      const keys = [...st.clips];
+      if (st.preIfUnanswered && !S.answered) keys.unshift(st.preIfUnanswered);
+      track = audioTrack(keys);
+    } else track = { kind: 'none', cues: [], beats: beatsOf(st.beats), dur: 0 };
+    playTrack(track, { autoplay });
+    if (barTitle) barTitle.textContent = `${S.i + 1}. ${st.title}`;
     store.set(K_POS, { step: S.i, done: [...S.done] });
+    // A silent step has no narration to wait for (its null source never ends):
+    // its question opens at once.
+    if (track.kind === 'none' && st.question) enterQuestion();
   }
 
   /* ---------- time-driven update ---------- */
   function update(t) {
     const tr = S.track; if (!tr) return;
-    // beats -> stage classes
     const want = new Set(tr.beats.filter((b) => t >= b.t - 0.02 && t < b.off).map((b) => b.name));
-    if (S.confirmed) want.add('power');
-    if (S.confirmed) want.add('flow');
+    if (S.confirmed) for (const b of steps[S.i].question?.confirmBeats || []) want.add(b);
     for (const n of S.beats) if (!want.has(n)) frame.classList.remove(`is-${n}`);
     for (const n of want) if (!S.beats.has(n)) frame.classList.add(`is-${n}`);
     S.beats = want;
-    slide.querySelectorAll('[data-at]').forEach((el) => el.classList.toggle('is-shown', want.has(el.dataset.at)));
-    slide.querySelectorAll('[data-map]').forEach((el) => el.classList.toggle('is-on', want.has(`map-${el.dataset.map}`)));
+    for (const el of cueEls) {
+      if (el.dataset.at) el.classList.toggle('is-shown', el.dataset.at.split(' ').some((n) => want.has(n)));
+      if (el.dataset.hl) el.classList.toggle('is-on', el.dataset.hl.split(' ').some((n) => want.has(n)));
+    }
     // caption
     let ci = -1;
     for (let k = 0; k < tr.cues.length; k++) if (t >= tr.cues[k].t0 - 0.05) ci = k;
+    if (ci >= 0 && tr.kind === 'video' && t > tr.cues[ci].t1 + 0.6) ci = -1; // video: clear between lines
     if (ci !== S.cue) {
       S.cue = ci;
       ccText.textContent = ci >= 0 ? tr.cues[ci].text : '';
       frame.classList.toggle('has-cc', ci >= 0);
-      transcript.querySelectorAll('.ls-cue').forEach((b, k) => { b.classList.toggle('is-active', k === ci); b.classList.toggle('is-past', k < ci); });
+      transcript.querySelectorAll('.ls-cue[data-cue]').forEach((b, k) => { b.classList.toggle('is-active', k === ci); b.classList.toggle('is-past', k < ci); });
     }
+    // scenes
+    const api = sceneApi({ t, beats: want });
+    try { sceneInst?.update?.(t, api); stageInst?.update?.(t, api); } catch (e) { console.error(e); }
     // step progress
-    const p = tr.dur ? Math.min(1, t / tr.dur) : 0;
-    const cur = stepBtns[S.i];
-    if (!S.done.has(S.i)) { cur.style.setProperty('--p', p.toFixed(3)); pips[S.i].style.setProperty('--p', p.toFixed(3)); }
+    const dur = tr.dur || src.snapshot().duration;
+    const p = dur ? Math.min(1, t / dur) : 0;
+    if (!S.done.has(S.i)) { stepBtns[S.i].style.setProperty('--p', p.toFixed(3)); pips[S.i].style.setProperty('--p', p.toFixed(3)); }
   }
 
   function loop() {
     S.raf = 0;
-    const s = audio.snapshot();
+    src.tick?.();
+    const s = src.snapshot();
     update(s.time);
     if (s.state === 'playing' || s.state === 'loading') S.raf = requestAnimationFrame(loop);
   }
   const kick = () => { if (!S.raf) S.raf = requestAnimationFrame(loop); };
 
-  /* ---------- question (LEC20) ---------- */
+  /* ---------- questions ---------- */
+  const hotBtns = () => [...hotBox.querySelectorAll('.ls-hot')];
   function setHotspots(on) {
     frame.classList.toggle('is-question', on);
-    hotBtns.forEach((b) => { b.tabIndex = on ? 0 : -1; b.disabled = !on; b.classList.remove('is-wrong'); });
+    hotBtns().forEach((b) => { b.tabIndex = on ? 0 : -1; b.disabled = !on; b.classList.remove('is-wrong'); });
   }
   function enterQuestion() {
     S.qmode = true;
-    setHotspots(true);
+    const q = steps[S.i].question;
+    setHotspots(!!q.hotspots?.length);
     renderSlide(steps[S.i]);
-    update(S.track.dur);
+    update(S.track.dur || src.snapshot().time);
+  }
+  function wrong(msg, el) {
+    const hint = K('qhint');
+    if (hint) { hint.textContent = msg; hint.classList.remove('is-wrong'); void hint.offsetWidth; hint.classList.add('is-wrong'); }
+    if (el) { el.classList.remove('is-wrong'); void el.offsetWidth; el.classList.add('is-wrong'); }
   }
   function answer(key) {
-    const st = steps[S.i];
-    if (!st.question || !S.qmode) return;
-    const h = HOTSPOTS.find((x) => x.key === key);
-    if (key !== st.question.answer) {
-      const hint = K('qhint');
-      if (hint) { hint.textContent = `${h.wrong} Try again.`; hint.classList.remove('is-wrong'); void hint.offsetWidth; hint.classList.add('is-wrong'); }
-      const b = hotBtns.find((x) => x.dataset.hot === key);
-      b.classList.remove('is-wrong'); void b.offsetWidth; b.classList.add('is-wrong');
+    const st = steps[S.i], q = st.question;
+    if (!q || !S.qmode) return;
+    const type = q.type || (q.hotspots ? 'hotspot' : 'choice');
+    if (type === 'explore') {
+      const h = q.hotspots.find((x) => x.key === key);
+      S.explored.add(key);
+      setPicked(key);
+      const info = K('qinfo'); if (info) info.innerHTML = `<p class="ls-q__exp"><strong>${esc(h.label)}.</strong> ${rich(h.info || '')}</p>`;
+      hotBtns().forEach((b) => b.classList.toggle('is-visited', S.explored.has(b.dataset.hot)));
       return;
     }
+    if (type === 'hotspot') {
+      setPicked(key);
+      if (key !== q.answer) {
+        const h = q.hotspots.find((x) => x.key === key);
+        wrong(`${h?.wrong || 'Not quite.'} Try again.`, hotBtns().find((x) => x.dataset.hot === key));
+        return;
+      }
+      confirmAnswer(); return;
+    }
+    // choice / truefalse
+    const ok = String(key) === String(q.answer);
+    const btn = slide.querySelector(`[data-opt="${CSS.escape(String(key))}"]`);
+    if (!ok) { const o = (q.options || []).find((x) => String(x.key) === String(key)); wrong(`${o?.wrong || 'Not quite.'} Try again.`, btn); btn?.setAttribute('aria-disabled', 'true'); return; }
     confirmAnswer();
   }
+  function checkMatch() {
+    const q = steps[S.i].question;
+    const bad = q.targets.filter((t) => S.match.pairs[t.id] !== q.answer[t.id]);
+    if (!bad.length) { confirmAnswer(); return; }
+    for (const t of bad) delete S.match.pairs[t.id];
+    renderSlide(steps[S.i]);
+    wrong(`${bad.length === 1 ? 'One item is' : `${bad.length} items are`} in the wrong place. Try again.`);
+  }
   function confirmAnswer() {
-    const st = steps[S.i];
-    S.answered = true; S.qmode = false; S.confirmed = true; S.confirming = true;
+    const st = steps[S.i], q = st.question;
+    S.answered = true; S.qmode = false; S.confirmed = true;
     setHotspots(false);
     frame.classList.add('is-right');
     renderSlide(st);
-    playTrack(buildTrack([st.question.confirm]));
-    kick();
+    if (q.confirm) { S.confirming = true; playTrack(audioTrack([q.confirm])); kick(); }
+    else { update(0); const cont = K('cont'); if (cont) cont.hidden = false; markDone(S.i); if (S.auto) scheduleNext(2400); }
   }
 
   /* ---------- end of narration ---------- */
   function onEnded() {
     const st = steps[S.i];
-    if (st.question && !S.answered && !S.confirmed) { markDone(S.i); enterQuestion(); return; }
+    if (st.question && !S.confirmed) { markDone(S.i); enterQuestion(); return; }
     markDone(S.i);
     if (S.confirming) {
       S.confirming = false;
@@ -578,13 +683,42 @@ export function mount(root, ctx) {
       if (S.auto) scheduleNext(900);
       return;
     }
+    // `hold: true` (interactive steps: sliders, explorable drawings): the 1998
+    // screen waited for NEXT, so no auto-advance; the Next button invites it.
+    if (st.hold) { setHold(true); return; }
     if (S.i === steps.length - 1) { complete(); return; }
     if (S.auto) scheduleNext(1400);
   }
+  function setHold(on) {
+    S.holding = on;
+    player.classList.toggle('is-hold', on);
+    const sp = player.querySelector('.ls-selfpaced');
+    sp.hidden = !(S.track?.kind === 'none');
+  }
+  /* ---------- hotspot hover/selection exposed to scenes ---------- */
+  function setHot(key) {
+    if (S.hot === key) return;
+    if (S.hot) frame.classList.remove(`is-hot-${S.hot}`);
+    S.hot = key || null;
+    if (S.hot) { frame.classList.add(`is-hot-${S.hot}`); frame.dataset.hot = S.hot; } else delete frame.dataset.hot;
+    frame.dispatchEvent(new CustomEvent('ls:hot', { detail: { hot: S.hot, picked: S.picked } }));
+    if (S.track && !S.raf) update(src.snapshot().time);
+  }
+  function setPicked(key) {
+    if (S.picked) frame.classList.remove(`is-picked-${S.picked}`);
+    S.picked = key || null;
+    if (S.picked) { frame.classList.add(`is-picked-${S.picked}`); frame.dataset.picked = S.picked; } else delete frame.dataset.picked;
+    frame.dispatchEvent(new CustomEvent('ls:hot', { detail: { hot: S.hot, picked: S.picked } }));
+    if (S.track && !S.raf) update(src.snapshot().time);
+  }
+  hotBox.addEventListener('pointerover', (e) => { const b = e.target.closest('.ls-hot'); if (b && !b.disabled) setHot(b.dataset.hot); });
+  hotBox.addEventListener('pointerout', (e) => { const b = e.target.closest('.ls-hot'); if (b && !b.contains(e.relatedTarget)) setHot(document.activeElement?.closest?.('.ls-hot')?.dataset.hot || null); });
+  hotBox.addEventListener('focusin', (e) => { const b = e.target.closest('.ls-hot'); if (b) setHot(b.dataset.hot); });
+  hotBox.addEventListener('focusout', (e) => { if (!hotBox.contains(e.relatedTarget)) setHot(null); });
   function scheduleNext(ms) {
     clearTimeout(S.advanceTimer);
     root.classList.add('is-upnext');
-    S.advanceTimer = setTimeout(() => { root.classList.remove('is-upnext'); goTo(S.i + 1); }, ms);
+    S.advanceTimer = setTimeout(() => { root.classList.remove('is-upnext'); if (S.i === steps.length - 1) complete(); else goTo(S.i + 1); }, ms);
   }
   function markDone(i) {
     S.done.add(i);
@@ -601,20 +735,21 @@ export function mount(root, ctx) {
   }
 
   /* ---------- events ---------- */
-  const offs = [];
-  offs.push(audio.on('state', (s) => {
-    root.dataset.audio = s;
-    frame.classList.toggle('is-paused', s !== 'playing' && s !== 'loading');
+  function onState(s) {
+    S.audio = s;
+    root.dataset.audio = s; frame.dataset.audio = s;
+    // Paused = the learner (or autoplay policy) paused the media. After the
+    // narration ENDS looping scene animations keep running (is-ended).
+    frame.classList.toggle('is-paused', s === 'paused' || (s === 'idle' && S.track?.kind !== 'none'));
+    frame.classList.toggle('is-ended', s === 'ended');
     if (s === 'playing' || s === 'loading') {
       if (s === 'playing') { S.started = true; startBtn.hidden = true; }
       kick();
       if (S.qmode) { S.qmode = false; setHotspots(false); renderSlide(steps[S.i]); }
       if (S.advanceTimer) { clearTimeout(S.advanceTimer); S.advanceTimer = 0; root.classList.remove('is-upnext'); }
     }
-    if (s === 'paused' && !S.started) startBtn.hidden = false;
-  }));
-  offs.push(audio.on('time', (snap) => { if (snap.state !== 'playing') update(snap.time); }));
-  offs.push(audio.on('ended', onEnded));
+    if (s === 'paused' && !S.started && S.track?.kind !== 'none') startBtn.hidden = false;
+  }
 
   root.addEventListener('click', (e) => {
     const t = e.target;
@@ -622,19 +757,32 @@ export function mount(root, ctx) {
     if (term) { term.setAttribute('aria-expanded', 'true'); openTerm(term); return; }
     const hot = t.closest('.ls-hot');
     if (hot) { answer(hot.dataset.hot); return; }
-    const cue = t.closest('.ls-cue');
+    const opt = t.closest('.ls-opt');
+    if (opt) { const q = steps[S.i].question; answer(q.type === 'truefalse' ? opt.dataset.opt === 'true' : opt.dataset.opt); return; }
+    const chip = t.closest('.ls-chip');
+    if (chip) { S.match.pick = S.match.pick === chip.dataset.item ? null : chip.dataset.item; renderSlide(steps[S.i]); return; }
+    const slot = t.closest('.ls-slot');
+    if (slot) {
+      const tid = slot.dataset.slot, cur = S.match.pairs[tid];
+      if (S.match.pick) { for (const k of Object.keys(S.match.pairs)) if (S.match.pairs[k] === S.match.pick) delete S.match.pairs[k]; S.match.pairs[tid] = S.match.pick; S.match.pick = null; }
+      else if (cur) { delete S.match.pairs[tid]; S.match.pick = cur; }
+      renderSlide(steps[S.i]); return;
+    }
+    const cue = t.closest('.ls-cue[data-cue]');
     if (cue) {
       const c = S.track.cues[+cue.dataset.cue];
       if (S.qmode || S.confirmed) { goTo(S.i); }
-      audio.seek(c.t0, true); kick(); return;
+      src.seek(c.t0, true); kick(); return;
     }
     const sb = t.closest('.ls-stepbtn');
     if (sb) { goTo(+sb.dataset.step); return; }
     const act = t.closest('[data-act]')?.dataset.act;
-    if (act === 'start') { audio.resume(); }
+    if (act === 'start') { src.resume(); }
     else if (act === 'prev') goTo(S.i - 1);
     else if (act === 'next') next();
     else if (act === 'reveal') confirmAnswer();
+    else if (act === 'check') checkMatch();
+    else if (act === 'explored') confirmAnswer();
     else if (act === 'replay') { S.answered = false; goTo(0); }
   });
   root.addEventListener('change', (e) => {
@@ -643,39 +791,56 @@ export function mount(root, ctx) {
     if (act === 'cc') { S.cc = e.target.checked; store.set(K_CC, S.cc); renderChrome(); }
   });
   function next() {
-    if (S.i === steps.length - 1) { markDone(S.i); audio.pause(); complete(); return; }
+    if (S.i === steps.length - 1) { markDone(S.i); src.pause(); complete(); return; }
+    if (!S.track || S.track.kind === 'none') markDone(S.i);
     goTo(S.i + 1);
   }
 
   const onKey = (e) => {
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
     const tg = e.target;
-    if (tg.closest?.('input, textarea, select, [contenteditable], .transport, .ls-pop')) return;
+    if (tg.closest?.('input, textarea, select, [contenteditable], .transport, .ls-pop, .sc-controls')) return;
     const onControl = tg.closest?.('button, a, [role=button]');
-    if (e.key === ' ' && !onControl) { e.preventDefault(); if (!S.started) audio.resume(); else audio.toggle(); }
+    if (e.key === ' ' && !onControl) { e.preventDefault(); if (!S.started) src.resume(); else src.toggle(); }
     else if (e.key === 'ArrowRight') { e.preventDefault(); next(); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(S.i - 1); }
     else if (e.key === 'c' || e.key === 'C') { S.cc = !S.cc; store.set(K_CC, S.cc); root.querySelector('[data-act=cc]').checked = S.cc; renderChrome(); }
   };
   document.addEventListener('keydown', onKey);
 
-  // Reveal after the stylesheet is in, then start.
-  let alive = true;
-  cssReady.then(() => {
-    if (!alive) return;
-    root.style.visibility = '';
-    goTo(S.i);
-    // If the browser blocked autoplay, offer an explicit start.
-    setTimeout(() => { if (alive && !S.started && audio.state !== 'playing') startBtn.hidden = false; }, 700);
-  });
+  // Debug / test hook (used by tools/modern_shot.mjs --step and verification scripts).
+  const api = {
+    goTo: (i, o = {}) => goTo(i, { autoplay: false, ...o }),
+    state: () => ({ i: S.i, n: steps.length, qmode: S.qmode, confirmed: S.confirmed, beats: [...S.beats], started: S.started, t: src.snapshot().time, dur: S.track?.dur || src.snapshot().duration, kind: S.track?.kind, audio: S.audio, holding: S.holding, completed: S.completed, auto: S.auto, hot: S.hot, picked: S.picked }),
+    setAuto: (on) => { S.auto = !!on; const cb = root.querySelector('[data-act=auto]'); if (cb) cb.checked = S.auto; if (!S.auto) { clearTimeout(S.advanceTimer); S.advanceTimer = 0; root.classList.remove('is-upnext'); } },
+    seek: (t) => { src.seek(t, false); update(t); },
+    answer, enterQuestion, next, complete, steps, lesson, progressId: PROGRESS_ID,
+  };
 
-  return () => {
+  let alive = true;
+  const dispose = () => {
     alive = false;
     clearTimeout(S.advanceTimer);
     cancelAnimationFrame(S.raf);
-    offs.forEach((f) => f());
+    srcOffs.forEach((f) => f());
     document.removeEventListener('keydown', onKey);
     try { pop.hidePopover(); } catch {}
-    bar.destroy();
+    [...leaving].forEach(finishLeave);
+    headRO.disconnect(); boostRO.disconnect(); cancelAnimationFrame(boostRaf);
+    try { sceneInst?.destroy?.(sceneEl); stageInst?.destroy?.(); } catch (e) { console.error(e); }
+    av?.destroy();
+    bar?.destroy();
+    if (window.__lesson === api) delete window.__lesson;
   };
+
+  // Reveal after the stylesheets are in, then start (resolve so the router can focus the h1).
+  await cssReady;
+  if (alive) {
+    root.style.visibility = '';
+    goTo(S.i);
+    window.__lesson = api;   // only once the first step is mounted (test hook)
+    // If the browser blocked autoplay, offer an explicit start.
+    setTimeout(() => { if (alive && !S.started && src.snapshot().state !== 'playing' && S.track?.kind !== 'none') startBtn.hidden = false; }, 700);
+  }
+  return dispose;
 }

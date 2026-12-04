@@ -1,0 +1,106 @@
+/* Lesson "safety-standards" (content/lessons/safety-standards.js). Every rule
+   is scoped to the module's own .ssd* classes: this sheet stays loaded after
+   the lesson is left. Scenes: one 960x540 SVG plus HTML labels positioned in %
+   of the 16:9 stage; label sizes use container units of the stage. */
+
+.ssd { position: absolute; inset: 0; container-type: inline-size; --ssd-cut: #f5b83a; --ssd-coag: #5b8cff; --ssd-green: #3ddc84; color: #dfe7ea; }
+.ssd-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* "as published in 1998" note (top right of every scene) */
+.ssd-note { position: absolute; z-index: 3; right: 2.2%; top: 3.2%; padding: 3px 10px; border-radius: 999px; font-size: clamp(11px, 1.3cqw, 13px); font-weight: 600; letter-spacing: 0.04em; color: #aab7bc; background: rgb(8 11 14 / .7); border: 1px solid rgb(255 255 255 / .14); pointer-events: none; }
+
+/* ---- labels ---- */
+.ssd-tag { position: absolute; z-index: 2; transform: translate(0, -50%); white-space: nowrap; font: 500 clamp(14px, 1.9cqw, 20px)/1.2 var(--font-sans); color: #dfe7ea; }
+.ssd-tag--c { transform: translate(-50%, -50%); text-align: center; }
+.ssd-tag--r { transform: translate(-100%, -50%); text-align: right; }
+.ssd-chip { padding: 4px 12px; border-radius: 999px; font-weight: 600; background: rgb(8 11 14 / .8); border: 1px solid rgb(99 216 198 / .45); color: var(--teal-200); }
+.ssd-chip--warn { color: var(--amber-300); border-color: rgb(245 184 58 / .55); }
+.ssd-cap { font-size: clamp(14px, 1.8cqw, 19px); font-weight: 600; color: #eef4f5; text-shadow: 0 2px 10px rgb(0 0 0 / .8); }
+.ssd-mini { font-size: clamp(12px, 1.5cqw, 15px); font-weight: 600; color: #c9d4d8; }
+.ssd-letter { font: 700 clamp(16px, 3cqw, 30px)/1 var(--font-display); letter-spacing: 0.04em; color: #f2f4f4; }
+.ssd-letter--big { font-size: clamp(20px, 4.6cqw, 46px); }
+
+/* ---- IEC symbols ---- */
+.ssd-sym { fill: none; stroke: none; }
+.ssd-sym__fig { fill: #eef1f1; }
+.ssd-sym__box { fill: none; stroke: #eef1f1; stroke-width: 5; }
+.ssd-sym__handles path { fill: none; stroke: #eef1f1; stroke-width: 4; stroke-linecap: square; transition: stroke 400ms ease, filter 400ms ease; }
+.ssd-sym__handles.is-on path { stroke: var(--teal-200); filter: drop-shadow(0 0 6px rgb(99 216 198 / .9)); }
+.ssd-plate { fill: #07090b; stroke: rgb(255 255 255 / .14); stroke-width: 2; filter: drop-shadow(0 24px 40px rgb(0 0 0 / .7)); }
+.ssd-hring circle { fill: none; stroke: var(--teal-300); stroke-width: 3; opacity: 0; transition: opacity 400ms ease; }
+.ssd-hring.is-on circle { opacity: 1; animation: ssd-pulse 1.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes ssd-pulse { 50% { transform: scale(1.12); opacity: .55; } }
+.ls-stage.is-paused .ssd-hring circle { animation-play-state: paused; }
+.ssd-tile { fill: rgb(6 8 10 / .86); stroke: rgb(255 255 255 / .16); stroke-width: 2; }
+
+/* ---- BIO41 ---- */
+.ssd-doc { position: absolute; z-index: 2; box-sizing: border-box; width: 13%; aspect-ratio: 3 / 4; transform: translate(-50%, -50%) rotate(var(--r)); border-radius: 10px; background: linear-gradient(180deg, #f3f1ea, #dcd8cc); box-shadow: 0 24px 50px -18px rgb(0 0 0 / .9); display: flex; flex-direction: column; padding: 1.4cqw 1.3cqw; overflow: hidden; }
+.ls-scene .ssd-doc[data-at] { transform: translate(-50%, -42%) rotate(var(--r)); }
+.ls-scene .ssd-doc[data-at].is-shown { transform: translate(-50%, -50%) rotate(var(--r)); }
+.ssd-doc__bar { height: 9%; margin-bottom: 10%; border-radius: 3px; background: #2fc0ab; opacity: .75; }
+.ssd-doc__lines { flex: 1; background: repeating-linear-gradient(180deg, rgb(60 66 70 / .28) 0 3px, transparent 3px 14px); margin-bottom: 10%; }
+.ssd-doc__k { order: -1; margin-bottom: 0.6cqw; font-size: clamp(11px, 1.45cqw, 15px); font-weight: 700; color: #1d2528; }
+.ssd-shield path { fill: rgb(47 192 171 / .14); stroke: var(--teal-300); stroke-width: 4; stroke-linejoin: round; }
+.ssd-shield .ssd-shield__tick { fill: none; stroke: var(--teal-200); stroke-width: 9; stroke-linecap: round; }
+.ssd-who { fill: #c9d4d8; }
+.ssd-who--staff { fill: #8fc9bf; }
+
+/* ---- BIO42 ---- */
+.ssd-panel__bg { fill: rgb(14 19 23 / .72); stroke: rgb(255 255 255 / .12); stroke-width: 2; transition: stroke 400ms ease; }
+.ssd-panel.is-on .ssd-panel__bg { stroke: rgb(99 216 198 / .6); }
+.ssd-panel { transition: opacity 500ms ease; }
+.ssd-panel.is-shown:not(.is-on) { opacity: .55; }
+.ssd-wire { fill: none; stroke: #6c7a80; stroke-width: 5; stroke-linejoin: round; }
+.ssd-spark { fill: none; stroke: var(--amber-300); stroke-width: 4; stroke-linejoin: round; filter: drop-shadow(0 0 6px #f5b83a); }
+.ssd-fault__ring { fill: none; stroke: rgb(245 184 58 / .6); stroke-width: 2; }
+.ssd-fig2 { fill: #c9d4d8; }
+.ssd-arrow-x { fill: none; stroke: #ff8a7a; stroke-width: 5; stroke-dasharray: 10 8; }
+.ssd-cross { fill: none; stroke: #ff8a7a; stroke-width: 6; stroke-linecap: round; }
+.ssd-box rect { fill: #0f6f66; stroke: #63d8c6; stroke-width: 2; }
+.ssd-box .ssd-box__panel { fill: #b9c4c8; stroke: none; }
+.ssd-box .ssd-box__led { fill: var(--ssd-green); }
+.ssd-stray path { fill: none; stroke: var(--amber-300); stroke-width: 3; stroke-dasharray: 3 7; stroke-linecap: round; animation: ssd-leak 1.2s linear infinite; }
+@keyframes ssd-leak { to { stroke-dashoffset: -20; } }
+.ls-stage.is-paused .ssd-stray path { animation-play-state: paused; }
+.ssd-dev rect { fill: rgb(10 13 16 / .9); stroke: #8e9ca2; stroke-width: 2; }
+.ssd-bolt { fill: var(--amber-300); }
+.ssd-ecg { fill: none; stroke: var(--ssd-green); stroke-width: 3; stroke-linejoin: round; }
+.ssd-link { fill: none; stroke: rgb(165 235 223 / .6); stroke-width: 2.5; stroke-dasharray: 6 6; }
+
+/* ---- BIO47 ---- */
+.ssd-ring { fill: none; stroke-width: 4; opacity: 0; transition: opacity 400ms ease; }
+.ssd-ring.is-on { opacity: 1; }
+.ssd-ring--green { stroke: var(--ssd-green); filter: drop-shadow(0 0 10px rgb(61 220 132 / .8)); }
+.ssd-ring--cut { stroke: var(--ssd-cut); filter: drop-shadow(0 0 10px rgb(245 184 58 / .8)); }
+.ssd-ring--coag { stroke: var(--ssd-coag); filter: drop-shadow(0 0 10px rgb(91 140 255 / .8)); }
+.ssd-cchip { padding: 3px 11px; border-radius: 999px; font-size: clamp(13px, 1.7cqw, 18px); font-weight: 700; background: rgb(8 11 14 / .85); border: 1px solid currentColor; }
+.ssd-cchip--green { color: #7ff0b0; }
+.ssd-cchip--cut { color: var(--amber-300); }
+.ssd-cchip--coag { color: #9dbbff; }
+.ssd-pedal__base { fill: #1a2328; stroke: #3d4a51; stroke-width: 2; filter: drop-shadow(0 22px 34px rgb(0 0 0 / .8)); }
+.ssd-pedal__key rect { stroke-width: 3; transition: filter 400ms ease, fill 400ms ease; }
+.ssd-pedal__key--cut rect { fill: #7a5a12; stroke: var(--ssd-cut); }
+.ssd-pedal__key--coag rect { fill: #1d356e; stroke: var(--ssd-coag); }
+.ssd-pedal__key--cut.is-on rect { fill: #c48d1a; filter: drop-shadow(0 0 14px rgb(245 184 58 / .8)); }
+.ssd-pedal__key--coag.is-on rect { fill: #2f5ad1; filter: drop-shadow(0 0 14px rgb(91 140 255 / .8)); }
+.ssd-pedal__cable { fill: none; stroke: #2b353b; stroke-width: 7; stroke-linecap: round; }
+
+.ssd-mobonly { display: none; }
+@media (max-width: 760px) {
+  .ssd-note { font-size: 12px; padding: 1px 7px; top: 2.5%; }
+  .ssd-note__w { display: none; }
+  .ssd-mini, .ssd--iec .ssd-cap, .ssd--ensure .ssd-cap, .ssd-doc__k { display: none; }
+  .ssd--iec .ssd-cap.ssd-mobonly { display: block; }
+  .ssd-chip--iec { white-space: normal; width: 52%; text-align: center; font-size: 14px; line-height: 1.15; }
+  .ssd--iec .ssd-cap.ssd-mobonly { white-space: normal; width: 44%; font-size: 14px; }
+  .ssd-doc { padding: 6% 7%; }
+  /* category steps: the key points are in the slide text below; centre the symbol */
+  .ls-scene:has(.ssd--cat) .sc-points { display: none; }
+  .ssd--cat .ssd-svg { transform: translateX(24%); }
+  .ssd--cat .ssd-letter { margin-left: 24cqw; }
+  .ssd-dt { display: none; }
+  .ssd-cchip--up { left: 40% !important; top: 23% !important; transform: translate(0, -50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ssd-stray path, .ssd-hring.is-on circle { animation: none; }
+}

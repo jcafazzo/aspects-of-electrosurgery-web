@@ -8,54 +8,92 @@ rest of `web/` (e.g. http://localhost:8767/modern/). The faithful rebuild is at
 
 No network requests beyond this origin, no web fonts, no CDN.
 
+**Content authors: read [`AUTHORING.md`](AUTHORING.md)** (contracts, scene toolkit,
+fidelity rules, tools, checklist). Movie-by-movie sources: [`content/SOURCES.md`](content/SOURCES.md).
+
 ## Files
 
 ```
-index.html            shell: app bar, <main id="view">, footer, mobile nav popover
+index.html            shell: app bar, <main id="view">, footer, mobile nav popover, favicon
 app.js                hash router + ctx + theme toggle
-content/catalog.js    course IA recovered from the 1998 MENU movie (areas > modules > topics)
+content/catalog.js    SINGLE SOURCE OF TRUTH: areas > modules > items, routes, 1998 movie runs
+content/SOURCES.md    all 268 movies -> catalog item / exam / reference / shell, title evidence
+content/lessons/      lesson modules (<slug>.js [+ .css]); _toolkit.js = live toolkit demo
+content/cases/        case modules (<slug>.js + VTTs)
+content/quizzes/      exam modules (hall.js, lab.js, or.js + their *-figures.js)
 lib/progress.js       localStorage completion store
 lib/narration.js      shared narration player (one at a time)
-lib/transport.js      audio transport bar component bound to the narration player
+lib/transport.js      audio transport bar component bound to a narration-like source
+lib/scenes.js         scene toolkit for lesson steps (styles/scenes.css)
+lib/archival.js       "1998 archival footage" frame for original video (styles/archival.css)
+lib/util.js           esc, fmt, store, ensureCss, parseVTT, asset/video URLs
 lib/icons.js          inline SVG icons: icon(name, {size,label}) and mark()
 styles/tokens.css     design tokens (dark default, [data-theme=light] overrides)
 styles/base.css       reset, shell, shared components
-styles/home.css       HOME screen only
-screens/home.js       HOME screen
+styles/home.css       HOME screen only (other screens inject their own stylesheet)
+screens/home.js       HOME: every item linked, with progress
+screens/lesson.js     generic lesson player (#/lesson/<slug>)
+screens/case.js       generic case player (#/case/<slug>)
+screens/quiz.js       generic exam (#/quiz[/<key>])
+screens/esu.js        interactive ESU model
 img/                  web-optimised art (JPEG). Raw PNGs: ../../modern/gen/
+../../modern/lingo/   decompiled Lingo of every 1998 movie (<MOVIE>.ls)
+../../modern/captions-cache/  whisper captions cache (tools/modern_transcribe.sh)
+```
+
+Tools (repo `tools/`):
+
+```
+python3 tools/modern_digest.py MOVIE… | --topic <slug|id>   author digest of 1998 movies
+tools/modern_transcribe.sh <hash|VIDEO|file>…                cached local captions (whisper.cpp)
+node tools/modern_check.mjs [slug|id|exam…]                  validate content modules + catalog
+node tools/modern_shot.mjs '#/route' [--mobile] [--step n] [--play s] [--question] out.png
+node tools/modern_walk.mjs [slug…] [--shots DIR] [--rate n]  headless behaviour walk of all lesson/case routes (pass/fail table)
 ```
 
 ## Routes
 
-| hash              | module                | state                         |
-|-------------------|-----------------------|-------------------------------|
-| `#/`              | `screens/home.js`     | built                         |
-| `#/lesson/:id`    | `screens/lesson.js`   | to build (sample: `circuit`)  |
-| `#/esu`           | `screens/esu.js`      | to build                      |
-| `#/quiz[/:id]`    | `screens/quiz.js`     | to build                      |
-| `#/case/:id`      | `screens/case.js`     | to build (sample: `or1`)      |
-| `#/glossary`, `#/credits`, `#/about` | static placeholders in `app.js` (`pages`) | |
+| hash                 | module                                   | content                              |
+|----------------------|------------------------------------------|--------------------------------------|
+| `#/`                 | `screens/home.js`                        | catalog                              |
+| `#/lesson/<slug>`    | `screens/lesson.js`                      | `content/lessons/<slug>.js`          |
+| `#/case/<slug>`      | `screens/case.js`                        | `content/cases/<slug>.js`            |
+| `#/quiz[/<key>]`     | `screens/quiz.js` (`#/quiz` = hall)      | `content/quizzes/<key>.js`           |
+| `#/esu`              | `screens/esu.js`                         | built in                             |
+| `#/glossary[/<code>]`| `screens/glossary.js`                    | TERMS (`content/glossary.js`)        |
+| `#/bibliography`, `#/credits` | `screens/reference.js` (`ctx.params[0]` = page) | BIB1, CREDITS |
+| `#/about`            | static placeholder in `app.js` (`pages`) |                                      |
 
-Screens are loaded with dynamic `import()`. If the file is missing (or
-`mount` throws) the router shows the "Coming in the full build" placeholder
-using the route's `fallback` copy in `app.js`. **To add a screen, just create the
-file**; no router change needed. Add a stylesheet `styles/<screen>.css` and
-link it in `index.html` (keep selectors prefixed by the screen's root class).
+Screens and content are loaded with dynamic `import()`. If the screen or its
+content module is missing (or `mount` throws/rejects) the router shows the
+"Coming in the full build" placeholder; for lesson/case routes the copy names the
+catalog topic and its 1998 movies. **To add a topic, create its content file**;
+no router or catalog change needed (the route already exists in the catalog).
+Screens inject their own stylesheet (`ensureCss`); keep selectors prefixed by the
+screen's root class.
+
+Navigation: HOME links every item; the lesson and case players show previous /
+next items computed from `catalog.sequence()` (course intro, then per area: module
+intros and topics, the interactive model, the exam). Area CTAs go to the area's
+first item.
 
 ## Screen contract
 
 ```js
 export const title = 'Narrated lesson';          // optional, sets document.title
-export function mount(root, ctx) {
-  // root: empty <div class="screen"> (fades in). Render into it.
+export async function mount(root, ctx) {         // may be sync or async
+  // root: empty <div class="screen"> (fades in, opacity only). Render into it.
   // ctx.params: regex captures, e.g. ['circuit'] for #/lesson/circuit
   return () => { /* cleanup: timers, listeners, observers, video.pause() */ };
 }
 ```
 
 The router always calls `ctx.audio.stop()` and your cleanup before the next
-screen mounts, then focuses the new screen's first `<h1>` (so give every screen
-one) and scrolls to top.
+screen mounts. It **awaits** a promise returned by `mount` (render your `<h1>`
+before resolving), then focuses the new screen's first `<h1>` and scrolls to top.
+If the route changed meanwhile, the resolved cleanup is called at once. A
+rejection shows the placeholder. `.screen` animates opacity only, so
+`position: fixed` descendants are not trapped. `<main>` has no `aria-live`.
 
 ### ctx
 
@@ -69,6 +107,7 @@ one) and scrolls to top.
 | `audio` | shared narration player, below |
 | `icon(name, opts)` | SVG string, see `lib/icons.js` |
 | `params`, `route` | current route captures / name |
+| `prevRoute` | hash of the previous screen (`'#/lesson/ohms'`), `null` on first load; reference screens use it for "Back" |
 | `reducedMotion()` | `true` if the user prefers reduced motion |
 
 Also exposed as `window.__aes` for debugging.
@@ -164,12 +203,54 @@ Inspect every result; regenerate if it has lettering or artefacts. Then:
 sips -s format jpeg -s formatOptions 78 --resampleWidth 1200 NAME.png --out ../../web/modern/img/NAME.jpg
 ```
 
+## Generated video
+
+Rules and the Grok recipe: `modern/VIDEO.md` in the repository. Shipped clips are decorative
+ambient loops only (H.264, no audio, faststart, 6 s, first frame = last frame =
+the existing still, which stays the poster and the layout):
+
+| file (`img/`) | plays on | poster | size |
+|---|---|---|---|
+| `home_hero_loop.mp4` (1280x720) | HOME hero, while in view | `hero.jpg` | 714 KB |
+| `home_area_lecture.mp4` (960x720) | Lecture Hall card, hover/focus | `area_lecture.jpg` | 310 KB |
+| `home_area_biomed.mp4` (960x720) | Biomed Lab card, hover/focus | `area_biomed.jpg` | 273 KB |
+| `home_area_or.mp4` (960x720) | Operating Room card, hover/focus | `area_or.jpg` | 370 KB |
+
+Raw Grok output and rejected takes: `../../modern/gen/video/`. The exam intros
+keep their stills (the one exam take invented a projector beam; rejected).
+
+Component: `lib/ambient.js` + `styles/ambient.css`.
+
+```js
+import { ambient, motionToggle } from '../lib/ambient.js';
+const a = ambient(mediaBox, { src: 'img/x.mp4', poster: 'img/x.jpg' });        // in view
+const b = ambient(mediaBox, { src, poster, trigger: cardEl, threshold: .35 }); // hover/focus
+host.append(motionToggle());   // visible "Pause motion" control (WCAG 2.2.2)
+a.destroy();                   // in the screen's cleanup / before re-render
+```
+
+`mediaBox` is the positioned box holding the poster `<img>`; the `<video
+class="ambient" muted loop playsinline aria-hidden>` is appended over it and
+fades in only once playing (match `object-position` / masks in the screen CSS).
+No request until it should first play; never loaded under
+`prefers-reduced-motion`, Save-Data or 2G; paused off-screen (IntersectionObserver)
+and in hidden tabs. With no hover (touch), `trigger` clips play when >= 60% in
+view, and only one ambient clip plays at a time (the most visible). The pause
+preference is site-wide: `localStorage['aes2026.motion'] = '"off"'`.
+`window.__aesAmbient()` lists each clip's state for scripted checks.
+
 ## Catalog notes
 
-`content/catalog.js` is the source of truth for the syllabus. Each topic keeps
-`movie` (the 1998 Director movie the menu jumped to) and `legacy` (the 1998
-completion global from MENU `Userstats`). Gynaecology and Dermatology appear in
-the 1998 menu/progress fields but have no content movie on the disc; they are
-flagged `absent` and excluded from counts. Module titles for the OR's second
-group ("Safe Setup and the Patient Circuit") are editorial: the original label
-only exists as a bitmap.
+`content/catalog.js` is the source of truth for the syllabus. Every item has a
+stable `id` (progress key), its original title (read from the 1998 menu
+bitmaps, sentence-cased), a `route`, `movie` (the movie the 1998 menu jumped to),
+`movies` (the exact ordered run, NEXT order), optional `unused` (orphan/draft
+movies of the item) and `legacy` (the 1998 completion global). Module intros
+(`kind: 'intro'`, Lecture Hall only) are tracked but not counted in area
+completion. Gynaecology and Dermatology appear in the 1998 progress fields but
+have no content movie on the disc; they are flagged `absent` and excluded from
+counts and the sequence. Helpers: `sequence()`, `findItem(id)`,
+`findByRoute(type, slug)`, `neighbours(id)`, `positionInModule(id)`,
+`areaStart(area)`, `moduleItems(module)`. Evidence and decisions:
+`content/SOURCES.md`; `tools/modern_check.mjs` verifies that all 268 movies are
+assigned exactly once.

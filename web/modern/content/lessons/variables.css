@@ -1,0 +1,85 @@
+/* Variables affecting output (#/lesson/variables). Shares the Lab scope/panel
+   styles of ./waveforms.css; below: BIO10 factor cards (.vf), BIO11/12 circuit
+   with impedances (.vi), BIO13 table bars (.vt), BIO14* schematics (.vx). */
+@import url("./waveforms.css");
+
+/* ---------------------------------------------------------------- BIO10 factor cards */
+.vf-cards { position: absolute; z-index: 1; left: 3.5%; right: 3.5%; top: 25%; bottom: 17%; margin: 0; padding: 0; list-style: none;
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(6px, 1.2vw, 14px); }
+.vf-card { position: relative; display: grid; grid-template-rows: auto 1fr auto; align-items: start; gap: 8px; padding: clamp(10px, 1.3vw, 16px);
+  border-radius: 16px; border: 1px solid rgb(255 255 255 / .1);
+  background: linear-gradient(180deg, rgb(23 29 34 / .86), rgb(10 13 16 / .88)); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  box-shadow: 0 20px 50px -24px rgb(0 0 0 / .85);
+  transition: opacity 500ms ease, transform 600ms cubic-bezier(.2, .8, .2, 1), border-color 400ms ease, box-shadow 400ms ease; }
+.ls-scene .vf-card[data-at] { transform: translateY(10px); }
+.ls-scene .vf-card[data-at].is-shown { transform: none; }
+.vf-card.is-on { border-color: rgb(99 216 198 / .65); box-shadow: 0 0 0 1px rgb(99 216 198 / .3), 0 18px 50px -16px rgb(47 192 171 / .55); }
+.vf-card__n { font: 700 clamp(1.1rem, .6rem + 1.4vw, 1.9rem)/1 var(--font-display); color: #a5ebdf; font-variant-numeric: tabular-nums; }
+.vf-card__icon { width: 100%; max-height: 92px; align-self: center; fill: none; stroke: #c9d4d8; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.vf-card.is-on .vf-card__icon { stroke: #63d8c6; filter: drop-shadow(0 0 6px rgb(99 216 198 / .5)); }
+.vf-card__icon .vf-red { stroke: #e07a6b; }
+.vf-card__icon .vf-blue { stroke: #8db8ff; }
+.vf-card__t { font-size: clamp(.75rem, .5rem + .6vw, 1.0625rem); font-weight: 600; line-height: 1.3; color: #eef3f4; }
+
+/* ---------------------------------------------------------------- BIO11/12 circuit + impedances */
+.vi .sc-svg { position: absolute; inset: 0; z-index: 1; }
+.vi-cable { fill: none; stroke-linecap: round; }
+.vi-cable--shadow { stroke: #040607; stroke-width: 7; opacity: .8; }
+.vi-cable--active { stroke: #2e63d6; stroke-width: 3.6; }
+.vi-cable--return { stroke: #a6adb1; stroke-width: 3.6; }
+.vi-plug { fill: #12171b; stroke: #3a464e; stroke-width: 1.2; }
+.vi-plug--ret { stroke: #7d868b; }
+.vi-tissue { fill: none; stroke: #63d8c6; stroke-width: 14; stroke-linecap: round; filter: blur(7px); }
+.ls-scene .vi-tissue[data-at].is-shown { opacity: .4; }
+.vi-flow { --sc-flow: #7ff0dc; --sc-flow-dur: 1.3s; stroke-width: 4.5; }
+.vi-ring { fill: none; stroke: #63d8c6; stroke-width: 2.5; filter: drop-shadow(0 0 8px rgb(99 216 198 / .7)); }
+.vi-ring--esu { stroke-dasharray: 8 7; }
+.vi-z, .vi-src { z-index: 2; }
+.vi-z__chip { display: grid; gap: 2px; white-space: nowrap; }
+.vi-z__z { font: 700 clamp(.875rem, .55rem + .8vw, 1.3rem)/1.05 var(--font-display); color: #fff; }
+.vi-z__z sub { font-size: .62em; vertical-align: baseline; position: relative; top: .28em; margin-left: 1px; color: #a5ebdf; }
+.vi-z__v { font-size: clamp(.6875rem, .5rem + .4vw, .875rem); font-weight: 500; color: #ffd36b; font-variant-numeric: tabular-nums; }
+.ls-scene .vi-z__v[data-at]:not(.is-shown) { display: none; }
+
+/* ---------------------------------------------------------------- BIO13 tissue table */
+.vt-head { display: grid; grid-template-columns: 34% 1fr; gap: 8px; font-size: .5625rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #8e9ca2; }
+.vt-head span:last-child { text-align: right; }
+.vt-rows { margin: 0; padding: 0; list-style: none; display: grid; gap: 5px; }
+.vt-row { display: grid; grid-template-columns: 34% 1fr auto; align-items: center; gap: 8px; }
+.ls-scene .vt-row[data-at] { transition-delay: calc(var(--i) * 160ms); }
+.vt-row__k { font-size: clamp(.6875rem, .5rem + .4vw, .875rem); font-weight: 600; line-height: 1.15; color: #eef3f4; }
+.vt-row__k small { display: block; font-size: .85em; font-weight: 500; color: #aab7bc; }
+.vt-row__bar { position: relative; height: 10px; border-radius: 5px; background: rgb(255 255 255 / .06); }
+.vt-row__bar i { position: absolute; top: 0; bottom: 0; border-radius: 5px; background: linear-gradient(90deg, #2fc0ab, #8db8ff); box-shadow: 0 0 10px rgb(99 216 198 / .35); }
+.vt-row__v { font-size: clamp(.625rem, .45rem + .35vw, .8125rem); color: #ffd36b; white-space: nowrap; min-width: 8ch; text-align: right; }
+
+/* ---------------------------------------------------------------- BIO14* schematics */
+.vx-tissue { fill: rgb(196 120 112 / .38); stroke: rgb(232 160 150 / .5); stroke-width: 1.5; }
+.vx-air { fill: rgb(255 255 255 / .03); stroke: rgb(255 255 255 / .08); }
+.vx-fluid { fill: rgb(91 149 255 / .16); stroke: rgb(141 184 255 / .35); stroke-width: 1.5; }
+.vx-shaft { fill: none; stroke: #b9c4c9; stroke-width: 6; stroke-linecap: round; }
+.vx-tip { fill: #dfe7ea; }
+.vx-ball { fill: #dfe7ea; stroke: #8e9ca2; stroke-width: 1.5; }
+.vx-loop { fill: none; stroke: #dfe7ea; stroke-width: 4; stroke-linecap: round; }
+.vx-current path, .vx-current--fluid { fill: none; stroke: #63d8c6; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 5 6; animation: vx-flow 1.4s linear infinite; opacity: .9; }
+@keyframes vx-flow { to { stroke-dashoffset: -22; } }
+.ls-stage.is-paused .vx-current path, .ls-stage.is-paused .vx-current--fluid { animation-play-state: paused; }
+.vx-heat { fill: rgb(245 184 58 / .28); filter: blur(4px); }
+.vx-heat--hot { fill: rgb(255 211 107 / .85); filter: blur(3px); }
+.vx-hw { fill: none; stroke: #f5b83a; stroke-width: 2.2; stroke-linecap: round; opacity: .85; }
+.vx-track { fill: none; stroke: rgb(245 184 58 / .5); stroke-width: 3; stroke-dasharray: 3 5; }
+.vx-move { fill: none; stroke: #eef3f4; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+
+@media (prefers-reduced-motion: reduce) {
+  .vx-current path, .vx-current--fluid { animation: none; }
+}
+
+@media (max-width: 760px) {
+  .vf-cards { top: 23%; bottom: 6%; left: 3%; right: 3%; grid-template-columns: 1fr; gap: 3px; }
+  .vf-card { grid-template-columns: 1.6em 1fr; grid-template-rows: none; align-items: center; gap: 6px; padding: 3px 8px; border-radius: 8px; }
+  .vf-card__icon { display: none; }
+  .vf-card__n { font-size: .8125rem; }
+  .vf-card__t { font-size: .6875rem; line-height: 1.2; }
+  .vi-z__v, .vi-src { display: none; }
+  .vi-z__z { font-size: .8125rem; }
+}

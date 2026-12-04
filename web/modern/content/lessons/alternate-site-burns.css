@@ -1,0 +1,76 @@
+/* "Alternate ground site burns" (alternate-site-burns.js): plan-view diagrams.
+   Cue states come from the player: [data-at] .is-shown, [data-hl] .is-on. */
+
+.asb-label { font-family: var(--font-sans); font-size: 28px; font-weight: 600; fill: #dfe7ea; paint-order: stroke; stroke: #070a0d; stroke-width: 7px; stroke-linejoin: round; }
+.asb-label--amber { fill: var(--amber-300, #ffd36b); }
+.asb-label--muted { fill: #8e9ca2; font-weight: 500; }
+.asb-minor { font-size: 26px; }
+
+.asb-table { fill: #1a2328; stroke: #4c5a61; stroke-width: 3; transition: stroke 400ms ease, filter 400ms ease; }
+.asb-table[data-hl].is-on { stroke: var(--amber-400); filter: drop-shadow(0 0 12px rgb(245 184 58 / .55)); }
+
+.asb-body__edge > * { fill: none; stroke: #9aa9af; stroke-width: 5; }
+.asb-body__fill > * { fill: #3a4a52; stroke: none; }
+
+.asb-esu__case { fill: #0f7f74; stroke: #63d8c6; stroke-width: 2; }
+.asb-esu__panel { fill: #0b2a27; }
+.asb-esu { transition: filter 400ms ease; }
+.asb-esu[data-hl].is-on { filter: drop-shadow(0 0 14px rgb(99 216 198 / .75)); }
+
+.asb-cable { fill: none; stroke: #6b7a80; stroke-width: 4; stroke-linecap: round; }
+.asb-wire { fill: none; stroke: #9aa9af; stroke-width: 4; stroke-linecap: round; }
+.asb-ground path { fill: none; stroke: #c9d4d8; stroke-width: 4; stroke-linecap: round; transition: stroke 400ms ease; }
+.asb-ground[data-hl].is-on path { stroke: var(--teal-300); filter: drop-shadow(0 0 8px rgb(99 216 198 / .7)); }
+.asb-pencil__body { stroke: #dfe7ea; stroke-width: 13; stroke-linecap: round; }
+.asb-pencil__tip { stroke: #c9d4d8; stroke-width: 4; stroke-linecap: round; }
+
+.asb-pad { fill: #e9eef0; stroke: #63d8c6; stroke-width: 2; transition: filter 400ms ease; }
+.asb-pad[data-hl].is-on { filter: drop-shadow(0 0 12px rgb(99 216 198 / .9)); }
+
+.asb-ring { fill: none; stroke: var(--amber-400); stroke-width: 3.5; opacity: 0; transition: opacity 400ms ease; filter: drop-shadow(0 0 8px rgb(245 184 58 / .7)); }
+.asb-ring.is-on, .asb-ring.is-shown { opacity: 1; }
+.asb-glow { pointer-events: none; mix-blend-mode: screen; }
+.ls-scene .asb-glow.is-shown { animation: asb-pulse 1.6s ease-in-out infinite alternate; }
+@keyframes asb-pulse { from { opacity: .55; } to { opacity: 1; } }
+.ls-stage.is-paused .asb-glow { animation-play-state: paused; }
+
+.asb-lead { fill: none; stroke: #8e9ca2; stroke-width: 3; }
+.asb-ecg { fill: #e9eef0; stroke: #6b7a80; stroke-width: 2; }
+.asb-dev { fill: #1d272c; stroke: #6b7a80; stroke-width: 2.5; }
+.asb-trace { fill: none; stroke: #4fd18b; stroke-width: 2.5; stroke-linejoin: round; }
+.asb-tools { fill: none; stroke: #9aa9af; stroke-width: 4; stroke-linecap: round; }
+.asb-pole { fill: #c9d4d8; }
+.asb-bag { fill: rgb(201 212 216 / .25); stroke: #c9d4d8; stroke-width: 2; }
+.asb-person { fill: #24515a; stroke: #7fb7bd; stroke-width: 2.5; }
+.asb-person__head { fill: #1a3a40; stroke: #7fb7bd; stroke-width: 2.5; }
+.asb-arm { fill: none; stroke: #7fb7bd; stroke-width: 16; stroke-linecap: round; }
+
+.asb-tissue { stroke: #7d5a50; stroke-width: 2; }
+.asb-metal { fill: #8d9aa0; stroke: #c9d4d8; stroke-width: 2; }
+.asb-fan { stroke-width: 4.5; }
+.asb-drape path { fill: rgb(17 70 72 / .92); stroke: #2fc0ab; stroke-width: 2; }
+.ls-scene .asb-drape[data-at] { transform: translateY(-40px); }
+.ls-scene .asb-drape[data-at].is-shown { transform: none; }
+
+.asb-wall { fill: #4a3530; stroke: #7d5a50; stroke-width: 2; }
+.asb-shaft { fill: #2c3a40; stroke: #9aa9af; stroke-width: 2; }
+.asb-jaw { fill: none; stroke: #c9d4d8; stroke-width: 6; stroke-linecap: round; }
+.asb-dash { stroke-width: 4; }
+
+/* "More in the laparoscopic section" panel (HTML layer over the SVG) */
+.asb-more { position: absolute; right: 4%; top: 50%; translate: 0 -50%; width: min(36%, 340px); display: grid; gap: clamp(6px, 1vw, 10px); padding: clamp(12px, 1.8vw, 22px); border-radius: 16px; background: rgb(8 11 14 / .82); border: 1px solid rgb(255 255 255 / .14); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.asb-more__k { margin: 0 0 2px; font: 600 clamp(0.6875rem, 0.55rem + 0.4vw, 0.8125rem)/1.3 var(--font-sans); letter-spacing: .12em; text-transform: uppercase; color: var(--teal-300); }
+.asb-more__a { display: block; padding: clamp(6px, 0.9vw, 10px) clamp(10px, 1.2vw, 14px); border-radius: 10px; font: 600 clamp(0.875rem, 0.7rem + 0.5vw, 1.0625rem)/1.25 var(--font-sans); color: #eaf0f1; text-decoration: none; background: rgb(255 255 255 / .05); border: 1px solid rgb(255 255 255 / .1); }
+.asb-more__a:hover, .asb-more__a:focus-visible { border-color: var(--teal-300); color: #fff; }
+
+@media (max-width: 760px) {
+  .asb-label { font-size: 32px; }
+  .asb-minor { display: none; }
+  .asb-more { width: 44%; right: 2%; padding: 8px; gap: 4px; }
+  .asb-more__k { display: none; }
+  .asb-more__a { padding: 5px 8px; font-size: 0.75rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ls-scene .asb-glow.is-shown { animation: none; }
+  .ls-scene .asb-drape[data-at] { transform: none; }
+}

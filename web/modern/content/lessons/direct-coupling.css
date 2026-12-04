@@ -1,0 +1,80 @@
+/* Lessons "direct-coupling" and "capacitive-coupling" (the latter @imports this
+   file): the laparoscopic cross-section kit of ./direct-coupling.lap.mjs (.lap-*)
+   and the direct-coupling scenes (.dc-*). Beats set .is-<name> on .ls-stage. */
+
+.lap-svg text, .sc-svg text { font-family: var(--font-sans); }
+
+/* ---- body ---- */
+.lap-skinline { fill: none; stroke: #f3d6c6; stroke-width: 1.5; opacity: .7; }
+.lap-fibres { fill: none; stroke: #9a4448; stroke-width: 1; stroke-dasharray: 18 10; opacity: .55; }
+.lap-gut path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.lap-bowel { transition: filter 500ms ease; }
+.lap-bowel[data-hl].is-on { filter: drop-shadow(0 0 10px rgb(255 211 107 / .6)); }
+.lap-touch { transform: translate(18px, 20px); transition: transform 1400ms var(--ease-out); }
+.lap-touch.is-touching, .ls-stage.is-touch .lap-touch { transform: none; }
+
+/* ---- instruments ---- */
+.lap-bore { fill: #070a0c; }
+.lap-mat--metal > rect, .lap-mat--metal .lap-ribs rect { stroke: #2f393e; stroke-width: 1; }
+.lap-mat--plastic > rect, .lap-mat--plastic .lap-ribs rect { stroke: #e9f6fa; stroke-width: 1.4; stroke-opacity: .85; }
+.lap-mat--plastic { filter: drop-shadow(0 0 6px rgb(200 235 245 / .25)); }
+.lap-insul { stroke: #59666d; stroke-width: 1; }
+.lap-elec-move { transition: transform 1600ms var(--ease-out); }
+.lap-cable { fill: none; stroke-linecap: round; stroke-width: 4; }
+.lap-cable--act { stroke: #2e63d6; }
+.lap-cable--ret { stroke: #a6adb1; }
+.lap-cone__edge { fill: none; stroke: var(--teal-300); stroke-width: 1.6; stroke-dasharray: 6 6; opacity: .8; }
+
+/* energised parts (cue: data-hl) */
+.lap-energ { transition: filter 500ms ease, opacity 500ms ease; }
+.lap-energ.is-on { filter: drop-shadow(0 0 7px rgb(255 211 107 / .85)) drop-shadow(0 0 2px rgb(255 211 107 / .9)); }
+.lap-energ--teal.is-on { filter: drop-shadow(0 0 7px rgb(99 216 198 / .85)); }
+.lap-ring { fill: none; stroke: var(--teal-300); stroke-width: 3; opacity: 0; transition: opacity 400ms ease; filter: drop-shadow(0 0 8px rgb(99 216 198 / .7)); }
+.lap-ring.is-on, .lap-ring.is-shown { opacity: 1; }
+.lap-ring--amber { stroke: var(--amber-300); filter: drop-shadow(0 0 8px rgb(255 211 107 / .7)); }
+
+/* ---- current ---- */
+.lap-flow { stroke-width: 5; }
+.lap-flow--thin { stroke-width: 3.6; }
+.lap-spark path { animation: lap-flicker 180ms steps(2) infinite; transform-origin: 0 0; }
+@keyframes lap-flicker { 50% { opacity: .35; transform: rotate(22deg) scale(.8); } }
+.lap-hazard__ring { fill: none; stroke: var(--red-400); stroke-width: 3; transform-origin: 0 0; animation: lap-ping 1.8s var(--ease-out) infinite; }
+.lap-hazard__ring--b { animation-delay: .9s; }
+@keyframes lap-ping { from { transform: scale(.6); opacity: 1; } to { transform: scale(2.6); opacity: 0; } }
+.lap-induce path { stroke: var(--amber-300); stroke-width: 2.6; stroke-linecap: round; opacity: .2; animation: lap-induce 1.2s ease-in-out infinite; animation-delay: calc(var(--i) * -0.2s); filter: drop-shadow(0 0 3px rgb(255 211 107 / .9)); }
+@keyframes lap-induce { 50% { opacity: 1; } }
+.ls-stage.is-paused .lap-spark path, .ls-stage.is-paused .lap-hazard__ring, .ls-stage.is-paused .lap-induce path { animation-play-state: paused; }
+
+/* ---- labels ---- */
+.lap-tag text { font-size: 21px; font-weight: 600; fill: #e3eaed; paint-order: stroke; stroke: rgb(6 8 10 / .9); stroke-width: 5px; stroke-linejoin: round; letter-spacing: .01em; }
+.lap-tag path { fill: none; stroke: rgb(234 240 241 / .6); stroke-width: 1.5; }
+.lap-tag circle { fill: var(--teal-300); }
+.lap-tag--amber circle { fill: var(--amber-300); }
+.lap-tag--amber text { fill: var(--amber-300); }
+.lap-tag--red circle { fill: var(--red-400); }
+.lap-tag--red text { fill: #ffb1a8; }
+.lap-tag[data-hl] text { transition: fill 400ms ease; }
+.lap-tag[data-hl].is-on text { fill: var(--teal-200); }
+
+.lap-zoom .lap-tag text { font-size: 15px; stroke-width: 4px; }
+.lap-zoom .lap-tag circle { r: 3.4px; }
+.lap-zoom .lap-flow { stroke-width: 4; }
+.lap-zoom .lap-flow--thin { stroke-width: 2.8; }
+
+/* ---- direct coupling: CLIN86 precautions sequence ---- */
+.ls-stage.is-out .dc-precaution .lap-elec-move { transform: translateX(-205px); }
+.dc-applied { opacity: 0; transition: opacity 400ms ease; }
+.ls-stage.is-applied .dc-applied { opacity: 1; }
+
+@media (max-width: 760px) {
+  .lap-tag text { font-size: 34px; stroke-width: 7px; }
+  .lap-tag--minor { display: none; }
+  .lap-tag circle { r: 6px; }
+  .lap-zoom .lap-tag text { font-size: 24px; stroke-width: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lap-spark path, .lap-hazard__ring, .lap-induce path { animation: none; }
+  .lap-induce path { opacity: .8; }
+  .lap-hazard__ring { transform: scale(1.6); opacity: .8; }
+  .lap-touch, .lap-elec-move { transition: none; }
+}

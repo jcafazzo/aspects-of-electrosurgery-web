@@ -1,0 +1,28 @@
+/* Lesson "heat-transfer" (content/lessons/heat-transfer.js): LEC25. */
+.ht-scene { position: absolute; inset: 0; }
+.ht-wire { fill: none; stroke: #56646b; stroke-width: 6; stroke-linecap: round; }
+.ht-wire--shadow { stroke: #05080a; stroke-width: 12; }
+.ht-dots { fill: none; stroke: #63d8c6; stroke-width: 5.5; stroke-linecap: round; stroke-dasharray: .1 18; opacity: 0; filter: drop-shadow(0 0 3px #63d8c6); transition: opacity 600ms ease; animation: ht-flow 1.1s linear infinite; }
+@keyframes ht-flow { to { stroke-dashoffset: -18.1; } }
+.ls-stage.is-flow .ht-dots { opacity: 1; }
+.ls-stage.is-energy .ht-dots { animation-duration: .7s; }
+
+.ht-res__hot { opacity: 0; transition: opacity 1600ms ease; }
+.ht-bands { transition: opacity 1600ms ease; }
+.ht-halo { opacity: 0; transition: opacity 1600ms ease; transform-box: fill-box; transform-origin: 50% 50%; }
+.ls-stage.is-heat .ht-res__hot { opacity: 1; }
+.ls-stage.is-heat .ht-bands { opacity: .25; }
+.ls-stage.is-heat .ht-halo { opacity: 1; animation: ht-breathe 2.2s ease-in-out infinite; }
+@keyframes ht-breathe { 50% { transform: scale(1.08); opacity: .8; } }
+
+.ht-shim { fill: none; stroke: #ff9a5a; stroke-width: 3; stroke-linecap: round; opacity: 0; filter: blur(.6px); }
+.ls-stage.is-heat .ht-shim { animation: ht-rise 2.4s ease-in infinite; animation-delay: calc(var(--i) * -.48s); }
+@keyframes ht-rise { 0% { opacity: 0; transform: translateY(0); } 25% { opacity: .75; } 100% { opacity: 0; transform: translateY(-46px); } }
+
+.ht-lab text { font-family: var(--font-sans); font-size: 26px; font-weight: 500; fill: #c9d4d8; }
+.ht-lab .ht-lab--heat { font-size: 30px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; fill: #ffb37a; opacity: 0; transition: opacity 900ms ease 400ms; }
+.ls-stage.is-heat .ht-lab--heat { opacity: 1; }
+
+.ls-stage.is-paused .ht-scene * { animation-play-state: paused; }
+@media (max-width: 760px) { .ht-lab text { font-size: 38px; } .ht-lab .ht-lab--heat { font-size: 38px; } }
+@media (prefers-reduced-motion: reduce) { .ht-scene * { animation: none !important; } .ls-stage.is-heat .ht-shim { opacity: .5; } }

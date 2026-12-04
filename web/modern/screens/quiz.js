@@ -1,15 +1,15 @@
-// EXAM: the 2026 re-presentation of the 1998 QUIZ movie (the Lecture Hall
-// exam). Same pool, answers, explanations and rules as the original (see
-// content/quiz-hall.js for the evidence); new presentation: an intro card,
-// one question per view, radio-style answer cards with keyboard shortcuts,
-// immediate feedback with the original explanation, tap-to-pair matching,
-// redrawn SVG diagrams and a results view with per-question review.
+// EXAM: the 2026 re-presentation of the three 1998 exams (QUIZ, QUIZ2,
+// QUIZ3). Generic screen; each exam is a content module with the pool,
+// answers, explanations, rules and its own figure registry. New presentation:
+// an intro card, one question per view, radio-style answer cards with keyboard
+// shortcuts, immediate feedback with the original explanation, tap-to-pair
+// matching, redrawn diagrams and a results view with per-question review.
 //
-// Routes: #/quiz (Lecture Hall), #/quiz/hall. Other area ids show a short
-// "not in the preview" card until their content files exist.
+// Routes: #/quiz -> hall, #/quiz/<key> (hall | lab | or) dynamically imports
+// content/quizzes/<key>.js (exam contract: AUTHORING.md). An exam whose file
+// does not exist yet shows a short "coming in the full build" card.
 
-import { areas } from '../content/catalog.js';
-import { exams } from '../content/quiz-hall.js';
+import { areas, areaStart } from '../content/catalog.js';
 
 export const title = 'Exam';
 
@@ -17,6 +17,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 const pad = (n) => String(n).padStart(2, '0');
 let uidN = 0;
 const uid = (p) => `${p}${++uidN}`;
+const asset = (h) => `../assets/${h}`;
 
 function shuffle(list) {
   const a = list.slice();
@@ -41,260 +42,41 @@ function ensureStyles() {
 /* Figures: SVG redraws of the 1998 bitmaps.                           */
 /* ------------------------------------------------------------------ */
 
-const BAND = ['#d8b448', '#d24fbf', '#3fbf62', '#e0463f'];
-
-function slider(x, level, label) {
-  const top = 78, bot = 126;
-  const ticks = [0, 1, 2, 3, 4].map((i) => `<line x1="${x - 6}" x2="${x + 6}" y1="${top + i * 12}" y2="${top + i * 12}"/>`).join('');
-  const ky = level === 'high' ? top : bot;
-  return `<g class="qz-slider">
-    <line class="qz-slider__track" x1="${x}" x2="${x}" y1="${top - 4}" y2="${bot + 4}"/>
-    <g class="qz-slider__ticks">${ticks}</g>
-    <rect class="qz-slider__knob" x="${x - 8}" y="${ky - 4.5}" width="16" height="9" rx="2.5"/>
-    <path class="qz-slider__arrow" d="M${x + 15} ${bot + 4} V${top - 6} M${x + 11} ${top - 1} L${x + 15} ${top - 7} L${x + 19} ${top - 1}"/>
-    <text class="qz-slider__label" x="${x + 2}" y="${bot + 22}" text-anchor="middle">${label}</text>
-  </g>`;
-}
-
-function generator(cx, cy, r, id) {
-  return `<g class="qz-gen">
-    <rect x="${cx - r * 0.5}" y="${cy - r - 12}" width="${r}" height="${16}" rx="3" fill="url(#${id}cap)"/>
-    <rect x="${cx - r * 0.5}" y="${cy + r - 4}" width="${r}" height="${16}" rx="3" fill="url(#${id}cap)"/>
-    <circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#${id}g)" stroke="rgb(0 0 0 / .35)" stroke-width="1"/>
-    <ellipse cx="${cx - r * 0.35}" cy="${cy - r * 0.45}" rx="${r * 0.3}" ry="${r * 0.16}" fill="#fff" opacity=".35" transform="rotate(-30 ${cx - r * 0.35} ${cy - r * 0.45})"/>
-    <path d="M${cx - r * 0.72} ${cy} C ${cx - r * 0.5} ${cy - r * 1.05}, ${cx - r * 0.2} ${cy - r * 1.05}, ${cx} ${cy} S ${cx + r * 0.5} ${cy + r * 1.05}, ${cx + r * 0.72} ${cy}" fill="none" stroke="#d9332d" stroke-width="3" stroke-linecap="round"/>
-  </g>`;
-}
-
-function metalDefs(id) {
-  return `<radialGradient id="${id}g" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#d9eef5"/><stop offset=".5" stop-color="#83b0c3"/><stop offset="1" stop-color="#3b6273"/></radialGradient>
-    <linearGradient id="${id}cap" x1="0" x2="1"><stop offset="0" stop-color="#4f7d8f"/><stop offset=".5" stop-color="#9cc6d6"/><stop offset="1" stop-color="#456f80"/></linearGradient>
-    <linearGradient id="${id}res" x1="0" x2="1"><stop offset="0" stop-color="#6f7c84"/><stop offset=".42" stop-color="#e3eaee"/><stop offset="1" stop-color="#5e6b73"/></linearGradient>`;
-}
-
-function resistorV(x, y, h, id) {
-  const w = 30;
-  const bands = BAND.map((c, i) => `<rect x="${x - w / 2}" y="${y + 9 + i * ((h - 18) / 4)}" width="${w}" height="${(h - 18) / 4 - 4}" fill="${c}" opacity=".92"/>`).join('');
-  return `<g class="qz-res">
-    <rect x="${x - 3.5}" y="${y - 16}" width="7" height="${h + 32}" rx="3" fill="#24307a"/>
-    <rect x="${x - w / 2}" y="${y}" width="${w}" height="${h}" rx="5" fill="url(#${id}res)"/>
-    ${bands}
-    <rect x="${x - w / 2}" y="${y}" width="${w}" height="${h}" rx="5" fill="url(#${id}res)" opacity=".28"/>
-  </g>`;
-}
-
-function figCircuit({ v, r }) {
-  const id = uid('qc');
-  return `<svg class="qz-svg qz-svg--circuit" viewBox="20 2 262 198" aria-hidden="true" focusable="false">
-    <defs>${metalDefs(id)}</defs>
-    <path class="qz-wire" d="M58 52 C 58 6, 132 8, 160 34 S 236 66, 250 52"/>
-    <path class="qz-wire" d="M58 150 C 58 196, 132 194, 160 168 S 236 136, 250 150"/>
-    ${generator(58, 101, 31, id)}
-    ${slider(108, v, 'V')}
-    ${resistorV(250, 70, 62, id)}
-    ${slider(206, r, 'R')}
-  </svg>`;
-}
-
-function zig(x0, x1, y, amp, peaks) {
-  const n = peaks * 2;
-  const step = (x1 - x0) / (n + 1);
-  const pts = [`${x0},${y}`];
-  for (let i = 1; i <= n; i++) pts.push(`${(x0 + step * (i - 0.5) + step / 2).toFixed(1)},${y + (i % 2 ? -amp : amp)}`);
-  pts.push(`${x1},${y}`);
-  return pts.join(' L');
-}
-
-function figPaths() {
-  const d = [
-    'M18 125 H150', 'M410 125 H542', 'M150 40 V210', 'M410 40 V210',
-    `M150 40 H208 L${zig(208, 352, 40, 24, 3)} H410`,
-    `M150 125 H240 L${zig(240, 320, 125, 12, 3)} H410`,
-    `M150 210 H208 L${zig(208, 352, 210, 24, 3)} H410`,
-  ].join(' ');
-  const tag = (x, y, l) => `<g class="qz-tag"><circle cx="${x}" cy="${y}" r="15"/><text x="${x}" y="${y + 5.5}" text-anchor="middle">${l}</text></g>`;
-  return `<svg class="qz-svg qz-svg--paths" viewBox="0 0 560 250" aria-hidden="true" focusable="false">
-    <path class="qz-tube" d="${d}"/>
-    <path class="qz-tube-hi" d="${d}"/>
-    ${tag(381, 18, 'a')}${tag(381, 103, 'b')}${tag(381, 236, 'c')}
-  </svg>`;
-}
-
-function figCannula({ r, sleeve }) {
-  const id = uid('qn');
-  return `<svg class="qz-svg qz-svg--cannula" viewBox="0 0 160 160" aria-hidden="true" focusable="false">
-    <defs>
-      <radialGradient id="${id}e" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#b9c4ca"/><stop offset="1" stop-color="#55626a"/></radialGradient>
-    </defs>
-    <circle class="qz-can__bore" cx="80" cy="80" r="66"/>
-    <circle class="qz-can__wall" cx="80" cy="80" r="67"/>
-    ${sleeve ? '<circle class="qz-can__wall qz-can__wall--inner" cx="80" cy="80" r="59"/>' : ''}
-    <circle cx="80" cy="80" r="${r}" fill="url(#${id}e)" stroke="#2f383d" stroke-width="2"/>
-  </svg>`;
-}
-
-function figEsu() {
-  const id = uid('qe');
-  const mode = (x, label, color) => `<g>
-    <rect x="${x}" y="52" width="64" height="76" rx="10" fill="none" stroke="${color}" stroke-width="1.5" opacity=".9"/>
-    <text x="${x + 32}" y="66" text-anchor="middle" class="qz-esu__lbl" fill="${color}">${label}</text>
-    <circle cx="${x + 32}" cy="82" r="3.2" fill="#e5463c"/>
-    <rect x="${x + 22}" y="94" width="20" height="20" rx="3" fill="#1f4fc4" stroke="#0d2a73"/>
-    <rect x="${x + 25}" y="97" width="14" height="6" rx="2" fill="#6f98ff" opacity=".7"/>
-  </g>`;
-  return `<svg class="qz-svg qz-svg--esu" viewBox="0 0 340 200" aria-hidden="true" focusable="false">
-    <defs>
-      <linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b6cdd0"/><stop offset=".55" stop-color="#7f9da3"/><stop offset="1" stop-color="#4c6a71"/></linearGradient>
-      <linearGradient id="${id}p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f0f1"/><stop offset="1" stop-color="#bfcdd0"/></linearGradient>
-    </defs>
-    <ellipse cx="170" cy="188" rx="150" ry="8" fill="rgb(0 0 0 / .35)"/>
-    <rect x="12" y="24" width="316" height="160" rx="16" fill="url(#${id}b)"/>
-    <rect x="12" y="24" width="316" height="10" rx="5" fill="#fff" opacity=".25"/>
-    <rect x="24" y="42" width="292" height="94" rx="10" fill="url(#${id}p)"/>
-    ${mode(32, 'cut', '#d39a12')}${mode(104, 'blend', '#2f9f52')}${mode(176, 'coag', '#2f6fe0')}
-    <text x="278" y="66" text-anchor="middle" class="qz-esu__lbl" fill="#d8392f">power</text>
-    <rect x="252" y="72" width="52" height="24" rx="3" fill="#160606"/>
-    <text x="278" y="91" text-anchor="middle" class="qz-esu__seg">00</text>
-    <rect x="256" y="104" width="18" height="18" rx="3" fill="#f2b636"/><path d="M265 108 V118 M261 112 L265 107 L269 112" stroke="#5b3a00" stroke-width="1.8" fill="none"/>
-    <rect x="282" y="104" width="18" height="18" rx="3" fill="#f2b636"/><path d="M291 108 V118 M287 114 L291 119 L295 114" stroke="#5b3a00" stroke-width="1.8" fill="none"/>
-    <rect x="30" y="148" width="22" height="22" rx="4" fill="#20a548" stroke="#0e5a25"/><rect x="34" y="152" width="14" height="6" rx="2" fill="#7df0a0" opacity=".7"/>
-    <text x="196" y="152" text-anchor="middle" class="qz-esu__lbl qz-esu__lbl--sm">return</text>
-    <rect x="176" y="157" width="40" height="11" rx="3" fill="#20323a"/>
-    <text x="282" y="152" text-anchor="middle" class="qz-esu__lbl qz-esu__lbl--sm">active</text>
-    <rect x="256" y="157" width="52" height="11" rx="3" fill="#20323a"/>
-  </svg>`;
-}
-
-function figCapacitor({ animate }) {
-  const id = uid('qp');
-  return `<svg class="qz-svg qz-svg--cap${animate ? ' is-animated' : ''}" viewBox="0 0 260 180" aria-hidden="true" focusable="false">
-    <defs>
-      <linearGradient id="${id}t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#cfd7db"/><stop offset="1" stop-color="#7d8a91"/></linearGradient>
-      <linearGradient id="${id}s" x1="0" x2="1"><stop offset="0" stop-color="#8a979e"/><stop offset=".45" stop-color="#f4f7f8"/><stop offset="1" stop-color="#7a878e"/></linearGradient>
-    </defs>
-    <g class="qz-cap__top">
-      <rect x="121" y="12" width="18" height="38" rx="4" fill="url(#${id}s)"/>
-      <rect x="26" y="50" width="208" height="20" rx="4" fill="url(#${id}t)" stroke="rgb(0 0 0 / .25)"/>
-    </g>
-    <g class="qz-cap__bot">
-      <rect x="26" y="104" width="208" height="20" rx="4" fill="url(#${id}t)" stroke="rgb(0 0 0 / .25)" opacity=".85"/>
-      <rect x="121" y="124" width="18" height="40" rx="4" fill="url(#${id}s)"/>
-    </g>
-  </svg>`;
-}
-
-function figurePath(s = 1) {
-  // Simplified anatomical mannequin, front view (origin top-centre).
-  return `<g class="qz-body" transform="scale(${s})">
-    <path class="qz-body__limb" d="M-36 84 C -50 112, -58 140, -66 172 L -78 206"/>
-    <path class="qz-body__limb" d="M36 84 C 50 112, 58 140, 66 172 L 78 206"/>
-    <path class="qz-body__leg" d="M-17 190 L -21 300"/>
-    <path class="qz-body__leg" d="M17 190 L 21 300"/>
-    <path class="qz-body__skin" d="M-12 56 h24 v12 C 30 70, 42 74, 44 88 C 46 110, 40 130, 36 150 C 34 168, 36 182, 32 198 L -32 198 C -36 182, -34 168, -36 150 C -40 130, -46 110, -44 88 C -42 74, -30 70, -12 68 Z"/>
-    <ellipse class="qz-body__skin" cx="0" cy="32" rx="17" ry="22"/>
-    <path class="qz-body__line" d="M-20 92 C -10 100, 10 100, 20 92 M0 104 V150 M-16 176 C -6 186, 6 186, 16 176"/>
-  </g>`;
-}
-
-function figBody({ animate }) {
-  const id = uid('qb');
-  return `<svg class="qz-svg qz-svg--body${animate ? ' is-animated' : ''}" viewBox="0 0 260 290" aria-hidden="true" focusable="false">
-    <defs>
-      <linearGradient id="${id}beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b7bff" stop-opacity=".2"/><stop offset=".45" stop-color="#e04a8a" stop-opacity=".55"/><stop offset="1" stop-color="#ff3b4f" stop-opacity=".85"/></linearGradient>
-      <linearGradient id="${id}fade" x1="0" y1="0" x2="0" y2="1"><stop offset=".78" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-      <mask id="${id}m"><rect width="260" height="290" fill="url(#${id}fade)"/></mask>
-    </defs>
-    <g mask="url(#${id}m)">
-      <g transform="translate(130 8)">${figurePath(1)}</g>
-      <path class="qz-beam" d="M142 104 L 98 236 L 128 244 Z" fill="url(#${id}beam)"/>
-      <path class="qz-flow" d="M142 106 L 113 240"/>
-      <path class="qz-flow qz-flow--b" d="M142 106 L 104 236"/>
-      <path class="qz-flow qz-flow--c" d="M142 106 L 122 242"/>
-      <g transform="rotate(-18 112 246)">
-        <rect x="94" y="234" width="38" height="26" rx="6" fill="#2b7fd4" stroke="#0f4a87"/>
-        <rect x="99" y="239" width="28" height="16" rx="4" fill="#5aa4ee" opacity=".6"/>
-      </g>
-      <path d="M100 262 C 92 274, 86 282, 80 296" stroke="#d98b4a" stroke-width="4" fill="none" stroke-linecap="round"/>
-    </g>
-    <path d="M58 30 L 140 102" stroke="#2f86d6" stroke-width="9" stroke-linecap="round"/>
-    <path d="M58 30 L 140 102" stroke="#9fd0ff" stroke-width="2.5" stroke-linecap="round" opacity=".7" transform="translate(-2 -1)"/>
-    <path d="M136 96 L 143 106" stroke="#d6dde1" stroke-width="3" stroke-linecap="round"/>
-  </svg>`;
-}
-
-// Small icons for the matching questions (96 x 64).
-const MATCH_ICON = {
-  resistor(id) {
-    const bands = BAND.map((c, i) => `<rect x="${35 + i * 7}" y="20" width="4.5" height="24" fill="${c}"/>`).join('');
-    return `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e5ecef"/><stop offset=".5" stop-color="#9aa8b0"/><stop offset="1" stop-color="#5d6a72"/></linearGradient></defs>
-      <path d="M8 32 H88" stroke="#2c3a8a" stroke-width="5" stroke-linecap="round"/>
-      <rect x="28" y="18" width="40" height="28" rx="7" fill="url(#${id})"/>${bands}`;
-  },
-  wires() {
-    return `<path d="M8 22 C 22 6, 36 34, 52 20 S 78 8, 88 20" class="qz-ico-wire"/><path d="M8 48 C 22 34, 40 60, 56 46 S 80 36, 88 46" class="qz-ico-wire"/>`;
-  },
-  source(id) {
-    return `<defs>${metalDefs(id)}</defs>${generator(48, 32, 19, id).replace('stroke-width="3"', 'stroke-width="2.4"')}`;
-  },
-  heart() {
-    return `<path d="M42 14 C 40 6, 46 2, 52 6 M56 12 C 58 4, 66 4, 66 10" stroke="#c9505c" stroke-width="5" fill="none" stroke-linecap="round"/>
-      <path d="M48 60 C 22 48, 14 32, 22 20 C 30 10, 44 13, 48 22 C 53 12, 68 10, 75 20 C 84 32, 74 48, 48 60 Z" fill="#ea8f99" stroke="#b9434f" stroke-width="1.5"/>
-      <path d="M36 22 C 42 32, 44 44, 50 54" stroke="#b9434f" stroke-width="1.2" fill="none" opacity=".7"/>`;
-  },
-  capillaries(id) {
-    let holes = '';
-    for (let y = 12; y <= 54; y += 7) for (let x = 30; x <= 66; x += 8) holes += `<ellipse cx="${x + ((y / 7) % 2 ? 4 : 0)}" cy="${y}" rx="2.6" ry="2" fill="#fff"/>`;
-    return `<defs><clipPath id="${id}"><ellipse cx="48" cy="32" rx="18" ry="24"/></clipPath></defs>
-      <path d="M48 2 V8 M48 56 V62" stroke="#d6414d" stroke-width="5" stroke-linecap="round"/>
-      <ellipse cx="48" cy="32" rx="18" ry="24" fill="#d6414d"/><g clip-path="url(#${id})">${holes}</g>`;
-  },
-  vessel() {
-    return `<path d="M12 12 V18 H84 V12 M12 52 V46 H84 V52" stroke="#d6414d" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
-  },
-  patient() {
-    return `<g transform="translate(48 2) scale(.2)">${figurePath(1)}</g>`;
-  },
-  cords() {
-    return `<path d="M10 48 C 30 58, 54 52, 66 38 S 80 12, 88 8" stroke="#2f7fd0" stroke-width="3" fill="none" stroke-linecap="round"/>
-      <path d="M14 52 C 36 62, 62 60, 82 48" stroke="#e39a5c" stroke-width="3" fill="none" stroke-linecap="round"/>
-      <rect x="4" y="42" width="12" height="8" rx="2" fill="#24323a"/><rect x="80" y="42" width="10" height="9" rx="2" fill="#1d8f9f"/><rect x="34" y="40" width="10" height="7" rx="2" fill="#2f7fd0"/>`;
-  },
-  esu() {
-    return `<rect x="8" y="12" width="80" height="42" rx="6" fill="#86a3a9"/><rect x="12" y="16" width="72" height="24" rx="4" fill="#e3ebec"/>
-      <rect x="17" y="27" width="8" height="8" rx="1.5" fill="#1f4fc4"/><rect x="31" y="27" width="8" height="8" rx="1.5" fill="#1f4fc4"/><rect x="45" y="27" width="8" height="8" rx="1.5" fill="#1f4fc4"/>
-      <circle cx="21" cy="21" r="1.6" fill="#e5463c"/><circle cx="35" cy="21" r="1.6" fill="#e5463c"/><circle cx="49" cy="21" r="1.6" fill="#e5463c"/>
-      <rect x="61" y="20" width="18" height="9" rx="1.5" fill="#160606"/><rect x="64" y="23" width="12" height="3" fill="#ff3b30"/>
-      <rect x="14" y="44" width="7" height="7" rx="1.5" fill="#20a548"/><rect x="56" y="46" width="22" height="4" rx="1" fill="#20323a"/>`;
-  },
-};
-
-function matchIcon(name) {
-  const id = uid('qm');
-  return `<svg class="qz-mico" viewBox="0 0 96 64" aria-hidden="true" focusable="false">${MATCH_ICON[name](id)}</svg>`;
-}
-
-function figure(fig, ctx) {
-  switch (fig.kind) {
-    case 'circuit': return figCircuit(fig);
-    case 'paths': return figPaths(fig);
-    case 'cannula': return figCannula(fig);
-    case 'esu': return figEsu(fig);
-    case 'capacitor': return figCapacitor(fig);
-    case 'body': return figBody(fig);
-    case 'bitmap': return `<img class="qz-orig__img" src="${ctx.assets(fig.img)}" width="${fig.w}" height="${fig.h}" alt="${esc(fig.alt)}" decoding="async">`;
-    default: return '';
-  }
-}
+// Figures are supplied by the exam's content module (exam.figures, keyed by
+// fig.kind; see content/quizzes/hall-figures.js). Built in: 'bitmap', an
+// original 1998 picture from ../assets.
 
 /* ------------------------------------------------------------------ */
 /* Screen                                                              */
 /* ------------------------------------------------------------------ */
 
-export function mount(root, ctx) {
+/** Load content/quizzes/<key>.js; resolves to null when it does not exist yet. */
+async function loadExam(key) {
+  if (!/^[\w-]+$/.test(key)) return null;
+  try { return (await import(`../content/quizzes/${key}.js`)).default || null; } catch (e) {
+    if (!/dynamically imported module|Importing a module script failed/i.test(String(e?.message))) console.error(e);
+    return null;
+  }
+}
+
+export async function mount(root, ctx) {
   const { icon, progress } = ctx;
   const key = (ctx.params[0] || 'hall').toLowerCase();
   const area = areas.find((a) => a.id === key);
-  const exam = exams[key];
+  const exam = await loadExam(key);
+  const reviewHref = area ? areaStart(area).route : '#/';
+  const figH = { uid, esc, asset };
+  /** Render a figure: built-in 'bitmap', else the exam's registry. */
+  function figure(fig) {
+    if (fig.kind === 'bitmap') return `<img class="qz-orig__img" src="${asset(fig.img)}" width="${fig.w}" height="${fig.h}" alt="${esc(fig.alt)}" decoding="async">`;
+    const fn = exam?.figures?.[fig.kind];
+    if (!fn) { console.warn(`exam ${key}: no figure renderer "${fig.kind}"`); return ''; }
+    return fn(fig, figH);
+  }
+  function matchIcon(name) {
+    const fn = exam?.matchIcons?.[name];
+    return `<svg class="qz-mico" viewBox="0 0 96 64" aria-hidden="true" focusable="false">${fn ? fn(uid('qm')) : ''}</svg>`;
+  }
   root.classList.add('qz');
   root.style.visibility = 'hidden';
   const cleanups = [];
@@ -312,7 +94,7 @@ export function mount(root, ctx) {
   };
 
   const hasArt = { v: null };
-  const art = 'img/quiz_hall.jpg';
+  const art = exam?.art || 'img/quiz_hall.jpg';
   const probe = new Image();
   probe.onload = () => {
     hasArt.v = true;
@@ -329,30 +111,35 @@ export function mount(root, ctx) {
 
   function introView() {
     const rec = progress.get(exam.id);
-    const prev = rec ? `<p class="qz-intro__prev">${rec.done ? `${icon('check', { size: 16 })}<span>Passed${rec.score != null ? ` with ${Math.round(rec.score * 100)}%` : ''}. Retake any time.</span>` : `${icon('clock', { size: 16 })}<span>Last attempt ${rec.last != null ? `${Math.round(rec.last * 100)}%` : ''}. You need 70% to complete the Lecture Hall.</span>`}</p>` : '';
-    const others = areas.filter((a) => a.id !== key).map((a) => `<li><span class="qz-pip" style="--area:var(--area-${a.n})"></span>${esc(a.exam.title)}<span class="meta">in the full build</span></li>`).join('');
+    const pctPass = Math.round(exam.passMark * 100);
+    const prev = rec ? `<p class="qz-intro__prev">${rec.done ? `${icon('check', { size: 16 })}<span>Passed${rec.score != null ? ` with ${Math.round(rec.score * 100)}%` : ''}. Retake any time.</span>` : `${icon('clock', { size: 16 })}<span>Last attempt ${rec.last != null ? `${Math.round(rec.last * 100)}%` : ''}. You need ${pctPass}% to complete the ${esc(area.name)}.</span>`}</p>` : '';
+    const others = areas.filter((a) => a.id !== key).map((a) => {
+      const r = progress.get(a.exam.id);
+      return `<li><span class="qz-pip" style="--area:var(--area-${a.n})"></span><a href="${a.exam.route}">${esc(a.exam.title)}</a><span class="meta">${r?.done ? 'passed' : '1998 ' + esc(a.exam.movie)}</span></li>`;
+    }).join('');
+    const board = (exam.introBoard || []).map((l) => `<p>${esc(l)}</p>`).join('');
     return `
       <section class="qz-intro wrap" aria-labelledby="qz-title">
         <div class="qz-intro__art${hasArt.v ? ' has-art' : ''}" aria-hidden="true">${hasArt.v ? `<img src="${art}" alt="" width="1600" height="900" decoding="async">` : ''}</div>
         <div class="qz-intro__card">
           <p class="kicker"><span class="qz-pip" style="--area:var(--area-${area.n})"></span>${esc(area.name)} &middot; Exam</p>
-          <h1 class="qz-intro__title" id="qz-title"><span class="serif">The Fundamentals</span> exam</h1>
-          <p class="lead">Ten questions on circuits, resistive heating, the nervous system and capacitance, drawn from the original 1998 Lecture Hall exam.</p>
+          <h1 class="qz-intro__title" id="qz-title"><span class="serif">${esc(exam.subtitle)}</span> exam</h1>
+          <p class="lead">${esc(exam.lead || '')}</p>
           <ul class="qz-rules" role="list">
-            <li><span class="qz-rules__n num">10</span><span><strong>questions</strong> drawn at random from a pool of 21</span></li>
-            <li><span class="qz-rules__n num">70%</span><span><strong>to pass</strong>: 7 correct completes the Lecture Hall</span></li>
+            <li><span class="qz-rules__n num">${exam.draw}</span><span><strong>questions</strong> drawn at random from a pool of ${exam.pool.length}</span></li>
+            <li><span class="qz-rules__n num">${pctPass}%</span><span><strong>to pass</strong>: ${Math.ceil(exam.passMark * exam.draw - 1e-9)} correct completes the ${esc(area.name)}</span></li>
             <li><span class="qz-rules__n">${icon('lock', { size: 20 })}</span><span><strong>answers are final</strong>, each one is explained straight away</span></li>
           </ul>
           ${prev}
           <div class="qz-intro__actions">
             <button class="btn btn--primary qz-start" type="button" data-start>${icon('arrowRight', { size: 18 })}<span>${rec ? 'Start a new attempt' : 'Begin the exam'}</span></button>
-            <a class="btn btn--ghost" href="#/lesson/circuit">${icon('lecture', { size: 18 })}<span>Review the Lecture Hall</span></a>
+            <a class="btn btn--ghost" href="${reviewHref}">${icon('lecture', { size: 18 })}<span>Review the ${esc(area.name)}</span></a>
           </div>
           <p class="qz-keys meta"><kbd>1</kbd>&ndash;<kbd>4</kbd> or <kbd>A</kbd>&ndash;<kbd>D</kbd> to choose, <kbd>Enter</kbd> to check and continue.</p>
         </div>
         <aside class="qz-intro__aside" aria-label="About this exam">
           <figure class="qz-board">
-            <blockquote class="qz-board__text"><p>The Exam</p><p>There will be 10 multiple choice Questions asked.</p><p>Good Luck!</p></blockquote>
+            <blockquote class="qz-board__text">${board}</blockquote>
             <figcaption class="meta">The 1998 exam board</figcaption>
           </figure>
           <div class="qz-others">
@@ -385,7 +172,7 @@ export function mount(root, ctx) {
   }
 
   function optionCard(o, i, qq) {
-    const fig = o.figure ? `<span class="qz-opt__fig">${figure(o.figure, ctx)}</span>` : '';
+    const fig = o.figure ? `<span class="qz-opt__fig">${figure(o.figure)}</span>` : '';
     const desc = o.desc ? `<span class="visually-hidden">: ${esc(o.desc)}</span>` : '';
     return `<button type="button" class="qz-opt${o.figure ? ' qz-opt--fig' : ''}" role="radio" aria-checked="false" tabindex="${i === 0 ? 0 : -1}" data-opt="${esc(String(o.key))}" style="--i:${i}">
       <span class="qz-opt__key" aria-hidden="true">${esc(o.badge || o.key)}</span>
@@ -399,11 +186,11 @@ export function mount(root, ctx) {
     if (!qq.figure) return '';
     if (qq.figure.kind === 'bitmap') {
       return `<figure class="qz-figure qz-orig">
-        <div class="qz-orig__frame">${figure(qq.figure, ctx)}</div>
+        <div class="qz-orig__frame">${figure(qq.figure)}</div>
         <figcaption class="meta">${icon('disc', { size: 14 })}<span>Original 1998 photograph</span></figcaption>
       </figure>`;
     }
-    return `<figure class="qz-figure qz-figure--${qq.figure.kind}" role="img" aria-label="${esc(qq.figureDesc || '')}">${figure(qq.figure, ctx)}</figure>`;
+    return `<figure class="qz-figure qz-figure--${qq.figure.kind}" role="img" aria-label="${esc(qq.figureDesc || '')}">${figure(qq.figure)}</figure>`;
   }
 
   function choiceBody(qq) {
@@ -432,7 +219,7 @@ export function mount(root, ctx) {
     const tray = qq.items.map((it, i) => `<button type="button" class="qz-chip" data-item="${it.id}" aria-pressed="false" style="--i:${i}">${matchIcon(it.icon)}<span>${esc(it.label)}</span></button>`).join('');
     return `
       <div class="qz-q__body qz-q__body--match">
-        <p class="qz-note meta" id="qz-match-help">Choose an item, then the circuit element it corresponds to. Choose a placed item to move it again.</p>
+        <p class="qz-note meta" id="qz-match-help">${esc(qq.help || 'Choose an item, then the circuit element it corresponds to. Choose a placed item to move it again.')}</p>
         <ol class="qz-rows" role="list" aria-describedby="qz-match-help">${rows}</ol>
         <div class="qz-tray" role="group" aria-label="Items to match" data-tray>${tray}</div>
       </div>`;
@@ -517,17 +304,17 @@ export function mount(root, ctx) {
           </div>
           <div class="qz-results__copy">
             <p class="kicker"><span class="qz-pip" style="--area:var(--area-${area.n})"></span>${esc(area.name)} &middot; Results</p>
-            <h1 class="qz-results__title" id="qz-res-title">${passed ? 'Passed. <span class="serif">The Fundamentals</span> are complete.' : 'Not yet. <span class="serif">Review, then try again.</span>'}</h1>
+            <h1 class="qz-results__title" id="qz-res-title">${passed ? (exam.passTitle || `Passed. <span class="serif">${esc(area.name)}</span> is complete.`) : 'Not yet. <span class="serif">Review, then try again.</span>'}</h1>
             <p class="qz-results__line">
               <span class="chip ${passed ? 'chip--accent' : 'qz-chip-fail'}"><span class="dot"></span>${Math.round(pct * 100)}%</span>
-              <span class="muted">${passed ? `You scored ${right} out of ${total}. The Lecture Hall exam is marked complete on your course map.` : exam.failMessage}</span>
+              <span class="muted">${passed ? `You scored ${right} out of ${total}. The ${esc(area.name)} exam is marked complete on your course map.` : esc(exam.failMessage)}</span>
             </p>
             <div class="qz-results__actions">
               ${passed
                 ? `<a class="btn btn--primary" href="#/">${icon('arrowRight', { size: 18 })}<span>Back to the course</span></a>
                    <button class="btn btn--secondary" type="button" data-retry>${icon('exam', { size: 18 })}<span>Retake with new questions</span></button>`
                 : `<button class="btn btn--primary" type="button" data-retry>${icon('exam', { size: 18 })}<span>Try the exam again</span></button>
-                   <a class="btn btn--secondary" href="#/lesson/circuit">${icon('lecture', { size: 18 })}<span>Review the Lecture Hall</span></a>`}
+                   <a class="btn btn--secondary" href="${reviewHref}">${icon('lecture', { size: 18 })}<span>Review the ${esc(area.name)}</span></a>`}
             </div>
           </div>
         </div>
@@ -549,9 +336,10 @@ export function mount(root, ctx) {
     return `<section class="placeholder wrap">
       <p class="kicker">Exam</p>
       <h1 class="placeholder__title">${esc(name)}</h1>
-      <p class="placeholder__body">${area ? `The ${esc(area.name)} exam (1998 movie ${esc(area.exam.movie)}) is coming in the full build. The Lecture Hall exam is ready now.` : 'There is no exam with that name.'}</p>
+      <p class="placeholder__body">${area ? `The ${esc(area.name)} exam (1998 movie ${esc(area.exam.movie)}) is coming in the full build.` : 'There is no exam with that name.'}</p>
+      ${area ? `<p class="placeholder__note">${icon('clock', { size: 18 })}<span>Coming in the full build.</span></p>` : ''}
       <div class="placeholder__actions">
-        <a class="btn btn--primary" href="#/quiz">${icon('exam', { size: 18 })}<span>Take the Lecture Hall exam</span></a>
+        <a class="btn btn--primary" href="#/quiz">${icon('exam', { size: 18 })}<span>Take ${esc(areas[0].exam.title)}</span></a>
         <a class="btn btn--ghost" href="#/">${icon('arrowLeft', { size: 18 })}<span>Back to the course</span></a>
       </div>
     </section>`;
@@ -728,7 +516,7 @@ export function mount(root, ctx) {
     if (st.checked) return;
     st.pick = st.pick === id ? null : id;
     syncQuestion();
-    if (st.pick) say(`${q().items.find((x) => x.id === id).label} selected. Choose a circuit element.`);
+    if (st.pick) say(`${q().items.find((x) => x.id === id).label} selected. ${q().pickPrompt || "Choose where it goes."}`);
   }
   function tapSlot(tid) {
     if (st.checked) return;
@@ -749,7 +537,7 @@ export function mount(root, ctx) {
       delete st.pairs[tid];
       st.pick = cur;
       syncQuestion();
-      say(`${qq.items.find((x) => x.id === cur).label} picked up. Choose a circuit element.`);
+      say(`${qq.items.find((x) => x.id === cur).label} picked up. ${qq.pickPrompt || "Choose where it goes."}`);
     }
   }
 
@@ -789,7 +577,7 @@ export function mount(root, ctx) {
       if (k === 't' || k === '1' || k === 'a') idx = 0;
       else if (k === 'f' || k === '2' || k === 'b') idx = 1;
     } else if (/^[1-9]$/.test(k)) idx = +k - 1;
-    else if (/^[a-d]$/.test(k)) idx = k.charCodeAt(0) - 97;
+    else if (/^[a-h]$/.test(k)) idx = k.charCodeAt(0) - 97;
     if (['arrowdown', 'arrowright', 'arrowup', 'arrowleft'].includes(k) && e.target.matches?.('[data-opt]')) {
       const cur = opts.indexOf(e.target);
       idx = (cur + (k === 'arrowdown' || k === 'arrowright' ? 1 : -1) + opts.length) % opts.length;
@@ -830,17 +618,10 @@ export function mount(root, ctx) {
   };
   cleanups.push(() => { if (window.__aesQuiz?.state === st) delete window.__aesQuiz; });
 
-  ensureStyles().then(() => {
-    if (!alive) return;
-    paint(false);
-    root.style.visibility = '';
-    // The router focuses the first <h1> before this async paint; redo it.
-    const view = document.getElementById('view');
-    if (document.activeElement === view || document.activeElement === document.body) {
-      const h = root.querySelector('h1');
-      if (h && view?.getAttribute('tabindex') === '-1' && document.activeElement === view) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
-    }
-  });
-
-  return () => { alive = false; cleanups.forEach((f) => f()); };
+  const dispose = () => { alive = false; cleanups.forEach((f) => f()); };
+  // Paint before resolving: the router awaits mount() and then focuses the h1.
+  await ensureStyles();
+  if (alive) { paint(false); root.style.visibility = ''; }
+  if (exam?.title) document.title = `${exam.title} - Aspects of Electrosurgery`;
+  return dispose;
 }

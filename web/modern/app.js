@@ -2,6 +2,8 @@
 //
 // Screen contract (screens/*.js):
 //   export function mount(root, ctx) { ...; return () => { /* cleanup */ }; }
+//   (or `async function mount` resolving to the cleanup; the router awaits it
+//   before focusing the first <h1>; a rejection shows the placeholder)
 //   export const title = 'Optional document title';      (optional)
 // `root` is an empty <div class="screen"> inside <main id="view">.
 // The router stops narration and calls the cleanup on every route change.
@@ -9,6 +11,7 @@
 import { createProgress } from './lib/progress.js';
 import { createNarration } from './lib/narration.js';
 import { icon, mark } from './lib/icons.js';
+import { findByRoute, areas, areaStart } from './content/catalog.js';
 
 const ASSETS = '../assets/';
 const VIDEO = '../video/';
@@ -20,20 +23,38 @@ const dataCache = new Map();
 
 // Route table. `load` returns a module promise; `fallback` names the
 // placeholder copy used while the screen does not exist yet.
+// Placeholder copy for a not-yet-authored lesson/case topic, from the catalog.
+const topicFallback = (type, generic) => (params) => {
+  const e = findByRoute(type, params[0]);
+  if (!e) return generic;
+  const mv = e.item.movies || [];
+  return {
+    kicker: [e.area?.name, e.module?.title].filter(Boolean).join(' \u00b7 ') || generic.kicker,
+    title: e.item.title,
+    body: `${generic.body} This topic re-presents the 1998 movie${mv.length > 1 ? 's' : ''} ${mv.length > 5 ? `${mv[0]}\u2013${mv[mv.length - 1]}` : mv.length > 1 ? `${mv.slice(0, -1).join(', ')} and ${mv[mv.length - 1]}` : mv[0]}.`,
+    original: mv[0],
+  };
+};
+
 const routes = [
   { name: 'home', re: /^\/?$/, load: () => import('./screens/home.js') },
   { name: 'lesson', re: /^\/lesson\/([\w-]+)$/, load: () => import('./screens/lesson.js'),
-    fallback: { kicker: 'Lecture Hall', title: 'Narrated lesson', body: 'The narrated lesson re-sets the original lecture slides and narration as a readable, scrubbable lesson with synchronised diagrams.' } },
+    fallback: topicFallback('lesson', { kicker: 'Lesson', title: 'Narrated lesson', body: 'The narrated lesson re-sets the original slides and narration as a readable, scrubbable lesson with synchronised diagrams.' }) },
   { name: 'esu', re: /^\/esu$/, load: () => import('./screens/esu.js'),
     fallback: { kicker: 'Biomed Lab', title: 'Interactive ESU model', body: 'A live model of a conventional electrosurgical unit: set the mode and power, key the handpiece and watch the output waveform and duty cycle change.' } },
   { name: 'quiz', re: /^\/quiz(?:\/([\w-]+))?$/, load: () => import('./screens/quiz.js'),
     fallback: { kicker: 'Exam', title: 'Self-assessment', body: 'The three end-of-area exams from the 1998 disc, with explanations for every answer.' } },
   { name: 'case', re: /^\/case\/([\w-]+)$/, load: () => import('./screens/case.js'),
-    fallback: { kicker: 'Operating Room', title: 'Video case', body: 'Original operating-room footage with chaptered narration and the ESU settings shown alongside each step.' } },
+    fallback: topicFallback('case', { kicker: 'Operating Room', title: 'Video case', body: 'Original operating-room footage with chaptered narration and the original on-screen text as key points.' }) },
+  // Reference screens: written separately (screens/glossary.js, screens/reference.js).
+  { name: 'glossary', re: /^\/glossary(?:\/([\w-]+))?$/, load: () => import('./screens/glossary.js'),
+    fallback: { kicker: 'Reference', title: 'Glossary', body: 'The 1998 glossary of electrosurgical terms (TERMS), searchable and linked from every lesson.' } },
+  { name: 'bibliography', re: /^\/(bibliography)$/, load: () => import('./screens/reference.js'),
+    fallback: { kicker: 'Reference', title: 'Bibliography', body: 'The bibliography of the 1998 disc (BIB1).' } },
+  { name: 'credits', re: /^\/(credits)$/, load: () => import('./screens/reference.js'),
+    fallback: { kicker: 'About', title: 'Credits', body: 'Aspects of Electrosurgery was originally published in 1998 by Medical Engineering, The Toronto Hospital. The original credits (CREDITS, with its closing video) will be reproduced here.' } },
 ];
 const pages = {
-  glossary: { kicker: 'Reference', title: 'Glossary', body: 'The 1998 glossary of electrosurgical terms, searchable and linked from every lesson.' },
-  credits: { kicker: 'About', title: 'Credits', body: 'Aspects of Electrosurgery was originally published in 1998 by Medical Engineering, The Toronto Hospital. Full original credits will be reproduced here.' },
   about: { kicker: 'About', title: 'About this edition', body: 'This preview re-presents the original 1998 content, narration and video in a modern, accessible web app. The faithful rebuild of the original remains available.' },
 };
 
@@ -52,6 +73,9 @@ const ctx = {
   icon,
   params: [],
   route: 'home',
+  /** Hash of the previous screen ('#/lesson/ohms'), or null on first load:
+   *  reference screens (glossary, bibliography, credits) offer "Back" to it. */
+  prevRoute: null,
   reducedMotion: () => matchMedia('(prefers-reduced-motion: reduce)').matches,
 };
 
@@ -68,16 +92,20 @@ function placeholder(root, info, missing) {
       ${missing === null ? '' : `<p class="placeholder__note">${icon('clock', { size: 18 })}<span>${missing ? 'Coming in the full build.' : 'This page is a placeholder in the preview.'}</span></p>`}
       <div class="placeholder__actions">
         <a class="btn btn--primary" href="#/">${icon('arrowLeft', { size: 18 })}<span>Back to the course</span></a>
-        <a class="btn btn--ghost" href="../index.html">${icon('disc', { size: 18 })}<span>Open the 1998 original</span></a>
+        <a class="btn btn--ghost" href="../1998/${info.original ? `?m=${info.original}` : ''}">${icon('disc', { size: 18 })}<span>Open the 1998 original</span></a>
       </div>
     </section>`;
   document.title = `${info.title} - Aspects of Electrosurgery`;
   return () => {};
 }
 
+let currentHash = null;
 async function render() {
   const my = ++seq;
   const path = decodeURIComponent(location.hash.replace(/^#/, '')) || '/';
+  const hash = `#${path}`;
+  if (currentHash !== null && currentHash !== hash) ctx.prevRoute = currentHash;
+  currentHash = hash;
   try { cleanup?.(); } catch (e) { console.error(e); }
   cleanup = null;
   audio.stop();
@@ -100,11 +128,23 @@ async function render() {
   if (my !== seq) return; // a newer navigation won
 
   view.replaceChildren(root);
+  const fallback = () => (typeof route.fallback === 'function' ? route.fallback(ctx.params) : route.fallback) || pages.about;
   if (mod?.mount) {
     if (mod.title) document.title = `${mod.title} - Aspects of Electrosurgery`;
-    try { cleanup = mod.mount(root, ctx) || null; } catch (e) { console.error(e); cleanup = placeholder(root, route.fallback || pages.about, true); }
+    let result = null;
+    try {
+      result = mod.mount(root, ctx);
+      if (result && typeof result.then === 'function') result = await result;
+    } catch (e) {
+      if (my !== seq) return;
+      if (!/Failed to fetch dynamically imported module|Importing a module script failed|not in the catalog|error loading dynamically imported module/i.test(String(e?.message))) console.error(e);
+      root.replaceChildren();
+      result = placeholder(root, fallback(), true);
+    }
+    if (my !== seq) { try { if (typeof result === 'function') result(); } catch (e) { console.error(e); } return; }
+    cleanup = typeof result === 'function' ? result : null;
   } else if (route) {
-    cleanup = placeholder(root, route.fallback, true);
+    cleanup = placeholder(root, fallback(), true);
   } else {
     cleanup = placeholder(root, pages[pageKey] || { kicker: 'Not found', title: 'That page is not part of the course', body: 'The link may be from an older build. Head back to the course to continue.' }, pages[pageKey] ? false : null);
   }
@@ -139,6 +179,8 @@ function initTheme() {
 // Shell bits rendered from JS so the SVGs stay in one place.
 document.querySelector('[data-mark]').outerHTML = mark(30);
 document.querySelectorAll('[data-icon]').forEach((n) => { n.outerHTML = icon(n.dataset.icon, { size: 18 }); });
+// Area links of the mobile menu go to each area's first item (from the catalog).
+document.querySelectorAll('[data-area-start]').forEach((a) => { const ar = areas.find((x) => x.id === a.dataset.areaStart); const it = ar && areaStart(ar); if (it?.route) a.href = it.route; });
 initTheme();
 
 // Elevate the app bar once the page scrolls.

@@ -1,0 +1,67 @@
+/* Lesson "capacitive-coupling" (content/lessons/capacitive-coupling.js). The shared
+   laparoscopic kit styles (.lap-*) live in ./direct-coupling.css; .cc-* below. */
+@import url('./direct-coupling.css');
+
+.lap-tag--blue circle { fill: var(--blue-300); }
+.lap-tag--blue text { fill: var(--blue-300); }
+
+/* CLIN88 parallel-plate capacitor */
+.cc-gap { fill: rgb(99 216 198 / .04); stroke: none; transition: fill 400ms ease; }
+.cc-gap.is-on { fill: rgb(99 216 198 / .14); }
+.cc-plate { transition: filter 400ms ease; }
+.cc-plate.is-on { filter: drop-shadow(0 0 8px rgb(99 216 198 / .7)); }
+.cc-gapflow path { stroke: var(--amber-300); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 2 7; animation: cc-cross 600ms linear infinite; opacity: var(--cc-k, .6); filter: drop-shadow(0 0 3px rgb(255 211 107 / .8)); }
+@keyframes cc-cross { to { stroke-dashoffset: -9; } }
+.cc-formula text { font-family: var(--font-display); fill: #fff; font-style: italic; }
+.cc-C { font-size: 84px; font-weight: 600; }
+.cc-sym { font-size: 52px; fill: #aab7bc !important; }
+.cc-num { font-size: 34px; }
+.cc-den { font-size: 30px; }
+.cc-bar { stroke: #eaf0f1; stroke-width: 3; stroke-linecap: round; }
+
+/* cross-section */
+.cc-xs__air { fill: #070b0d; }
+.cc-xs__can { fill: none; stroke: #9aa8ae; transition: filter 400ms ease, stroke 400ms ease; }
+.cc-xs__ins { fill: none; stroke: #161c1f; transition: stroke 400ms ease; }
+.cc-xs__core { fill: #c9d3d7; transition: filter 400ms ease; }
+.cc-xs__can.is-on, .cc-xs__core.is-on { filter: drop-shadow(0 0 9px rgb(99 216 198 / .9)); }
+.cc-xs__can.is-on { stroke: #d7e2e6; }
+.cc-xs__ins.is-on { stroke: #33444b; filter: drop-shadow(0 0 6px rgb(99 216 198 / .7)); }
+.cc-xs__air.is-on { fill: #0c2421; }
+
+/* CLIN90 oscilloscopes + Z */
+.cc-scope rect { fill: #05090b; stroke: #3a464e; stroke-width: 2; }
+.cc-scope__grid { fill: none; stroke: #1c2a2f; stroke-width: 1.5; }
+.cc-scope__k { font-family: var(--font-sans); font-size: 22px; font-style: italic; font-weight: 600; fill: #e3eaed; }
+.cc-z text { font-family: var(--font-display); fill: #fff; font-style: italic; font-weight: 600; }
+.cc-z__big { font-size: 54px; }
+.cc-z__n { font-size: 38px; }
+.cc-z tspan { transition: fill 400ms ease; }
+.cc-z tspan.is-on { fill: var(--teal-300); }
+
+/* CLIN96 precautions */
+.cc-panel { fill: rgb(14 18 21 / .78); stroke: rgb(255 255 255 / .1); stroke-width: 1.5; }
+.cc-panel--solid { fill: rgb(14 18 21 / .9); }
+.cc-pre-main { transition: opacity 500ms ease; }
+.ls-stage.is-bursts .cc-pre-main { opacity: 0; }
+.cc-cap { font-family: var(--font-sans); font-size: 21px; font-weight: 600; fill: #e3eaed; }
+.cc-cap--sm { font-size: 17px; fill: #aab7bc; }
+.cc-peak { fill: none; stroke: var(--blue-300); stroke-width: 1.6; stroke-dasharray: 6 6; }
+.cc-peakk { font-family: var(--font-sans); font-size: 17px; font-weight: 600; fill: var(--blue-300); }
+.cc-axis { fill: none; stroke: #6c7a80; stroke-width: 2; }
+.cc-burst { fill: rgb(99 216 198 / .7); stroke: var(--teal-300); stroke-width: 2; filter: drop-shadow(0 0 8px rgb(99 216 198 / .6)); }
+
+/* CLIN97 / CLIN99 */
+.cc-body { fill: #8a4652; stroke: #4b1622; stroke-width: 2.5; }
+.cc-inset__frame { fill: rgb(8 11 14 / .92); stroke: rgb(255 255 255 / .2); stroke-width: 2; }
+
+@media (max-width: 760px) {
+  .cc-scope__k, .cc-cap { font-size: 30px; }
+  .cc-cap--sm, .cc-peakk { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cc-gapflow path { animation: none; }
+}
+
+/* CLIN97: keep the two panels clear of the step heading */
+.ls-stage.cc-low .sc-compare { top: 19%; bottom: 13%; }

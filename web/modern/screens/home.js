@@ -2,7 +2,17 @@
 // three numbered doors). Same information architecture: three learning areas,
 // the interactive ESU model, the exams, plus glossary/credits.
 
-import { areas, topicIds, trackableIds, allTopicIds, credits } from '../content/catalog.js';
+import { areas, topicIds, trackableIds, allTopicIds, credits, moduleItems, areaStart, course } from '../content/catalog.js';
+import { ambient, motionToggle } from '../lib/ambient.js';
+
+// Generated ambient loops (Grok, see README "Generated video"). Each starts and
+// ends on its poster still, so the poster is the layout and the clip a bonus.
+const HERO_LOOP = 'img/home_hero_loop.mp4';
+const AREA_LOOPS = {
+  hall: 'img/home_area_lecture.mp4',
+  lab: 'img/home_area_biomed.mp4',
+  or: 'img/home_area_or.mp4',
+};
 
 export const title = 'Course';
 
@@ -19,6 +29,7 @@ export function mount(root, ctx) {
     }
     return null;
   };
+  const kindLabel = (t) => (t.route?.startsWith('#/case/') ? 'video case' : 'lesson');
 
   const ring = (p, size = 44, label = '') => `
     <svg class="ring" viewBox="0 0 36 36" style="--p:${p};--size:${size}px" ${label ? `role="img" aria-label="${esc(label)}"` : 'aria-hidden="true"'}>
@@ -31,10 +42,11 @@ export function mount(root, ctx) {
       return `<li class="topic is-absent"><span class="check" aria-hidden="true"></span><span class="topic__title">${esc(t.title)}</span><span class="topic__note">not on the 1998 disc</span></li>`;
     }
     const done = progress.isDone(t.id);
-    return `<li class="topic${done ? ' is-done' : ''}">
+    const intro = t.kind === 'intro';
+    return `<li class="topic${done ? ' is-done' : ''}${intro ? ' is-intro' : ''}">
       <span class="check${done ? ' is-done' : ''}">${icon('check', { size: 12 })}</span>
-      <span class="topic__title">${esc(t.title)}</span>
-      <span class="visually-hidden">${done ? '(completed)' : ''}</span>
+      <a class="topic__title" href="${t.route}">${intro ? '<span class="topic__tag">Introduction</span> ' : ''}${esc(t.title)}</a>
+      <span class="visually-hidden">${done ? '(completed)' : ''} ${kindLabel(t)}</span>
     </li>`;
   };
 
@@ -49,7 +61,7 @@ export function mount(root, ctx) {
           <span class="module__count num">${done ? `${done}/` : ''}${ids.length}<span class="visually-hidden"> topics</span></span>
           <span class="module__chev">${icon('chevronDown', { size: 16 })}</span>
         </summary>
-        <ul class="topics" role="list">${m.topics.map(topicRow).join('')}</ul>
+        <ul class="topics" role="list">${[...(m.intro ? [m.intro] : []), ...m.topics].map(topicRow).join('')}</ul>
       </details>
     </li>`;
   };
@@ -60,15 +72,17 @@ export function mount(root, ctx) {
     const done = progress.count(track);
     const p = progress.ratio(track);
     const extras = [a.interactive && 'interactive model', a.exam && 'exam'].filter(Boolean).join(' + ');
+    const start = areaStart(a);
+    const more = [a.interactive, a.exam].filter(Boolean).map((x) => `<li class="topic topic--extra${progress.isDone(x.id) ? ' is-done' : ''}"><span class="check${progress.isDone(x.id) ? ' is-done' : ''}">${icon('check', { size: 12 })}</span><a class="topic__title" href="${x.route}">${esc(x.title)}</a></li>`).join('');
     return `<article class="card area" style="--area:var(--area-${a.n})" aria-labelledby="area-${a.id}">
-      <a class="card__media area__media" href="${a.route}" tabindex="-1" aria-hidden="true">
+      <a class="card__media area__media" href="${start.route}" tabindex="-1" aria-hidden="true">
         <img src="${a.image}" alt="" loading="lazy" decoding="async" width="1200" height="900">
         <span class="area__badge"><span class="area__pip"></span><span class="mono">${pad(a.n)}</span></span>
         <span class="area__icon">${icon(areaIcon[a.id], { size: 18 })}</span>
       </a>
       <div class="card__body area__body">
         <header class="area__head">
-          <h3 class="area__name" id="area-${a.id}"><a href="${a.route}">${esc(a.name)}</a></h3>
+          <h3 class="area__name" id="area-${a.id}"><a href="${start.route}">${esc(a.name)}</a></h3>
           <p class="area__sub serif">${esc(a.subtitle)}</p>
         </header>
         <p class="area__blurb">${esc(a.blurb)}</p>
@@ -78,12 +92,13 @@ export function mount(root, ctx) {
           ${extras ? `<span>+ ${extras}</span>` : ''}
         </div>
         <ol class="modules" role="list" aria-label="${esc(a.name)} syllabus">${a.modules.map(moduleRow).join('')}</ol>
+        <ul class="topics topics--extra" role="list" aria-label="${esc(a.name)} model and exam">${more}</ul>
         <div class="area__foot">
           <div class="area__progress">
             <div class="progress" style="--p:${p}" role="progressbar" aria-valuemin="0" aria-valuemax="${track.length}" aria-valuenow="${done}" aria-label="${esc(a.name)} progress"></div>
             <span class="meta num">${done} of ${track.length} complete</span>
           </div>
-          <a class="btn btn--secondary area__cta" href="${a.route}"><span>${esc(a.cta)}</span>${icon('arrowRight', { size: 18 })}</a>
+          <a class="btn btn--secondary area__cta" href="${start.route}"><span>Start: ${esc(start.title)}</span>${icon('arrowRight', { size: 18 })}</a>
         </div>
       </div>
     </article>`;
@@ -94,7 +109,7 @@ export function mount(root, ctx) {
     const score = progress.get(a.exam.id)?.score;
     return `<li class="exam-row">
       <span class="exam-row__pip" style="--area:var(--area-${a.n})"></span>
-      <span class="exam-row__title">${esc(a.name)}</span>
+      <a class="exam-row__title" href="${a.exam.route}">${esc(a.name)}</a>
       <span class="exam-row__state ${done ? 'is-done' : ''}">${done ? (score != null ? `${Math.round(score * 100)}%` : 'Passed') : 'Not taken'}</span>
     </li>`;
   }).join('');
@@ -106,7 +121,7 @@ export function mount(root, ctx) {
     const pAll = progress.ratio(everything);
     const next = nextUp();
     const started = doneAll > 0;
-    const resumeHref = next ? next.area.route : '#/quiz';
+    const resumeHref = !next ? '#/quiz' : started ? next.topic.route : areaStart(areas[0]).route;
     const resumeLabel = !next ? 'Review with the exams' : started ? `Continue: ${next.topic.title}` : 'Begin in the Lecture Hall';
 
     root.innerHTML = `
@@ -133,8 +148,11 @@ export function mount(root, ctx) {
             </div>
           </dl>
         </div>
-        <p class="hero__credit meta">${esc(credits.original)}.
-          <a href="${credits.originalHref}">Play the faithful original ${icon('external', { size: 14 })}</a></p>
+        <div class="hero__foot">
+          <p class="hero__credit meta">${esc(credits.original)}.
+            <a href="${credits.originalHref}">Play the faithful original ${icon('external', { size: 14 })}</a></p>
+          <span class="hero__motion" data-motion></span>
+        </div>
       </div>
     </section>
 
@@ -201,21 +219,47 @@ export function mount(root, ctx) {
         <p class="muted">${esc(credits.edition)}. The lectures, narration, video and exams are the original material; the presentation, artwork and interaction are rebuilt for current screens, keyboards and assistive technology. The faithful rebuild of the CD-ROM remains one click away.</p>
         <div class="colophon__actions">
           <a class="btn btn--secondary" href="${credits.originalHref}">${icon('disc', { size: 18 })}<span>Open the 1998 original</span></a>
+          <a class="btn btn--ghost" href="${course.intro.route}">${icon('play', { size: 18 })}<span>${esc(course.intro.title)}</span></a>
           <a class="btn btn--ghost" href="#/glossary">${icon('glossary', { size: 18 })}<span>Glossary</span></a>
+          <a class="btn btn--ghost" href="#/bibliography">${icon('book', { size: 18 })}<span>Bibliography</span></a>
           <a class="btn btn--ghost" href="#/credits">${icon('info', { size: 18 })}<span>Credits</span></a>
         </div>
       </div>
     </section>`;
   }
 
+  // Ambient motion: hero loops while in view (with a pause control); area
+  // pictures move only on hover/focus (touch: the one card most in view).
+  let motion = [];
+  function attachMotion() {
+    motion.forEach((m) => m.destroy());
+    motion = [];
+    const art = root.querySelector('.hero__art');
+    if (art && HERO_LOOP) {
+      motion.push(ambient(art, { src: HERO_LOOP, poster: 'img/hero.jpg', className: 'hero__video' }));
+      const slot = root.querySelector('[data-motion]');
+      const t = motionToggle({ className: 'hero__motion-btn' });
+      slot.append(t);
+      motion.push({ destroy: () => t.destroy() });
+    }
+    for (const a of areas) {
+      const src = AREA_LOOPS[a.id];
+      const card = root.querySelector(`[aria-labelledby="area-${a.id}"]`);
+      const media = card?.querySelector('.area__media');
+      if (src && media) motion.push(ambient(media, { src, poster: a.image, trigger: card, threshold: 0.35 }));
+    }
+  }
+
   render();
+  attachMotion();
 
   // Keep open <details> state across progress-driven re-renders.
   const off = progress.onChange(() => {
     const open = [...root.querySelectorAll('details[open] .module__title')].map((n) => n.textContent);
     render();
+    attachMotion();
     root.querySelectorAll('details').forEach((d) => { if (open.includes(d.querySelector('.module__title').textContent)) d.open = true; });
   });
 
-  return () => { off(); };
+  return () => { off(); motion.forEach((m) => m.destroy()); };
 }

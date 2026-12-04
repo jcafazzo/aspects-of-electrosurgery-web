@@ -1,0 +1,243 @@
+/* Module "The electric circuit in electrosurgery": shared stylesheet of the
+   lessons electric-circuit, ohms, analogy and preferential-flow (drawings from
+   ./electric-circuit.parts.js, class prefix ec-). Same visual language as
+   ./circuit.css (LEC19-24): glass source, metal resistor, teal current dots. */
+
+.ls-stage { --ec-current: #63d8c6; --ec-blood: #ff8f86; --ec-sine: #f5b83a; }
+.ec-svg { width: 100%; height: 100%; display: block; }
+
+/* ---------- conductors ---------- */
+.ec-wire { fill: none; stroke-linecap: round; }
+.ec-wire--shadow { stroke: #05080a; stroke-width: 12; }
+.ec-wire--core { stroke: #56646b; stroke-width: 6; transition: stroke 400ms ease, filter 400ms ease, opacity 500ms ease; }
+.ec-wire--core.is-on { stroke: var(--teal-300); filter: drop-shadow(0 0 8px rgb(99 216 198 / .7)); }
+.ec-cap { fill: #9aa8ae; }
+.ec-sine { fill: none; stroke: var(--ec-sine); stroke-linecap: round; }
+
+.ec-dots {
+  fill: none; stroke: var(--ec-current); stroke-width: 5.5; stroke-linecap: round;
+  stroke-dasharray: 0.1 18; filter: drop-shadow(0 0 3px var(--ec-current));
+  animation: ec-flow var(--ec-dur, 1.1s) linear infinite; transition: opacity 600ms ease;
+}
+@keyframes ec-flow { to { stroke-dashoffset: -18.1; } }
+.ec-dots--blood { --ec-current: var(--ec-blood); stroke-width: 7; stroke-dasharray: 0.1 22; animation-name: ec-flow-b; animation-duration: var(--ec-dur, 1.6s); }
+@keyframes ec-flow-b { to { stroke-dashoffset: -22.1; } }
+.ls-stage.is-paused .ec-dots, .ls-stage.is-paused .ec-heart__beat, .ls-stage.is-paused .ec-pulse { animation-play-state: paused; }
+
+/* highlight rings around components (lit by data-hl / .is-on) */
+.ec-ring { fill: none; stroke: var(--teal-300); stroke-width: 3; opacity: 0; transition: opacity 450ms ease; filter: drop-shadow(0 0 10px rgb(99 216 198 / .55)); }
+.ec-ring.is-on, .ec-ring.is-hover { opacity: 1; }
+
+/* labels */
+.ec-lab { font-family: var(--font-sans); font-size: 24px; font-weight: 500; fill: #c9d4d8; transition: fill 400ms ease, opacity 500ms ease; }
+.ec-lab.is-on, .ec-lab.is-hover { fill: var(--teal-200); }
+.ec-lab--title { font-family: var(--font-serif); font-style: italic; font-size: 26px; fill: #eaf0f1; }
+.ec-lab--note { font-size: 17px; fill: #aab7bc; }
+.ec-lab--note tspan.ec-em { font-style: italic; fill: var(--ec-sine); }
+.ec-lab--note tspan.ec-k { font-weight: 700; fill: #ff8f86; }
+.ec-lab--blood.is-on, .ec-lab--blood.is-hover { fill: #ffb3ad; }
+
+/* ---------- switch ---------- */
+.ec-switch path { stroke: #c9d4d8; stroke-width: 7; stroke-linecap: round; fill: none; }
+.ec-switch circle { fill: #9aa8ae; }
+.ec-switch__post { stroke: #05080a; stroke-width: 3; }
+.ec-lever { transform: rotate(-32deg); transition: transform 450ms cubic-bezier(.3, 1.4, .5, 1); }
+.ec-closed .ec-lever { transform: none; }
+
+/* ---------- ammeter ---------- */
+.ec-meter__ticks path { stroke: #1d2326; stroke-width: 1.6; }
+.ec-meter__num text { font-family: var(--font-sans); font-size: 12px; font-weight: 600; fill: #1d2326; }
+.ec-meter__unit { font-family: var(--font-sans); font-size: 10px; font-weight: 700; letter-spacing: .18em; fill: #3a464e; }
+.ec-needle path { stroke: #d6402f; stroke-width: 2.6; stroke-linecap: round; }
+.ec-needle { transform: rotate(-60deg); transition: transform 380ms cubic-bezier(.3, 1.3, .5, 1); }
+
+/* ---------- cardiovascular ---------- */
+.ec-vessel { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.ec-vessel--edge { stroke: #4a0d0b; }
+.ec-vessel--core { stroke: #c4302a; transition: stroke 400ms ease, filter 400ms ease; }
+.ec-vessel--sheen { stroke: #ff9f97; opacity: .35; transform: translateY(-5px); }
+.ec-cv__vessels.is-on .ec-vessel--core, .ec-cv__vessels.is-hover .ec-vessel--core, .ec-vessel--core.is-on { stroke: #e8463d; filter: drop-shadow(0 0 10px rgb(255 120 110 / .65)); }
+.ec-bed__fill { fill: #3b0c0b; }
+.ec-bed__mesh ellipse { fill: #1a0807; stroke: #d9403a; stroke-width: 4.5; }
+.ec-bed__rim { fill: none; stroke: #c4302a; stroke-width: 10; }
+.ec-heart__beat { transform-box: fill-box; transform-origin: 50% 60%; animation: ec-beat 1s ease-in-out infinite; }
+@keyframes ec-beat { 0%, 100% { transform: scale(1); } 12% { transform: scale(1.06); } 24% { transform: scale(.99); } 36% { transform: scale(1.03); } }
+.ec-heart .ec-ring, .ec-bed .ec-ring { stroke: #ff9f97; filter: drop-shadow(0 0 12px rgb(255 120 110 / .6)); }
+
+/* glass panels (two-panel analogy / branching layouts) */
+.ec-panel { fill: rgb(255 255 255 / .025); stroke: rgb(255 255 255 / .09); stroke-width: 1.5; }
+.ec-panel.is-on { stroke: rgb(99 216 198 / .5); }
+
+/* equivalence chips (current ~ blood flow ...) */
+.ec-chip rect { fill: rgb(10 13 16 / .86); stroke: rgb(99 216 198 / .55); stroke-width: 1.5; }
+.ec-chip text { font-family: var(--font-display); font-size: 30px; font-weight: 600; fill: #eaf0f1; }
+.ec-chip .ec-tilde { fill: var(--teal-300); }
+
+/* formula (Ohm's law) */
+.ec-formula { font-family: var(--font-serif); font-style: italic; font-size: 76px; fill: #eaf0f1; }
+.ec-formula .ec-f { transition: fill 400ms ease; }
+.ec-formula .ec-f.is-on, .ec-formula .ec-f.is-hover { fill: var(--amber-300); }
+.ec-formula .ec-bar { stroke: #eaf0f1; stroke-width: 3.5; }
+.ec-up { font-family: var(--font-sans); font-style: normal; font-weight: 700; font-size: 44px; fill: var(--teal-300); }
+.ec-legend { font-family: var(--font-serif); font-style: italic; font-size: 21px; fill: #aab7bc; }
+
+/* ---------- HTML overlays inside scenes ---------- */
+.ec-html { position: absolute; inset: 0; }
+.ec-card {
+  position: absolute; max-width: 44%; padding: clamp(8px, 1.3vw, 16px) clamp(12px, 1.6vw, 20px);
+  border-radius: var(--radius-md, 12px); border: 1px solid rgb(255 255 255 / .12);
+  background: linear-gradient(180deg, rgb(23 29 34 / .86), rgb(10 13 16 / .86));
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  box-shadow: 0 20px 50px -20px rgb(0 0 0 / .8);
+  font-size: clamp(.8125rem, .55rem + .8vw, 1.0625rem); line-height: 1.4; color: #dfe7e9;
+}
+.ec-card__k { display: block; font-size: .72em; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--teal-200); margin-bottom: 2px; }
+.ec-card--blood .ec-card__k { color: #ffb3ad; }
+
+/* toggle switch button (LEC2) */
+.ec-swbtn {
+  position: absolute; left: 50%; top: 20.7%; width: 15%; height: 15%; transform: translate(-50%, -50%);
+  border: 0; border-radius: 14px; background: transparent; cursor: pointer;
+}
+.ec-swbtn:focus-visible { outline: 2px solid var(--teal-300); outline-offset: 2px; }
+.ec-swbtn:hover { background: rgb(99 216 198 / .08); }
+.ec-prompt {
+  position: absolute; left: 50%; top: 31%; transform: translateX(-50%); white-space: nowrap;
+  font-size: clamp(.8125rem, .5rem + .9vw, 1.0625rem); font-weight: 600; color: var(--amber-300); text-align: center;
+  transition: opacity 400ms ease; pointer-events: none;
+}
+.ec-closed .ec-prompt { opacity: 0; }
+.ec-arrow { fill: var(--amber-300); animation: ec-nudge 1.1s ease-in-out infinite; transition: opacity 300ms ease; }
+.ec-closed .ec-arrow { opacity: 0; }
+@keyframes ec-nudge { 50% { transform: translate(var(--nx, 0), var(--ny, 0)); } }
+
+/* sliders (LEC5 / LECB) */
+.ec-slider {
+  position: absolute; display: grid; justify-items: center; gap: 4px; transform: translate(-50%, -50%);
+  font-size: clamp(.6875rem, .5rem + .5vw, .875rem); color: #c9d4d8; font-weight: 600;
+}
+.ec-slider input[type=range] {
+  writing-mode: vertical-lr; direction: rtl; height: clamp(70px, 15vw, 190px); width: 30px; margin: 0;
+  accent-color: var(--teal-400); cursor: ns-resize;
+}
+.ec-slider input[type=range]:focus-visible { outline: 2px solid var(--teal-300); outline-offset: 4px; border-radius: 6px; }
+.ec-slider__inc { font-size: .8em; font-weight: 500; color: #8e9ca2; display: flex; align-items: center; gap: 3px; }
+.ec-read {
+  position: absolute; transform: translate(-50%, 0); padding: 2px 10px; border-radius: 8px;
+  background: rgb(10 13 16 / .8); border: 1px solid rgb(99 216 198 / .4);
+  font: 600 clamp(.8125rem, .55rem + .8vw, 1.125rem)/1.3 var(--font-mono); color: var(--teal-100); font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 760px) {
+  .ec-lab { font-size: 36px; }
+  /* phones: keep the panel titles and part labels (the player grows SVG text to
+     >= 11.5 px); only notes and the legend are dropped */
+  .ec-lab--note, .ec-legend { display: none; }
+  .ec-lab--sm { font-size: 28px; }
+  .ec-lab--title { font-size: 34px; }
+  .ec-lab--title.ec-lab--sm { font-size: 25px; }
+  .ec-chip text { font-size: 40px; }
+  .ec-hide-m { display: none; }
+  .ec-card { max-width: 60%; font-size: .75rem; padding: 6px 9px; }
+  .ec-prompt { font-size: .6875rem; top: 32%; }
+  .ec-slider { font-size: .625rem; }
+  .ec-slider__inc { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ec-dots { animation: none; stroke-dasharray: 0.1 22; }
+  .ec-heart__beat, .ec-arrow { animation: none; }
+  .ec-lever, .ec-needle { transition: none; }
+}
+
+/* ---------- lesson electric-circuit (LEC1-3) ---------- */
+.ec-lever, .ec-needle { transform-box: view-box; }
+.ec-switch--closed .ec-lever { transform: none; }
+.ec-retglow { opacity: 0; transition: opacity 400ms ease; }
+.ec-retglow.is-on { opacity: 1; }
+.ec-flow-closed { opacity: 0; }
+.ec-closed .ec-flow-closed { opacity: 1; }
+.ec-dots--l3 { opacity: 0; }
+.ls-stage.is-flow .ec-dots--l3 { opacity: 1; }
+.ec-lift { transition: transform 900ms var(--ease-out), opacity 700ms ease; }
+.ls-stage.is-broken .ec-lift { transform: translate(90px, -70px); opacity: .45; }
+
+/* ---------- lesson ohms (LEC4, LEC5, LECB, LEC7) ---------- */
+.ec-oh-run { opacity: 0; --ec-dur: 1.4s; }
+.ls-stage.is-run .ec-oh-run { opacity: 1; }
+.ec-oh-meter .ec-needle, .ec-oh-meter4 .ec-needle { transition: transform 1.4s cubic-bezier(.3, 1.2, .5, 1); }
+.ls-stage.is-run .ec-oh-meter .ec-needle, .ec-oh-meter4 .ec-needle { transform: rotate(-6deg); }
+.ec-oh-live { opacity: 0; transition: opacity 400ms ease; }
+.ec-oh-slow { --ec-dur: 1.6s; }
+.ls-stage.is-analogy .ec-circuit .ec-wire--core { stroke: #c4302a; filter: drop-shadow(0 0 8px rgb(255 120 110 / .6)); transition: stroke 1.2s ease, filter 1.2s ease; }
+.ls-stage.is-analogy .ec-oh-slow { --ec-current: var(--ec-blood); }
+.ec-oh-meter4 .ec-needle { transition: none; }
+
+/* ---------- lesson analogy (LEC8-12) ---------- */
+.ec-wire--core.is-hover { stroke: var(--teal-300); filter: drop-shadow(0 0 8px rgb(99 216 198 / .7)); }
+.ec-lab--s20 { font-size: 20px; }
+.ec-an-mv { display: none; }
+.ec-an-res { transform-box: fill-box; transform-origin: 50% 50%; transition: transform 1s var(--ease-out); }
+.ls-stage.is-less .ec-an-res { transform: scaleY(.62); }
+.ec-an-blood { transition: opacity 400ms ease; }
+.ls-stage.is-wide .ec-an-blood { --ec-dur: .9s; }
+.ec-lumen__wall { fill: #b52a24; stroke: #4a0d0b; stroke-width: 5; }
+.ec-lumen__hole { fill: #140707; stroke: #ff9f97; stroke-width: 2; transition: r 1.4s var(--ease-out); }
+.ls-stage.is-wide .ec-lumen__hole { r: 38px; }
+.ec-drive path { fill: none; stroke: #ffb3ad; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+.ec-cvcard {
+  position: absolute; left: 56.8%; top: 48.6%; transform: translate(-50%, -50%); width: 28%;
+  display: grid; gap: 4px; text-align: center; pointer-events: none;
+}
+.ec-cvcard__t { font: italic 600 clamp(.9rem, .5rem + 1.3vw, 1.6rem)/1.15 var(--font-serif); color: #eaf0f1; }
+.ec-cvcard__d { font: italic clamp(.75rem, .5rem + .6vw, 1rem)/1.35 var(--font-serif); color: #ffd0cb; }
+.ec-cvcard:not(.is-title) .ec-cvcard__t { color: #ffb3ad; font-style: normal; font-family: var(--font-display); }
+@media (max-width: 760px) {
+  .ec-cvcard__d { display: none; }
+  .ec-lab--s20 { display: none; }
+}
+
+/* ---------- lesson preferential-flow (LEC13-18) ---------- */
+@property --pf-w { syntax: '<length>'; inherits: true; initial-value: 28px; }
+.pf-tube path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.pf-tube { --pf-w: 28px; transition: --pf-w 1.4s var(--ease-out); }
+.pf-v0 { --pf-w: 46px; }
+.ls-stage.is-pref .pf-v1 { --pf-w: 46px; }
+.ls-stage.is-pref .pf-v2 { --pf-w: 13px; }
+.ls-stage.is-pref .pf-v3 { --pf-w: 26px; }
+.pf-edge { stroke: #4a0d0b; stroke-width: calc(var(--pf-w) + 7px); }
+.pf-core { stroke: #c4302a; stroke-width: var(--pf-w); }
+.pf-sheen { stroke: #ff9f97; opacity: .32; stroke-width: calc(var(--pf-w) * .22); transform: translateY(-4px); }
+
+.pf-d { stroke-width: 10px; --pf-gap: 39; stroke-dasharray: 0.1 calc(var(--pf-gap) * 1px); animation: pf-flow var(--ec-dur, 1s) linear infinite; transition: opacity 600ms ease; }
+.ec-dots--blood.pf-d { stroke-width: 12px; }
+@keyframes pf-flow { to { stroke-dashoffset: calc(var(--pf-gap) * -1px - .1px); } }
+.pf-d0, .pf-dout { --pf-gap: 13; }
+.ls-stage.is-pref .pf-dv1, .ls-stage.is-pref .pf-de2 { --pf-gap: 16; --ec-dur: .7s; }
+.ls-stage.is-pref .pf-dv2 { --pf-gap: 62; --ec-dur: 1.5s; }
+.ls-stage.is-pref .pf-dv3 { --pf-gap: 34; --ec-dur: 1.1s; }
+.ls-stage.is-pref .pf-de1, .ls-stage.is-pref .pf-de3 { --pf-gap: 56; --ec-dur: 1.5s; }
+.pf-single .pf-dv1, .pf-single .pf-dv2, .pf-single .pf-dv3, .pf-single .pf-dout { opacity: 0; }
+.ls-stage.is-split .pf-single .pf-dv1, .ls-stage.is-split .pf-single .pf-dv2, .ls-stage.is-split .pf-single .pf-dv3,
+.ls-stage.is-merge .pf-single .pf-dout { opacity: 1; }
+
+.pf-r > g { transform-box: fill-box; transform-origin: 50% 50%; transition: transform 1.4s var(--ease-out); }
+.ls-stage.is-pref .pf-r2 > g { transform: scale(.45, .72); }
+.ls-stage.is-pref .pf-r1 > g, .ls-stage.is-pref .pf-r3 > g { transform: scale(1.08, 1.06); }
+.pf-elec .ec-ring, .pf-vasc .ec-ring { stroke-width: 5; }
+.pf-vasc .ec-ring { stroke: #ff9f97; }
+
+.pf-sym text { font-family: var(--font-serif); font-style: italic; font-size: 25px; fill: #dfe7e9; transition: fill 400ms ease; }
+.pf-sym .pf-arrow { fill: none; stroke: #ff6f61; stroke-width: 1.6; stroke-linejoin: round; }
+.pf-sym.is-on text { fill: var(--teal-200); }
+.pf-sub { font-size: 15px; }
+.pf-eq { font-family: var(--font-serif); font-style: italic; font-size: 24px; fill: #dfe7e9; }
+.pf-io text { font-family: var(--font-sans); font-size: 12px; font-weight: 600; letter-spacing: .12em; fill: #8e9ca2; }
+.pf-press path { fill: none; stroke: var(--amber-300); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.pf-dim path { stroke: #eaf0f1; stroke-width: 4; stroke-dasharray: 6 6; }
+.ec-panel[data-hl] { transition: stroke 400ms ease; }
+@media (max-width: 760px) {
+  .pf-sym, .pf-io { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf-d { animation: none; }
+}

@@ -1,0 +1,89 @@
+/* Lesson "bioheat" (content/lessons/bioheat.js): LEC33-LEC34. */
+.bh-eq, .bh-lab { position: absolute; inset: 0; }
+
+/* ---- LEC33 equation ---- */
+.bh-lhs text { font-family: var(--font-serif); font-style: italic; font-size: 34px; fill: #eaf0f1; text-anchor: middle; }
+.bh-eqs { font-family: var(--font-serif); font-size: 70px; fill: var(--teal-300); text-anchor: middle; }
+.bh-sym text { font-family: var(--font-serif); font-style: italic; font-size: 96px; fill: #eaf0f1; text-anchor: middle; transition: fill 250ms ease; }
+.bh-sym rect { fill: transparent; stroke: transparent; stroke-width: 2; transition: fill 250ms ease, stroke 250ms ease; }
+.bh-sym.is-sel rect, .bh-sym.is-on rect { fill: rgb(47 192 171 / .16); stroke: var(--teal-300); filter: drop-shadow(0 0 14px rgb(99 216 198 / .5)); }
+.bh-sym.is-sel text, .bh-sym.is-on text { fill: #ffd36b; }
+.ls-stage.is-question .bh-sym rect { stroke: rgb(165 235 223 / .25); stroke-dasharray: 5 6; }
+.ls-stage.is-question .bh-sym.is-sel rect { stroke-dasharray: none; stroke: var(--teal-300); }
+.bh-sup { font-family: var(--font-serif); font-size: 44px; fill: #eaf0f1; }
+.bh-bar { stroke: #eaf0f1; stroke-width: 4; stroke-linecap: round; }
+.bh-sym, .bh-lhs, .bh-eqs, .bh-sup, .bh-bar { opacity: .35; transition: opacity 700ms ease; }
+.ls-stage.is-eq .bh-sym, .ls-stage.is-eq .bh-lhs, .ls-stage.is-eq .bh-eqs, .ls-stage.is-eq .bh-sup, .ls-stage.is-eq .bh-bar,
+.ls-stage.is-question .bh-eq *, .ls-stage.is-right .bh-eq * { opacity: 1; }
+
+/* the green name box of 1998 */
+.bh-name { position: absolute; left: 78%; top: 30%; width: 19%; margin: 0; padding: clamp(6px, 1vw, 12px); border-radius: var(--radius-md); text-align: center;
+  background: linear-gradient(180deg, rgb(8 58 52 / .9), rgb(6 36 32 / .9)); border: 1px solid rgb(99 216 198 / .4);
+  font-family: var(--font-serif); font-style: italic; font-size: clamp(.8125rem, .5rem + .9vw, 1.25rem); color: #ffe8a6;
+  opacity: 0; transform: translateY(6px); transition: opacity 250ms ease, transform 300ms var(--ease-out); }
+.bh-name.is-shown { opacity: 1; transform: none; }
+.bh-name:empty { display: none; }
+/* phrases of the text and their symbols */
+.bh-chips { position: absolute; left: 4%; bottom: 7%; margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px 10px; }
+.bh-chips li { display: inline-flex; align-items: center; gap: 10px; padding: 5px 12px; border-radius: 999px; background: rgb(10 13 16 / .7); border: 1px solid rgb(255 255 255 / .14);
+  font-size: clamp(.6875rem, .5rem + .55vw, .9375rem); font-weight: 600; color: #c9d4d8; transition: background 250ms ease, border-color 250ms ease, color 250ms ease; }
+.bh-chips b { font-family: var(--font-serif); font-style: italic; font-size: 1.25em; color: var(--teal-200); }
+.bh-chips li.is-on, .bh-chips li.is-sel { background: rgb(8 58 52 / .9); border-color: var(--teal-300); color: #fff; }
+.ls-stage:not(.is-question) .bh-chips { opacity: 0; transition: opacity 400ms ease; }
+.ls-stage.is-b-t .bh-chips, .ls-stage.is-b-rho .bh-chips, .ls-stage.is-b-sigma .bh-chips { opacity: 1; }
+
+/* ---- LEC34 sliders + thermometer ---- */
+.bh-tube { fill: rgb(10 13 16 / .8); stroke: rgb(234 240 241 / .45); stroke-width: 2; }
+.bh-bulb { fill: #ff4b3a; stroke: rgb(234 240 241 / .45); stroke-width: 2; filter: drop-shadow(0 0 10px rgb(255 75 58 / .6)); }
+.bh-merc { transition: y 300ms var(--ease-out), height 300ms var(--ease-out); filter: drop-shadow(0 0 6px rgb(255 122 61 / .7)); }
+.bh-mark path { stroke: #8e9ca2; stroke-width: 2; }
+.bh-mark text { font-family: var(--font-sans); font-size: 20px; font-weight: 600; fill: #8e9ca2; }
+.bh-mark.is-on path { stroke: #ffd36b; }
+.bh-mark.is-on text { fill: #ffd36b; }
+.bh-incr path { fill: none; stroke: var(--teal-400); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.bh-incr text { font-family: var(--font-serif); font-style: italic; font-size: 30px; fill: var(--teal-300); }
+.bh-title__s { font-family: var(--font-serif); font-style: italic; font-size: 22px; fill: #aab7bc; }
+.bh-eq2 text { font-family: var(--font-serif); font-style: italic; font-size: 56px; fill: #eaf0f1; }
+.bh-eq2 .bh-eq2__l { font-size: 26px; }
+.bh-eq2 .bh-eq2__s { font-style: normal; fill: var(--teal-300); }
+.bh-eq2 .bh-eq2__sup { font-size: 26px; font-style: normal; }
+.bh-eq2__bar { stroke: #eaf0f1; stroke-width: 3; }
+.bh-term rect { fill: transparent; stroke: transparent; stroke-width: 2; transition: fill 250ms ease, stroke 250ms ease; }
+.bh-term.is-on rect { fill: rgb(255 211 107 / .16); stroke: #ffd36b; filter: drop-shadow(0 0 12px rgb(255 211 107 / .45)); }
+.bh-term.is-on text { fill: #ffd36b; }
+.bh-eq2 > * { transition: opacity 250ms ease; }
+.bh-lab.has-panel .bh-eq2 > :not(.is-on), .bh-lab.has-panel .bh-title__s { opacity: .15; }
+
+.bh-sliders { position: absolute; left: 33%; top: 20%; height: 64%; display: flex; gap: clamp(10px, 2.6vw, 30px); }
+.bh-sl { display: grid; grid-template-rows: 1fr auto; justify-items: center; gap: 8px; height: 100%; padding: 10px 6px 8px; border-radius: 999px;
+  background: linear-gradient(90deg, rgb(255 255 255 / .04), rgb(255 255 255 / .1), rgb(255 255 255 / .04)); border: 1px solid rgb(255 255 255 / .14); transition: border-color 250ms ease, box-shadow 250ms ease; }
+.bh-sl.is-on { border-color: #ffd36b; box-shadow: 0 0 18px -4px rgb(255 211 107 / .6); }
+.bh-sl input { writing-mode: vertical-lr; direction: rtl; width: 28px; height: 100%; margin: 0; accent-color: var(--teal-400); cursor: grab; }
+.bh-sl span { font-family: var(--font-serif); font-style: italic; font-size: clamp(.75rem, .5rem + .7vw, 1.0625rem); color: #eaf0f1; padding: 2px 8px; border-radius: 6px; background: rgb(255 211 107 / .12); }
+.bh-sl.is-on span { background: rgb(255 211 107 / .3); }
+
+.bh-panel { position: absolute; left: 58%; right: 3%; top: 25%; padding: clamp(8px, 1.2vw, 14px) clamp(10px, 1.6vw, 18px); border-radius: var(--radius-md);
+  background: rgb(8 10 12 / .9); border: 1px solid rgb(255 255 255 / .16); box-shadow: 0 20px 50px -20px rgb(0 0 0 / .9);
+  font-family: var(--font-serif); font-size: clamp(.75rem, .5rem + .65vw, 1rem); line-height: 1.4; color: #eaf0f1; opacity: 0; transition: opacity 250ms ease; pointer-events: none; }
+.bh-panel.is-shown { opacity: 1; }
+.bh-panel p { margin: 0; }
+.bh-panel__k { font-family: var(--font-sans); font-weight: 800; font-style: italic; color: #ffd36b; margin-bottom: 4px !important; }
+.bh-readout { position: absolute; left: 63%; right: 3%; bottom: 4%; margin: 0; padding: 8px 12px; border-radius: var(--radius-md); border-left: 4px solid #ffd36b;
+  background: rgb(10 13 16 / .8); font-size: clamp(.6875rem, .45rem + .65vw, 1rem); line-height: 1.35; color: #ffe8a6; }
+.bh-lab[data-tier="t0"] .bh-readout { border-left-color: var(--teal-300); color: #d3f5ef; }
+.bh-lab[data-tier="t4"] .bh-readout { border-left-color: #ff4b3a; color: #ffc2b8; }
+.ls-stage:not(.is-try) .bh-readout { opacity: .85; }
+
+@media (max-width: 760px) {
+  .bh-chips { display: none; }
+  .bh-name { left: 74%; width: 24%; }
+  .bh-lhs text { font-size: 42px; }
+  .bh-panel, .bh-title__s, .bh-eq2 .bh-eq2__l { display: none; }
+  .bh-sliders { top: 22%; height: 62%; left: 30%; gap: 6px; }
+  .bh-sl { padding: 6px 1px; }
+  .bh-sl input { width: 20px; }
+  .bh-sl span { padding: 1px 3px; }
+  .bh-mark text { font-size: 30px; }
+  .bh-incr { display: none; }
+  .bh-readout { left: 61%; top: 52%; bottom: 3%; padding: 4px 6px; overflow: hidden; font-size: .75rem; line-height: 1.25; }
+}

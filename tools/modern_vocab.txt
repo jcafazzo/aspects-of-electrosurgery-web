@@ -1,0 +1,54 @@
+# Shared vocabulary for local captioning (tools/modern_transcribe.sh) and proofreading.
+# One term per line; '#' lines are comments. The terms (not comments) are passed to
+# whisper as the initial prompt, so keep the list focused (whisper keeps ~220 tokens).
+electrosurgery
+electrosurgical
+electrosurgical unit
+ESU
+desiccation
+fulguration
+coagulation
+cutting waveform
+blend
+dispersive electrode
+return electrode
+active electrode
+hemostasis
+haemostasis
+capacitive coupling
+direct coupling
+insulation failure
+laparoscopic
+laparoscopy
+trocar
+cannula
+monopolar
+bipolar
+duty cycle
+current density
+impedance
+resistance
+Ohm's law
+bioheat equation
+kilohertz
+radio frequency
+contact quality monitor
+plume
+urology
+transurethral resection
+pacemaker
+hemostat
+TURP
+resectoscope
+obturator
+ULPA
+eschar
+fulgurate
+forceps
+cannulae
+laparotomy
+peritonitis
+asystole
+defibrillator
+electromedical
+iontophoresis

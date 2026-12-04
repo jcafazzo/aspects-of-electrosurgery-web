@@ -1,0 +1,92 @@
+/* Urology lesson (content/lessons/urology.js): bespoke SVG scene styles.
+   Scenes are 960x540 SVGs; labels are sized for the 390px phone stage in the
+   media query at the end (>= 14px rendered). Cue states come from the player:
+   .ls-stage.is-<beat>, [data-at].is-shown, [data-hl].is-on. */
+
+.uro-t { font-family: var(--font-sans); font-size: 26px; font-weight: 600; fill: #e3ebee; paint-order: stroke; stroke: rgb(8 11 14 / .9); stroke-width: 7px; stroke-linejoin: round; }
+.uro-t--muted { fill: #a7b6bc; font-weight: 500; }
+.uro-t--accent { fill: var(--teal-200); }
+.uro-t--heat { fill: var(--amber-300); }
+.uro-t--big { font-size: 40px; font-weight: 700; }
+.uro-lead { fill: none; stroke: rgb(201 212 216 / .7); stroke-width: 2; stroke-dasharray: 3 5; }
+
+/* anatomy (schematic, not to scale) */
+.uro-body { fill: #2a1b1c; stroke: #c98d70; stroke-width: 5; stroke-linejoin: round; }
+.uro-organ { fill: #3c2522; stroke: #9a644d; stroke-width: 3; }
+.uro-organ--prostate { fill: #4d2b2b; stroke: #c07f66; }
+.uro-urethra { fill: none; stroke: #6d3f37; stroke-width: 22; stroke-linecap: round; }
+.uro-steel { fill: none; stroke-linecap: round; }
+.uro-steel--outer { stroke: #8d9aa1; stroke-width: 16; }
+.uro-steel--inner { stroke: #d6dde0; stroke-width: 5; opacity: .85; }
+.uro-loop { fill: none; stroke: #e9eef0; stroke-width: 4; }
+.uro-pad { fill: #aeb9be; stroke: #e6edf0; stroke-width: 2; }
+.uro-cable { fill: none; stroke: #5f6d74; stroke-width: 4; stroke-linecap: round; }
+.uro-handle { fill: #3b464d; stroke: #8d9aa1; stroke-width: 2; }
+
+/* current and heat */
+.uro-heat { fill: url(#uro-heat-grad); opacity: 0; transition: opacity 700ms ease; }
+.uro-heat.is-shown, .uro-heat.is-on { opacity: 1; }
+.uro-spark { fill: var(--amber-300); stroke: #fff6d8; stroke-width: 2; filter: drop-shadow(0 0 8px rgb(255 211 107 / .9)); }
+.uro-dim { transition: opacity 600ms ease; }
+
+/* pathways step: once the loop touches the sheath the tip/shaft paths fade */
+.ls-stage.is-touch .uro-normal { opacity: .14; }
+.ls-stage.is-touch .uro-loop--free { opacity: 0; }
+.uro-loop--touch { opacity: 0; transition: opacity 400ms ease; }
+.ls-stage.is-touch .uro-loop--touch { opacity: 1; }
+
+/* pad placement step: the thigh pad gives way to the below-knee pad */
+.ls-stage.is-below .uro-padA { opacity: .12; }
+
+/* bars (underwater step) */
+.uro-bar { rx: 6px; transition: transform 900ms var(--ease-out, ease); transform-box: fill-box; transform-origin: left center; }
+.uro-bar--base { fill: #4a565d; }
+.uro-bar--hi { fill: var(--teal-400); filter: drop-shadow(0 0 8px rgb(47 192 171 / .5)); transform: scaleX(.05); }
+.uro-bar--hi.is-shown { transform: none; }
+.uro-gauge-track { fill: none; stroke: #2f3a40; stroke-width: 22; stroke-linecap: round; }
+.uro-gauge-fill { fill: none; stroke: var(--amber-400); stroke-width: 22; stroke-linecap: round; stroke-dasharray: 1 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1400ms var(--ease-out, ease); filter: drop-shadow(0 0 10px rgb(245 184 58 / .5)); }
+.uro-gauge-fill.is-shown { stroke-dashoffset: 0; }
+
+/* capacitive currents: displacement current arrows pulse */
+.uro-cap { stroke: var(--teal-300); stroke-width: 3; fill: none; stroke-linecap: round; }
+.uro-ins { fill: #c9a15a; opacity: .55; }
+.uro-sheath-x { fill: #8d9aa1; }
+.uro-elec-x { fill: #e9eef0; }
+
+/* heat equation as a stacked fraction (equation card) */
+.uro-frac { display: inline-grid; vertical-align: middle; text-align: center; margin-left: .2em; }
+.uro-frac > span:first-child { border-bottom: 2px solid currentColor; padding: 0 .2em .06em; }
+.uro-frac > span:last-child { padding: .06em .2em 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .uro-bar, .uro-gauge-fill, .uro-heat { transition: none; }
+}
+
+@media (max-width: 760px) {
+  .uro-t { font-size: 38px; stroke-width: 9px; }
+  .uro-t--big { font-size: 46px; }
+  .uro-sec { display: none; }
+}
+.uro-body--fill { stroke: none; }
+.uro-skin { fill: none; stroke: #c98d70; stroke-width: 5; stroke-linecap: round; }
+
+/* positioned boxes for original figures and side diagrams */
+.uro-boxed { position: absolute; inset: 0; }
+.uro-box { position: absolute; }
+.uro-box > .sc-figure { position: absolute; inset: 0; }
+.uro-box--photo { left: 40%; top: 3%; width: 56%; height: 84%; }
+.uro-box--fig { left: 2%; top: 22%; width: 46%; height: 60%; }
+.uro-box--sec { left: 50%; top: 14%; width: 48%; height: 70%; }
+.uro-box > .sc-svg { width: 100%; height: 100%; }
+@media (max-width: 760px) {
+  .uro-box--fig { display: none; }
+  .uro-box--sec { left: 4%; width: 92%; top: 20%; height: 64%; }
+  .uro-box--photo { left: 55%; width: 43%; top: 3%; height: 84%; }
+  /* figure() never scales below 0.5x; the phone stage needs less */
+  .uro-box--photo .sc-figure { place-items: start center; }
+  .uro-box--photo .sc-figure__frame { transform: scale(.68); transform-origin: 50% 0; }
+}
+
+/* URO11: the 1998 movie stretched the muscle2 crop over muscle1 (326x415);
+   fill the frame the same way instead of letterboxing it. */
+.uro-box--photo .sc-figure__frame img { object-fit: fill; }

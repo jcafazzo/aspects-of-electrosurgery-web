@@ -1,0 +1,108 @@
+/* Module "The dispersive electrode" (Biomed Lab): pad-design, contact-monitors,
+   safety-monitors. Companion-panel layout for video steps + the SVG parts of
+   pad-design.kit.js (panels of the player split layout). Classes .pd-*. */
+
+/* ---- companion panel of the player's split layout (video.layout 'split') ---- */
+.pd-scene { pointer-events: none; }
+.pd-panel {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; gap: 4px;
+  padding: 12px 14px 10px; border-radius: 18px;
+  background: linear-gradient(180deg, rgb(14 18 21 / .86), rgb(10 13 16 / .9));
+  border: 1px solid rgb(255 255 255 / .09);
+  box-shadow: 0 30px 70px -30px rgb(0 0 0 / .9), inset 0 1px 0 rgb(255 255 255 / .05);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+.pd-panel__k { margin: 0; font-size: .6875rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--teal-300); }
+.pd-svg { flex: 1; width: 100%; min-height: 0; overflow: visible; }
+
+@media (max-width: 760px) {
+  /* phones: the panel sits under the clip (player split layout); keep it legible */
+  .pd-panel { padding: 8px 10px 6px; }
+  .pd-panel__k { font-size: .75rem; }
+}
+
+/* ---- text ---- */
+.pd-t { fill: #eaf0f1; font: 600 15px/1.2 var(--font-sans); paint-order: stroke; stroke: rgb(8 11 14 / .85); stroke-width: 4px; stroke-linejoin: round; }
+.pd-t--muted { fill: #aab7bc; font-weight: 500; }
+.pd-t--accent { fill: var(--teal-300); }
+.pd-t--warm { fill: var(--amber-300); }
+.pd-t--alarm { fill: #ff8f84; }
+.pd-chip rect { fill: rgb(12 16 19 / .92); stroke: rgb(255 255 255 / .2); stroke-width: 1.2; }
+.pd-chip text { fill: #eaf0f1; font: 600 14px var(--font-sans); }
+.pd-chip--accent rect { stroke: rgb(99 216 198 / .75); }
+.pd-chip--accent text { fill: var(--teal-200); }
+.pd-chip--warm rect { stroke: rgb(255 211 107 / .8); }
+.pd-chip--warm text { fill: var(--amber-300); }
+.pd-chip--alarm rect { stroke: #ff6f61; fill: rgb(60 14 12 / .92); }
+.pd-chip--alarm text { fill: #ffd2cd; }
+.pd-chip[data-hl].is-on rect { fill: rgb(47 192 171 / .28); stroke: var(--teal-300); filter: drop-shadow(0 0 8px rgb(99 216 198 / .7)); }
+.pd-leader { fill: none; stroke: rgb(234 240 241 / .7); stroke-width: 1.5; }
+.pd-leader__dot { fill: #eaf0f1; }
+
+/* ---- parts ---- */
+.pd-tissue { stroke: rgb(255 255 255 / .08); }
+.pd-tissue--top { opacity: .55; }
+.pd-cable { stroke-width: 5; }
+.pd-cable--active { stroke: #3c6fd6; }
+.pd-cable--return { stroke: #9aa6ab; }
+.pd-fan { fill: none; stroke: rgb(99 216 198 / .35); stroke-width: 2; stroke-dasharray: 3 5; }
+.sc-flow.pd-flow--fan { stroke-width: 4; }
+.pd-pad__foam { fill: #e8ecee; stroke: rgb(0 0 0 / .25); }
+.pd-pad__gel { stroke: rgb(0 0 0 / .18); }
+.pd-heat { mix-blend-mode: screen; }
+.pd-heat--tip { opacity: .9; }
+.pd-heat--big, .pd-heat--faint { transform-box: fill-box; transform-origin: center; }
+.pd-heat--big.is-shown { animation: pd-pulse 2.4s ease-in-out infinite; }
+.pd-heat--faint.is-shown { opacity: .45; }
+@keyframes pd-pulse { 50% { transform: scale(1.08); } }
+.ls-stage.is-paused .pd-heat--big { animation-play-state: paused; }
+.sc-hlring { rx: 12px; }
+.sc-arrow.pd-arrow--in path { stroke: var(--teal-300); stroke-width: 3; }
+
+/* layers (BIO29) */
+.pd-slab { stroke: rgb(0 0 0 / .35); stroke-width: 1; }
+.pd-l-foam { fill: #f1f3f4; }
+.pd-l-insul { fill: #2f6fb0; }
+.pd-crack { fill: none; stroke: #2a251c; stroke-width: 2; stroke-linecap: round; }
+
+/* edge effect (BIO30) */
+.pd-edgeheat .pd-heat { mix-blend-mode: normal; }
+.pd-tissue--top ~ .pd-pad .pd-pad__foam { fill: #c9d0d3; }
+.pd-edgeheat.is-shown { animation: pd-flicker 3s ease-in-out infinite; }
+@keyframes pd-flicker { 50% { opacity: .78; } }
+.ls-stage.is-paused .pd-edgeheat { animation-play-state: paused; }
+.ls-stage.is-edge .pd-dimmed-on-edge rect, .ls-stage.is-edge .pd-dimmed-on-edge text { opacity: .4; }
+
+/* proximity (BIO31): the source moves closer on "close" */
+.pd-prox-src { transition: transform 1.6s var(--ease-out, ease); }
+.ls-stage.is-close .pd-prox-src { transform: translateX(62px); }
+.pd-leadheat { transition: opacity 1.2s ease; }
+.ls-stage.is-close .pd-leadheat.is-shown { filter: saturate(1.4) brightness(1.2); }
+
+/* meters, bars, alarm (contact-monitors, safety-monitors) */
+.pd-esu { filter: drop-shadow(0 6px 12px rgb(0 0 0 / .5)); }
+.pd-meter__body { fill: #0b1013; stroke: rgb(255 255 255 / .18); }
+.pd-meter__arc { fill: none; stroke: #56646b; stroke-width: 6; stroke-linecap: round; }
+.pd-meter__thr { stroke: #ff6f61; stroke-width: 4; stroke-linecap: round; }
+.pd-needle { transform: rotate(-70deg); transform-origin: 0 10px; transform-box: view-box; transition: transform 1.4s cubic-bezier(.3, 1.4, .5, 1); }
+.pd-needle path { stroke: var(--amber-300); stroke-width: 3.5; stroke-linecap: round; }
+.pd-needle circle { fill: var(--amber-300); }
+.pd-bar__track { fill: #1e262c; }
+.pd-bar__fill { fill: var(--teal-400); transform-box: fill-box; transform-origin: left center; transform: scaleX(0.02); transition: transform 1.4s cubic-bezier(.3, 1.2, .5, 1); }
+.pd-alarm rect { fill: rgb(70 14 12 / .95); stroke: #ff6f61; stroke-width: 1.5; }
+.pd-alarm text { fill: #ffe1dd; font: 700 14px var(--font-sans); letter-spacing: .02em; }
+.pd-alarm__dot { fill: #ff6f61; }
+.pd-alarm.is-shown .pd-alarm__dot { animation: pd-blink .8s steps(2, jump-none) infinite; }
+.pd-alarm.is-shown rect { animation: pd-alarm-glow 1.6s ease-in-out infinite; }
+@keyframes pd-blink { 50% { opacity: .15; } }
+@keyframes pd-alarm-glow { 50% { filter: drop-shadow(0 0 10px rgb(255 111 97 / .8)); } }
+.ls-stage.is-paused .pd-alarm__dot, .ls-stage.is-paused .pd-alarm rect { animation-play-state: paused; }
+
+/* "replace" pairs: a later label takes the place of an earlier one */
+.pd-replace { paint-order: stroke; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pd-heat--big.is-shown, .pd-edgeheat.is-shown, .pd-alarm.is-shown .pd-alarm__dot, .pd-alarm.is-shown rect { animation: none; }
+  .pd-prox-src, .pd-needle, .pd-bar__fill { transition: none; }
+}

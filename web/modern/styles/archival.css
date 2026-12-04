@@ -1,0 +1,52 @@
+/* "1998 archival footage" treatment (lib/archival.js). Shared by the case
+   player and the lesson player's video steps. Always cinema-dark. */
+
+/* ambient backdrop: generated still + glow sampled from the footage */
+.arch-ambient { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.arch-ambient__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.62; filter: saturate(0.9); transform: scale(1.04); transition: opacity var(--dur-4) ease, filter var(--dur-4) ease; }
+.arch-ambient__glow {
+  position: absolute; left: 50%; top: 50%; width: 92%; height: 110%; transform: translate(-50%, -50%);
+  filter: blur(70px) saturate(1.7) brightness(1.1);
+  opacity: 0; transition: opacity 1.2s ease;
+}
+.arch-ambient__shade { position: absolute; inset: 0; background:
+  radial-gradient(120% 90% at 50% 45%, transparent 35%, rgb(5 7 10 / 0.55) 75%, rgb(5 7 10 / 0.9) 100%),
+  linear-gradient(180deg, rgb(5 7 10 / 0.55), transparent 18%, transparent 72%, rgb(5 7 10 / 0.85)); }
+
+/* tags ("1998 archival footage", source) */
+.arch-tag { min-width: 0; overflow: hidden; text-overflow: ellipsis; display: inline-flex; align-items: center; gap: 7px; height: 26px; padding: 0 10px; border-radius: var(--radius-pill); font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap;
+  background: rgb(10 14 18 / 0.6); border: 1px solid rgb(255 255 255 / 0.1); color: rgb(238 243 244 / 0.72); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.arch-tag--rec { color: #eef3f4; flex: none; }
+.arch-tag--src { display: block; line-height: 24px; flex: 0 1 auto; letter-spacing: 0.02em; text-transform: none; font-weight: 500; }
+.arch-tag__dot { width: 7px; height: 7px; border-radius: 50%; background: var(--amber-400); box-shadow: 0 0 0 3px rgb(245 184 58 / 0.18); }
+.is-playing .arch-tag__dot { animation: arch-rec 1.6s ease-in-out infinite; }
+@keyframes arch-rec { 50% { opacity: 0.35; } }
+
+/* the framed picture */
+.arch-frame { position: relative; width: var(--fw, 640px); height: var(--fh, 480px); border-radius: 4px; background: #000;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1), 0 0 0 7px rgb(5 7 10 / 0.55), 0 0 0 8px rgb(255 255 255 / 0.05), 0 40px 80px -24px rgb(0 0 0 / 0.95); }
+.arch-frame[hidden] { display: none; }
+.arch-frame__media, .arch-video { width: 100%; height: 100%; }
+.arch-video { display: block; object-fit: contain; background: #000; border-radius: 4px; filter: contrast(1.04) saturate(1.06); }
+.arch-video[hidden] { display: none; }
+.arch-frame::after { /* fine film grain over the archival picture */
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0.16; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.arch-frame__corner { position: absolute; width: 16px; height: 16px; border: 0 solid rgb(47 192 171 / 0.7); pointer-events: none; }
+.arch-frame__corner--tl { top: -16px; left: -16px; border-top-width: 1.5px; border-left-width: 1.5px; }
+.arch-frame__corner--tr { top: -16px; right: -16px; border-top-width: 1.5px; border-right-width: 1.5px; }
+.arch-frame__corner--bl { bottom: -16px; left: -16px; border-bottom-width: 1.5px; border-left-width: 1.5px; }
+.arch-frame__corner--br { bottom: -16px; right: -16px; border-bottom-width: 1.5px; border-right-width: 1.5px; }
+
+/* standalone component (createArchivalVideo): fills its host */
+.arch { position: absolute; inset: 0; isolation: isolate; overflow: hidden; background: #05070a; color: #eef3f4; color-scheme: dark; }
+.arch .arch-ambient__glow.is-live { opacity: 0.55; }
+.arch .arch-ambient__img { opacity: 0.4; filter: saturate(0.7) blur(2px); }
+.arch__tags { position: absolute; z-index: 2; right: 14px; top: 12px; display: flex; gap: 8px; max-width: 70%; }
+.arch__viewport { position: absolute; inset: 0; display: grid; place-items: center; }
+@media (max-width: 760px) {
+  .arch__tags { display: none; }
+  .arch .arch-frame__corner { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .is-playing .arch-tag__dot { animation: none; } }

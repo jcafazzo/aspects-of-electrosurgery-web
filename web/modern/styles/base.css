@@ -58,7 +58,9 @@ ul[role="list"], ol[role="list"] { list-style: none; padding: 0; }
 .view { flex: 1; outline: none; }
 [hidden] { display: none !important; }
 .screen { animation: screen-in var(--dur-3) var(--ease-out) backwards; }
-@keyframes screen-in { from { opacity: 0; transform: translateY(6px); } }
+/* Opacity only: a transform (even mid-animation) would make .screen the
+   containing block of position: fixed descendants (docked bars, popovers). */
+@keyframes screen-in { from { opacity: 0; } }
 
 /* ---------- type helpers ---------- */
 .kicker {
