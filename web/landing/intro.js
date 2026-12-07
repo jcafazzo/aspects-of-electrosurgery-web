@@ -56,8 +56,12 @@ export function mount(root) {
     </svg>
 
     <div class="intro__act intro__act--gate">
+      <video class="intro__chip" src="${LOGO}" muted loop autoplay playsinline width="160" height="120" aria-hidden="true" tabindex="-1"></video>
       <p class="intro__kicker">The Toronto Hospital &middot; 1998</p>
-      <h1 class="intro__h"><span>Aspects of</span> <em>Electrosurgery</em></h1>
+      <div class="intro__marquee">
+        <canvas class="intro__scope" aria-hidden="true"></canvas>
+        <h1 class="intro__h"><span>Aspects of</span> <em>Electrosurgery</em></h1>
+      </div>
       <p class="intro__lead">A 1998 teaching disc, running again in the browser.</p>
       <div class="intro__go">
         <button type="button" class="intro__cta intro__cta--play" data-act="play">${icon('play', { size: 20 })}<span>Play the introduction</span></button>
@@ -215,6 +219,42 @@ export function mount(root) {
     if (!inView && act === 'fork') fade(0, 600);
   }, { threshold: [0, 0.25, 0.5] });
   io.observe(el);
+  // Opening screen: a live trace behind the title. It cycles through the three
+  // outputs the course teaches (cut: continuous; blend: interrupted; coag: short
+  // damped bursts) and swells under the pointer.
+  const cv = el.querySelector('.intro__scope');
+  const TRACE = ['#f5b83a', '#63d8c6', '#5aa2ff'];
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let ptr = -1;
+  const frac = (v) => ((v % 1) + 1) % 1;
+  const out = (k, u) => {
+    if (k === 0) return Math.sin(u * 6.2832);
+    if (k === 1) return frac(u / 8) < 0.55 ? Math.sin(u * 6.2832) : 0;
+    const g = frac(u / 10); return g < 0.3 ? Math.sin(u * 6.2832) * Math.exp(-g * 12) * 1.5 : 0;
+  };
+  function drawScope(now) {
+    if (!still) requestAnimationFrame(drawScope);
+    if (act !== 'gate' || !inView || !cv.clientWidth) return;
+    const w = cv.clientWidth, h = cv.clientHeight, d = Math.min(2, devicePixelRatio || 1);
+    if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
+    const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
+    const t = still ? 1 : now / 1000, seg = 4.2, k = Math.floor(t / seg) % 3, f = (t % seg) / seg;
+    const env = Math.min(1, f / 0.1, (1 - f) / 0.1), wl = Math.max(18, w / 46);
+    g.lineJoin = 'round'; g.strokeStyle = TRACE[k]; g.shadowColor = TRACE[k];
+    for (const [lw, blur, a] of [[6, 30, 0.22], [2, 12, 0.95]]) {
+      g.beginPath();
+      for (let x = 0; x <= w; x += 2) {
+        const near = ptr < 0 ? 0 : Math.exp(-((x - ptr) ** 2) / (2 * 150 * 150));
+        const edge = Math.min(1, x / 140, (w - x) / 140);
+        const y = h / 2 - out(k, x / wl - t * 5) * h * 0.27 * env * edge * (0.6 + 0.8 * near);
+        if (x) g.lineTo(x, y); else g.moveTo(x, y);
+      }
+      g.lineWidth = lw; g.shadowBlur = blur; g.globalAlpha = a; g.stroke();
+    }
+  }
+  requestAnimationFrame(drawScope);
+  el.addEventListener('pointermove', (e) => { ptr = e.clientX - cv.getBoundingClientRect().left; });
+  el.addEventListener('pointerleave', () => { ptr = -1; });
   el.addEventListener('click', onClick);
   document.addEventListener('keydown', onKey);
 
