@@ -2,7 +2,7 @@
 // three numbered doors). Same information architecture: three learning areas,
 // the interactive ESU model, the exams, plus glossary/credits.
 
-import { areas, topicIds, trackableIds, allTopicIds, credits, moduleItems, areaStart, course } from '../content/catalog.js';
+import { areas, trackableIds, allTopicIds, credits, moduleItems, areaStart, course } from '../content/catalog.js';
 import { ambient, motionToggle } from '../lib/ambient.js';
 
 // Generated ambient loops (Grok, see README "Generated video"). Each starts and
@@ -15,6 +15,19 @@ const AREA_LOOPS = {
 };
 
 export const title = 'Course';
+
+// One line under the hero: continuous sine (cut), interrupted (blend), damped bursts (coag).
+const TRACE = (() => {
+  const pts = [];
+  for (let x = 0; x <= 1200; x += 2) {
+    let y = 0;
+    if (x < 400) y = Math.sin(x / 400 * Math.PI * 24) * 16;
+    else if (x < 800) { const u = ((x - 400) % 80) / 80; y = u < 0.6 ? Math.sin(u / 0.6 * Math.PI * 6) * 19 : 0; }
+    else { const u = ((x - 800) % 100) / 100; y = u < 0.34 ? Math.sin(u / 0.34 * Math.PI * 4) * 26 * Math.exp(-u * 9) : 0; }
+    pts.push(`${x} ${(30 - y).toFixed(1)}`);
+  }
+  return `M${pts.join(' L')}`;
+})();
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pad = (n) => String(n).padStart(2, '0');
@@ -67,11 +80,9 @@ export function mount(root, ctx) {
   };
 
   const areaCard = (a) => {
-    const ids = topicIds(a);
     const track = trackableIds(a);
     const done = progress.count(track);
     const p = progress.ratio(track);
-    const extras = [a.interactive && 'interactive model', a.exam && 'exam'].filter(Boolean).join(' + ');
     const start = areaStart(a);
     const more = [a.interactive, a.exam].filter(Boolean).map((x) => `<li class="topic topic--extra${progress.isDone(x.id) ? ' is-done' : ''}"><span class="check${progress.isDone(x.id) ? ' is-done' : ''}">${icon('check', { size: 12 })}</span><a class="topic__title" href="${x.route}">${esc(x.title)}</a></li>`).join('');
     return `<article class="card area" style="--area:var(--area-${a.n})" aria-labelledby="area-${a.id}">
@@ -86,11 +97,6 @@ export function mount(root, ctx) {
           <p class="area__sub serif">${esc(a.subtitle)}</p>
         </header>
         <p class="area__blurb">${esc(a.blurb)}</p>
-        <div class="area__stats">
-          <span class="num"><strong>${a.modules.length}</strong> modules</span>
-          <span class="num"><strong>${ids.length}</strong> topics</span>
-          ${extras ? `<span>+ ${extras}</span>` : ''}
-        </div>
         <ol class="modules" role="list" aria-label="${esc(a.name)} syllabus">${a.modules.map(moduleRow).join('')}</ol>
         <ul class="topics topics--extra" role="list" aria-label="${esc(a.name)} model and exam">${more}</ul>
         <div class="area__foot">
@@ -131,13 +137,12 @@ export function mount(root, ctx) {
       </div>
       <div class="hero__inner wrap">
         <div class="hero__copy">
-          <p class="kicker hero__kicker"><span class="dot"></span>2026 edition &middot; preview</p>
+          <p class="kicker hero__kicker"><span class="dot"></span>2026 edition</p>
           <h1 class="hero__title serif" id="hero-title"><span class="hero__title-a">Aspects of</span> <span class="hero__title-b">Electrosurgery</span></h1>
-          <p class="lead hero__lead">The physics, the technology and the clinical practice of electrosurgery. The 1998 Toronto Hospital course, re-presented with its original narration and operating-room video.</p>
+          <p class="lead hero__lead">The 1998 Toronto Hospital course, with its original narration and operating-room video.</p>
           <div class="hero__actions">
             <a class="btn btn--primary" href="${resumeHref}">${icon(started ? 'play' : 'arrowRight', { size: 18 })}<span>${esc(resumeLabel)}</span></a>
             <a class="btn btn--ghost" href="#/esu">${icon('waveform', { size: 18 })}<span>Try the ESU model</span></a>
-            <a class="btn btn--ghost" href="../">${icon('play', { size: 18 })}<span>Watch the introduction</span></a>
           </div>
           <dl class="hero__stats">
             <div><dt>Areas</dt><dd class="num">${areas.length}</dd></div>
@@ -149,9 +154,8 @@ export function mount(root, ctx) {
             </div>
           </dl>
         </div>
+        <svg class="hero__trace" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs><linearGradient id="hero-tg" x1="0" x2="1"><stop offset="0" stop-color="#f5b83a"/><stop offset=".5" stop-color="#63d8c6"/><stop offset="1" stop-color="#5aa2ff"/></linearGradient></defs><path d="${TRACE}" pathLength="1"/></svg>
         <div class="hero__foot">
-          <p class="hero__credit meta">${esc(credits.original)}.
-            <a href="${credits.originalHref}">Play the faithful original ${icon('external', { size: 14 })}</a></p>
           <span class="hero__motion" data-motion></span>
         </div>
       </div>
@@ -163,7 +167,6 @@ export function mount(root, ctx) {
           <p class="kicker">The course</p>
           <h2 class="section__title display" id="areas-title">Three rooms, one practice.</h2>
         </div>
-        <p class="section__intro muted">The 1998 disc opened on a hospital corridor with three numbered doors. The rooms and their syllabus are unchanged; everything around them is new.</p>
       </header>
       <div class="areas">${areas.map(areaCard).join('')}</div>
     </section>
@@ -174,7 +177,6 @@ export function mount(root, ctx) {
           <p class="kicker">Practice</p>
           <h2 class="section__title display" id="practice-title">Try it, then prove it.</h2>
         </div>
-        <p class="section__intro muted">Every ESU shares one convention: <span class="chip chip--cut"><span class="dot"></span>Cut is yellow</span> <span class="chip chip--coag"><span class="dot"></span>Coag is blue</span>. The interactive model and the case footage use it throughout.</p>
       </header>
       <div class="bento">
         <article class="card card--interactive tile tile--esu">
@@ -182,7 +184,7 @@ export function mount(root, ctx) {
           <div class="card__body tile__body">
             <p class="kicker">Biomed Lab &middot; Interactive</p>
             <h3 class="tile__title"><a class="card__link" href="#/esu">The ESU model</a></h3>
-            <p class="muted">Power the unit, choose pure cut, blend or spray coag, and watch the waveform and duty cycle respond on the scope.</p>
+            <p class="muted">Set the mode and power, and watch the waveform change.</p>
             <div class="tile__chips"><span class="chip chip--cut">Pure cut &middot; 100%</span><span class="chip">Blend</span><span class="chip chip--coag">Spray coag &middot; 6%</span></div>
             <span class="link-arrow tile__go">Open the model ${icon('arrowRight', { size: 18 })}</span>
           </div>
@@ -192,7 +194,7 @@ export function mount(root, ctx) {
           <div class="card__body tile__body">
             <p class="kicker">Operating Room &middot; Video case</p>
             <h3 class="tile__title"><a class="card__link" href="#/case/or1">In the theatre</a></h3>
-            <p class="muted">Original OR footage, chaptered and narrated, with the generator settings shown beside each step.</p>
+            <p class="muted">The original operating-room footage, in chapters.</p>
             <span class="link-arrow tile__go">Watch case 1 ${icon('arrowRight', { size: 18 })}</span>
           </div>
         </article>
@@ -201,7 +203,7 @@ export function mount(root, ctx) {
           <div class="card__body tile__body">
             <p class="kicker">Self-assessment</p>
             <h3 class="tile__title"><a class="card__link" href="#/quiz">The exams</a></h3>
-            <p class="muted">One exam per room, from the original disc, with an explanation for every answer.</p>
+            <p class="muted">One per room, from the original disc.</p>
             <ul class="exam-rows" role="list">${examRows()}</ul>
           </div>
         </article>
@@ -211,15 +213,16 @@ export function mount(root, ctx) {
     <section class="section wrap colophon" aria-labelledby="colophon-title">
       <figure class="colophon__then">
         <img src="img/original-menu.jpg" alt="The 1998 main menu: three numbered blocks for the Lecture Hall, Biomed Lab and Operating Room beside an exit sign, with the title in teal italic." loading="lazy" decoding="async" width="640" height="480">
-        <figcaption class="meta">The original main menu, 640 &times; 480, 256 colours.</figcaption>
+        <figcaption class="meta">The 1998 main menu.</figcaption>
       </figure>
       <div class="colophon__copy">
         <p class="kicker">About this edition</p>
         <h2 class="colophon__title serif" id="colophon-title">${esc(credits.title)}</h2>
         <p class="colophon__orig">${esc(credits.original)}.</p>
-        <p class="muted">${esc(credits.edition)}. The lectures, narration, video and exams are the original material; the presentation, artwork and interaction are rebuilt for current screens, keyboards and assistive technology. The faithful rebuild of the CD-ROM remains one click away.</p>
+        <p class="muted">The lectures, narration, video and exams are the original 1998 material, in a new interface.</p>
         <div class="colophon__actions">
           <a class="btn btn--secondary" href="${credits.originalHref}">${icon('disc', { size: 18 })}<span>Open the 1998 original</span></a>
+          <a class="btn btn--ghost" href="../">${icon('play', { size: 18 })}<span>Watch the introduction</span></a>
           <a class="btn btn--ghost" href="${course.intro.route}">${icon('play', { size: 18 })}<span>${esc(course.intro.title)}</span></a>
           <a class="btn btn--ghost" href="#/glossary">${icon('glossary', { size: 18 })}<span>Glossary</span></a>
           <a class="btn btn--ghost" href="#/bibliography">${icon('book', { size: 18 })}<span>Bibliography</span></a>

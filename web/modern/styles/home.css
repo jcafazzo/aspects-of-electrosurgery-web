@@ -190,3 +190,26 @@ a.exam-row__title:hover { text-decoration: underline; text-decoration-color: var
 .colophon__copy .muted { margin-top: var(--space-4); max-width: 60ch; }
 .colophon__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-6); }
 @media (max-width: 860px) { .colophon { grid-template-columns: 1fr; gap: var(--space-6); } .colophon__then { max-width: 420px; } }
+
+/* ---- hero: the same title treatment as the main page ---- */
+.hero__title-b { padding: 0 .04em .16em; margin-bottom: -.12em; font-style: italic; color: transparent; -webkit-background-clip: text; background-clip: text;
+  background-image: linear-gradient(100deg, #ffd36b 0%, #eaf0f1 26%, #a5ebdf 44%, #fff 52%, #a5ebdf 60%, #eaf0f1 80%, #ffd36b 100%); background-size: 200% 100%;
+  filter: drop-shadow(0 4px 22px rgb(5 7 10 / .8)); animation: hero-wipe 1.3s var(--ease-out) .25s both, hero-sheen 7s linear 1.6s infinite; }
+.hero__kicker { animation: hero-up 800ms var(--ease-out) both; }
+.hero__title-a { animation: hero-up 800ms var(--ease-out) .1s both; }
+.hero__lead { animation: hero-up 800ms var(--ease-out) .8s both; }
+.hero__actions { animation: hero-up 800ms var(--ease-out) 1s both; }
+.hero__stats { animation: hero-up 800ms var(--ease-out) 1.2s both; }
+.hero__actions .btn--primary { position: relative; }
+.hero__actions .btn--primary::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; animation: hero-pulse 2.4s ease-out 2.2s infinite; }
+.hero__trace { display: block; width: 100%; height: 44px; margin-bottom: calc(var(--space-5) * -1); opacity: .85; filter: drop-shadow(0 0 8px rgb(99 216 198 / .6)); }
+.hero__trace path { fill: none; stroke: url(#hero-tg); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-dasharray: 1; animation: hero-draw 3.2s cubic-bezier(.4, 0, .2, 1) 1.2s both; }
+.hero__foot { justify-content: flex-end; }
+@keyframes hero-up { from { opacity: 0; transform: translateY(20px); } }
+@keyframes hero-wipe { from { clip-path: inset(-20% 100% -30% -5%); } to { clip-path: inset(-20% -5% -30% -5%); } }
+@keyframes hero-sheen { to { background-position: -200% 0; } }
+@keyframes hero-pulse { from { box-shadow: 0 0 0 0 rgb(99 216 198 / .6); } to { box-shadow: 0 0 0 22px rgb(99 216 198 / 0); } }
+@keyframes hero-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .hero__title-b, .hero__kicker, .hero__title-a, .hero__lead, .hero__actions, .hero__stats, .hero__actions .btn--primary::after, .hero__trace path { animation: none; }
+}
