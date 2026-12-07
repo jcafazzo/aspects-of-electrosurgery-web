@@ -137,7 +137,7 @@ export function mount(root, ctx) {
           <div class="hero__actions">
             <a class="btn btn--primary" href="${resumeHref}">${icon(started ? 'play' : 'arrowRight', { size: 18 })}<span>${esc(resumeLabel)}</span></a>
             <a class="btn btn--ghost" href="#/esu">${icon('waveform', { size: 18 })}<span>Try the ESU model</span></a>
-            <a class="btn btn--ghost" href="#/intro">${icon('play', { size: 18 })}<span>Watch the introduction</span></a>
+            <a class="btn btn--ghost" href="../">${icon('play', { size: 18 })}<span>Watch the introduction</span></a>
           </div>
           <dl class="hero__stats">
             <div><dt>Areas</dt><dd class="num">${areas.length}</dd></div>

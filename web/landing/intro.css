@@ -1,9 +1,5 @@
-/* Opening titles of the 2026 edition (screens/intro.js). Always dark: it is a
-   title sequence over 1998 video. */
-:root[data-route="intro"] .appbar, :root[data-route="intro"] .sitefoot { display: none; }
-:root[data-route="intro"] body { background: #05070a; }
-
-.intro { position: relative; min-height: 100dvh; overflow: hidden; display: grid; color: #eaf0f1;
+/* The opening of the main page (landing/intro.js): a title sequence over 1998 video. */
+.intro { --ease-out: cubic-bezier(0.22, 1, 0.36, 1); position: relative; min-height: 100svh; overflow: hidden; display: grid; color: #eaf0f1; font-family: var(--sans);
   background:
     radial-gradient(90% 60% at 50% 108%, rgb(23 161 143 / .26), transparent 70%),
     radial-gradient(60% 40% at 12% -6%, rgb(245 184 58 / .10), transparent 70%),
@@ -17,26 +13,33 @@
 .intro[data-act="title"] .intro__wave { opacity: .9; }
 .intro[data-act="title"] .intro__wave path { animation: intro-draw 4.6s cubic-bezier(.4, 0, .2, 1) both; }
 .intro[data-act="logo"] .intro__wave, .intro[data-act="host"] .intro__wave { opacity: 0; }
-.intro[data-act="doors"] .intro__wave { opacity: 0; }
+.intro[data-act="fork"] .intro__wave { opacity: 0; }
 @keyframes intro-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 
 /* acts share one cell; only the current one shows */
+.intro__in { display: grid; grid-area: 1 / 1; min-height: 100svh; }
 .intro__act { grid-area: 1 / 1; position: relative; z-index: 1; display: grid; justify-items: center; align-content: center; gap: clamp(14px, 2.4vh, 28px);
   padding: clamp(20px, 5vh, 56px) clamp(18px, 5vw, 72px) calc(84px + env(safe-area-inset-bottom));
   opacity: 0; visibility: hidden; transition: opacity 700ms ease, visibility 0s linear 700ms; text-align: center; }
 .intro[data-act="gate"] .intro__act--gate, .intro[data-act="logo"] .intro__act--logo, .intro[data-act="title"] .intro__act--title,
-.intro[data-act="host"] .intro__act--host, .intro[data-act="doors"] .intro__act--doors { opacity: 1; visibility: visible; transition: opacity 700ms ease, visibility 0s; }
+.intro[data-act="host"] .intro__act--host, .intro[data-act="fork"] .intro__act--fork { opacity: 1; visibility: visible; transition: opacity 700ms ease, visibility 0s; }
 
-.intro__kicker { margin: 0; font-size: .75rem; letter-spacing: .18em; text-transform: uppercase; color: #a5ebdf; }
+.intro__kicker, .intro__credit, .intro__modes, .intro__tag { font-family: var(--mono); }
+.intro__h, .intro__big, .intro__third strong, .intro__door-n, .intro__door-t strong { font-family: var(--serif); }
+.intro__kicker { margin: 0; max-width: 70ch; line-height: 1.5; font-size: .75rem; letter-spacing: .18em; text-transform: uppercase; color: #a5ebdf; }
 .intro__h { margin: 0; font-weight: 400; line-height: .86; letter-spacing: -.02em; font-size: clamp(3.4rem, 15.5vw, 15rem); text-wrap: balance; }
 .intro__h span { display: block; font-size: .42em; letter-spacing: 0; color: #c9d4d8; line-height: 1.1; }
-.intro__h em { display: block; font-style: italic; background: linear-gradient(100deg, #ffd36b 0%, #eaf0f1 38%, #a5ebdf 100%); -webkit-background-clip: text; background-clip: text; color: transparent; padding: 0 .06em .08em; }
-.intro__lead { margin: 0; max-width: 46ch; font-size: clamp(1rem, .9rem + .5vw, 1.3rem); line-height: 1.45; color: #c9d4d8; }
+.intro__h em { display: block; line-height: 1; padding: 0 .08em .24em; margin-bottom: -.2em; font-style: italic; background: linear-gradient(100deg, #ffd36b 0%, #eaf0f1 38%, #a5ebdf 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.intro__lead { margin: 0; max-width: 58ch; font-size: clamp(1rem, .9rem + .5vw, 1.3rem); line-height: 1.45; color: #c9d4d8; }
 .intro__go { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
-.intro__play { font-size: 1.0625rem; padding: 16px 28px; box-shadow: 0 0 0 1px rgb(99 216 198 / .5), 0 0 44px -6px rgb(99 216 198 / .7); }
-.intro .btn--ghost { color: #c9d4d8; border-color: rgb(255 255 255 / .22); }
-.intro .btn--ghost:hover { color: #fff; border-color: rgb(255 255 255 / .5); }
-.intro__note { margin: 0; color: #8e9ca2; font-size: .8125rem; }
+.intro__cta { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 14px 22px; border-radius: 999px; border: 1px solid transparent; font: 700 1rem/1 var(--sans); cursor: pointer; text-decoration: none; }
+.intro__cta--play { font-size: 1.0625rem; padding: 16px 28px; background: #63d8c6; color: #050607; box-shadow: 0 0 0 1px rgb(99 216 198 / .5), 0 0 44px -6px rgb(99 216 198 / .7); }
+.intro__cta--play:hover { background: #a5ebdf; }
+.intro__cta--ghost { background: transparent; color: #c9d4d8; border-color: rgb(255 255 255 / .28); }
+.intro__cta--ghost:hover { color: #fff; border-color: rgb(255 255 255 / .6); }
+.intro__cta:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.intro__note { margin: 0; color: #a9aeb6; font-size: .8125rem; }
+.intro__note a { color: #eaf0f1; }
 
 /* 1 · the 1998 logo animation, shown as the low-resolution video it is */
 .intro__crt { position: relative; width: min(78vw, 640px, calc((100dvh - 250px) * 4 / 3)); aspect-ratio: 4 / 3; border-radius: 14px; overflow: hidden; background: #000;
@@ -74,26 +77,32 @@
 .intro__cc { margin: 0; min-height: 3.2em; max-width: 44ch; font-size: clamp(1rem, .9rem + .5vw, 1.25rem); line-height: 1.4; color: #fff; }
 .intro__cc span:not(:empty) { padding: .1em .5em; border-radius: 6px; background: rgb(0 0 0 / .6); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 
-/* 4 · the three doors of the 1998 menu */
-.intro__doors { list-style: none; margin: 0; padding: 0; width: min(100%, 1180px); display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(8px, 1.6vw, 22px); }
+/* 4 · the fork: two doors */
+.intro__doors { list-style: none; margin: 0; padding: 0; width: min(100%, 1180px); display: grid; grid-template-columns: repeat(2, 1fr); gap: clamp(10px, 2vw, 28px); }
 .intro__doors li { opacity: 0; transform: translateY(40px) scale(.96); }
-.intro[data-act="doors"] .intro__doors li { animation: intro-door 900ms var(--ease-out) both; animation-delay: calc(var(--i) * 160ms + 150ms); }
+.intro[data-act="fork"] .intro__doors li { animation: intro-door 900ms var(--ease-out) both; animation-delay: calc(var(--i) * 180ms + 120ms); }
 @keyframes intro-door { to { opacity: 1; transform: none; } }
-.intro__door { position: relative; display: block; height: min(54dvh, 520px); border-radius: 18px 18px 6px 6px; overflow: hidden; color: #fff; text-decoration: none; text-align: left;
-  box-shadow: 0 0 0 1px rgb(255 255 255 / .14), 0 30px 80px -30px #000; transition: transform 400ms var(--ease-out), box-shadow 400ms ease; }
-.intro__door img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1200ms var(--ease-out); }
-.intro__door::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(5 7 10 / .1) 30%, rgb(5 7 10 / .92) 100%); }
-.intro__door:hover, .intro__door:focus-visible { transform: translateY(-6px); box-shadow: 0 0 0 2px #63d8c6, 0 0 60px -10px rgb(99 216 198 / .7); }
-.intro__door:hover img, .intro__door:focus-visible img { transform: scale(1.06); }
-.intro__door-n { position: absolute; z-index: 1; top: 2%; left: 6%; font-size: clamp(4rem, 11vw, 10rem); line-height: 1; font-style: italic; color: rgb(255 255 255 / .92); text-shadow: 0 4px 40px rgb(0 0 0 / .7); }
-.intro__door-t { position: absolute; z-index: 1; left: 7%; right: 7%; bottom: 6%; display: grid; gap: 2px; font-size: .875rem; color: #c9d4d8; }
-.intro__door-t strong { font-weight: 400; font-size: clamp(1.25rem, .9rem + 1.5vw, 2.1rem); line-height: 1.1; color: #fff; }
+.intro__door { position: relative; display: block; height: min(58svh, 560px); border-radius: 18px; overflow: hidden; color: #fff; text-decoration: none; text-align: left; background: #000;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / .16), 0 30px 80px -30px #000; transition: transform 400ms var(--ease-out), box-shadow 400ms ease; }
+.intro__door img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: top left; opacity: .5; transition: transform 1200ms var(--ease-out), opacity 400ms ease; }
+.intro__door img.is-pixel { image-rendering: pixelated; object-position: center; }
+.intro__door::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(5 7 10 / .8) 0%, rgb(5 7 10 / .3) 42%, rgb(5 7 10 / .96) 80%); }
+.intro__door--98:hover, .intro__door--98:focus-visible { transform: translateY(-6px); box-shadow: 0 0 0 2px #55b8ee, 0 0 70px -10px rgb(85 184 238 / .75); }
+.intro__door--26:hover, .intro__door--26:focus-visible { transform: translateY(-6px); box-shadow: 0 0 0 2px #63d8c6, 0 0 70px -10px rgb(99 216 198 / .75); }
+.intro__door:hover img, .intro__door:focus-visible img { transform: scale(1.05); opacity: .75; }
+.intro__door-n { position: absolute; z-index: 1; top: 4%; left: 6%; font-size: clamp(3.6rem, 10.5vw, 9.5rem); line-height: .9; letter-spacing: -.02em; text-shadow: 0 4px 40px rgb(0 0 0 / .8); }
+.intro__door--98 .intro__door-n { font-style: italic; color: #f3f1ea; }
+.intro__door--26 .intro__door-n { font-family: var(--sans); font-weight: 800; letter-spacing: -.04em; color: transparent; -webkit-text-stroke: 2px #63d8c6; text-shadow: none; }
+.intro__door-t { position: absolute; z-index: 1; left: 7%; right: 7%; bottom: 7%; display: grid; gap: 6px; font-size: .9375rem; line-height: 1.4; color: #d5dde0; }
+.intro__door-t strong { font-weight: 400; font-size: clamp(1.35rem, .9rem + 1.7vw, 2.3rem); line-height: 1.1; }
+.intro__door--98 .intro__door-t strong { font-style: italic; color: #55b8ee; }
+.intro__door--26 .intro__door-t strong { font-family: var(--sans); font-weight: 800; letter-spacing: -.02em; color: #63d8c6; }
 
 /* transport */
-.intro__bar { position: fixed; z-index: 3; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 14px; padding: 12px clamp(14px, 4vw, 40px) calc(12px + env(safe-area-inset-bottom));
+.intro__bar { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 14px; padding: 12px clamp(14px, 4vw, 40px) calc(12px + env(safe-area-inset-bottom));
   background: linear-gradient(180deg, transparent, rgb(5 7 10 / .9) 45%); }
 .intro__bar[hidden], .intro__btn[hidden] { display: none; }
-.intro__btn { flex: none; display: inline-grid; place-items: center; min-width: 44px; height: 44px; padding: 0 10px; border-radius: 999px; border: 1px solid rgb(255 255 255 / .22); background: rgb(10 13 16 / .7); color: #eaf0f1; cursor: pointer; text-decoration: none; font: 600 .875rem var(--font-sans); }
+.intro__btn { flex: none; display: inline-grid; place-items: center; min-width: 44px; height: 44px; padding: 0 10px; border-radius: 999px; border: 1px solid rgb(255 255 255 / .22); background: rgb(10 13 16 / .7); color: #eaf0f1; cursor: pointer; text-decoration: none; font: 600 .875rem var(--sans); }
 .intro__btn--text { padding: 0 18px; }
 .intro__btn:hover { border-color: #63d8c6; color: #fff; }
 .intro__btn:focus-visible, .intro__door:focus-visible { outline: 2px solid #63d8c6; outline-offset: 3px; }
@@ -109,13 +118,15 @@
 
 @media (max-width: 760px) {
   .intro__act { padding-inline: 16px; }
-  .intro__doors { grid-template-columns: 1fr; gap: 8px; }
-  .intro__door { height: min(17dvh, 150px); border-radius: 12px; }
-  .intro__door-n { top: 50%; left: auto; right: 5%; transform: translateY(-50%); font-size: 4.5rem; }
-  .intro__door-t { bottom: 12%; right: 30%; font-size: .8125rem; }
+  .intro__doors { grid-template-columns: 1fr; gap: 10px; }
+  .intro__door { height: min(29svh, 260px); border-radius: 14px; }
+  .intro__door-n { top: 6%; left: auto; right: 5%; font-size: 3.2rem; }
+  .intro__door--26 .intro__door-n { -webkit-text-stroke-width: 1.5px; }
+  .intro__door-t { font-size: .8125rem; bottom: 8%; }
   .intro__segs span { display: none; }
   .intro__modes, .intro__kicker, .intro__credit { letter-spacing: .12em; font-size: .6875rem; }
   .intro__third { font-size: .8125rem; }
+  .intro__cta { width: 100%; justify-content: center; }
 }
 @media (prefers-reduced-motion: reduce) {
   .intro *, .intro *::before, .intro *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; }

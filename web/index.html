@@ -11,6 +11,7 @@
 if (/[?&](m|original|autostart|mute)\b/.test(location.search)) location.replace('1998/' + location.search + location.hash);
 </script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='1' width='30' height='30' rx='9' fill='%230f1a1d'/%3E%3Cpath d='M6 18.5c1.6 0 1.6-5 3.2-5s1.6 5 3.2 5 1.6-5 3.2-5 1.6 5 3.2 5' fill='none' stroke='%23f5b83a' stroke-width='1.9' stroke-linecap='round'/%3E%3Cpath d='M21.5 9.5l4.5 4.5-5.5 5.5' fill='none' stroke='%2363d8c6' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="landing/intro.css">
 <style>
 /* One page, two eras. The 1998 side keeps the disc's own look: black stage, italic serif, sky-blue type and the
    green / red / yellow room numbers from its menu. The 2026 side uses the new edition's teal and plain sans.
@@ -41,26 +42,11 @@ img{max-width:100%;display:block}
 .skip{position:absolute;left:-9999px}
 .skip:focus{left:12px;top:12px;z-index:9;background:var(--fg);color:var(--bg);padding:8px 12px;border-radius:4px}
 
-/* ---- hero ---- */
-.hero{min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;gap:28px;padding-block:26px 34px}
-.hero .top{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted)}
-.hero h1{align-self:center;font-family:var(--serif);font-style:italic;font-weight:400;line-height:.88;letter-spacing:-.015em;font-size:clamp(3.4rem,13.2vw,12.5rem);color:var(--sky);text-wrap:balance}
-.hero h1 span{display:block}
-.hero h1 span:first-child{font-size:.56em;line-height:1.1;color:var(--fg)}
-.foot{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:22px 48px;align-items:end}
-.years{display:flex;align-items:baseline;gap:.22em;font:800 clamp(3rem,9vw,7.4rem)/.82 var(--sans);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
-.years .y98{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.02em;color:var(--fg)}
-.years .to{font-weight:300;font-size:.5em;color:var(--muted);transform:translateY(-.25em)}
-.years .y26{color:transparent;-webkit-text-stroke:2px var(--teal)}
-.lede{display:grid;gap:16px;max-width:560px;justify-self:end}
-.lede p{font-size:1.08rem}
-.ctas{display:flex;flex-wrap:wrap;gap:10px}
 .cta{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font:700 1rem/1 var(--sans);padding:14px 18px;border-radius:5px;transition:background .15s,color .15s}
 .cta.c98{background:var(--sky);color:#050607;font-family:var(--serif);font-style:italic;font-weight:700;font-size:1.12rem;padding-block:12px}
 .cta.c98:hover{background:var(--fg)}
 .cta.c26{background:var(--teal);color:#050607}
 .cta.c26:hover{background:var(--fg)}
-.hint{color:var(--muted)}
 
 /* ---- compare ---- */
 .compare{padding-block:34px 90px}
@@ -138,13 +124,10 @@ img{max-width:100%;display:block}
 
 @media (max-width:860px){
   body{font-size:16px}
-  .foot{grid-template-columns:minmax(0,1fr)}
-  .lede{justify-self:start}
   .two,.steps,.now{grid-template-columns:minmax(0,1fr)}
   .credits .hd{grid-template-columns:minmax(0,1fr)}
   .cap{grid-template-columns:minmax(0,1fr)}.cap div:last-child{text-align:left}
   .ed{padding:20px}
-  .years .y26{-webkit-text-stroke-width:1.5px}
 }
 @media (prefers-reduced-motion:reduce){.cta{transition:none}}
 </style>
@@ -152,24 +135,7 @@ img{max-width:100%;display:block}
 <body>
 <a class="skip" href="#compare">Skip to the comparison</a>
 
-<header class="hero gutter">
-  <div class="top mono">
-    <span>Medical Engineering, The Toronto Hospital</span>
-    <span>Interactive CD-ROM, 1998 · rebuilt for the browser, 2026</span>
-  </div>
-  <h1><span>Aspects of</span><span>Electrosurgery</span></h1>
-  <div class="foot">
-    <div class="years" aria-hidden="true"><span class="y98">1998</span><span class="to">→</span><span class="y26">2026</span></div>
-    <div class="lede">
-      <p>A teaching disc about the physics, the technology and the clinical practice of electrosurgery, made in 1998. Here it runs again, twice: the original, exactly as it shipped, and a 2026 edition built from the same narration and operating-room video.</p>
-      <div class="ctas">
-        <a class="cta c98" href="1998/">Run the 1998 original</a>
-        <a class="cta c26" href="modern/">Open the 2026 edition</a>
-      </div>
-      <p class="hint mono">Both have sound. Nothing plays until you press Start or Play.</p>
-    </div>
-  </div>
-</header>
+<header class="intro" id="intro" aria-label="Aspects of Electrosurgery: the opening of the 1998 disc, then the 1998 original or the 2026 edition"><noscript><h1 style="font:italic 400 3rem/1 var(--serif);padding:40px 24px 12px">Aspects of Electrosurgery</h1><p style="padding:0 24px 40px"><a href="1998/">Run the 1998 original</a> · <a href="modern/">Open the 2026 edition</a></p></noscript></header>
 
 <main>
 <section class="compare gutter" id="compare" aria-labelledby="cmp-h">
@@ -295,6 +261,10 @@ img{max-width:100%;display:block}
   </div>
 </footer>
 
+<script type="module">
+import { mount } from './landing/intro.js';
+mount(document.getElementById('intro'));
+</script>
 <script>
 (() => {
   const PAIRS = {

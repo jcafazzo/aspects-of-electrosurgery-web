@@ -1,24 +1,25 @@
-// INTRO: the opening titles of the 2026 edition. The 1998 disc opened with a
-// logo animation (INTRO, LOGO.mov), the welcome by its narrator (AES1,
-// AES1.mov) and then the menu: a corridor with three numbered doors, under the
-// "Opening" music. This screen plays the same three things, from the original
-// media, in that order:
+// The opening of the main page (index.html). The 1998 disc opened with a logo
+// animation (INTRO, LOGO.mov), the welcome by its narrator (AES1, AES1.mov) and
+// then its menu, under the "Opening" music. This plays the same things, from
+// the original media, in that order, and ends where the site forks:
 //   logo   LOGO.mp4 (silent in 1998) under the Opening music
 //   title  the title, with the three output waveforms of the course (cut, blend, coag)
 //   host   AES1.mp4, the original welcome, with captions; the music stops for it
-//   doors  the three areas of the menu; the music returns
+//   fork   two doors: the 1998 original, the 2026 edition; the music returns
 // Nothing plays until the visitor presses Play (sound needs a gesture anyway).
-// Test hook: window.__intro = { state(), go(act), skip() }. `?mute` silences it.
+// Test hook: window.__intro = { state(), go(act), skip() }. `?quiet` silences it.
 
-import { areas, areaStart } from '../content/catalog.js';
-import { esc, ensureCss } from '../lib/util.js';
-
-export const title = 'Introduction';
-export const SEEN_KEY = 'aes26.intro.seen';
-
-const MUSIC = '../video/OPENING.m4a';
-const ACTS = ['logo', 'title', 'host', 'doors'];
-const ACT_LABEL = { logo: 'Logo', title: 'Title', host: 'Welcome', doors: 'The course' };
+const MUSIC = 'video/OPENING.m4a';
+const LOGO = 'modern/video/LOGO.mp4';
+const HOST = 'modern/video/AES1.mp4';     // the welcome, with the cleaned 1998 sound
+const ACTS = ['logo', 'title', 'host', 'fork'];
+const ACT_LABEL = { logo: 'Logo', title: 'Title', host: 'Welcome', fork: 'Two ways in' };
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ICONS = {
+  play: '<path d="M8 5.5v13l11-6.5z" fill="currentColor"/>',
+  pause: '<path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z" fill="currentColor"/>',
+};
+const icon = (n, { size = 18 } = {}) => `<svg class="intro__icon" viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true" focusable="false">${ICONS[n]}</svg>`;
 
 // Captions of AES1.mp4 (same cues as content/lessons/instructions.js, step 1).
 const CUES = [
@@ -43,74 +44,76 @@ function wavePath() {
   return `M${pts.join(' L')}`;
 }
 
-export async function mount(root, ctx) {
-  await ensureCss(new URL('../styles/intro.css', import.meta.url).href);
-  try { localStorage.setItem(SEEN_KEY, '1'); } catch { /* private mode */ }
-  const { icon } = ctx;
-  const silent = /[?&]mute\b/.test(location.search);
+export function mount(root) {
+  const silent = /[?&]quiet\b/.test(location.search);
   const letters = (s) => [...s].map((c, i) => `<span style="--i:${i}">${c === ' ' ? '&nbsp;' : esc(c)}</span>`).join('');
 
   root.innerHTML = `
-  <section class="intro" data-act="gate" aria-label="Introduction to Aspects of Electrosurgery">
+  <div class="intro__in">
     <svg class="intro__wave" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true" focusable="false">
       <defs><linearGradient id="intro-wg" x1="0" x2="1"><stop offset="0" stop-color="#f5b83a"/><stop offset=".5" stop-color="#63d8c6"/><stop offset="1" stop-color="#5aa2ff"/></linearGradient></defs>
       <path d="${wavePath()}" pathLength="1"/>
     </svg>
 
     <div class="intro__act intro__act--gate">
-      <p class="intro__kicker mono">Medical Engineering, The Toronto Hospital &middot; 1998 &rarr; 2026</p>
-      <h1 class="intro__h serif"><span>Aspects of</span> <em>Electrosurgery</em></h1>
-      <p class="intro__lead">The opening of the 1998 disc: its logo, its music, and the welcome from its narrator, Dr. Tony Easty.</p>
+      <p class="intro__kicker">Medical Engineering, The Toronto Hospital &middot; Interactive CD-ROM, 1998 &middot; rebuilt for the browser, 2026</p>
+      <h1 class="intro__h"><span>Aspects of</span> <em>Electrosurgery</em></h1>
+      <p class="intro__lead">A teaching disc about the physics, the technology and the clinical practice of electrosurgery, made in 1998. Here it runs again, twice. It opens the way the disc did: its logo, its music, and the welcome from its narrator, Dr. Tony Easty.</p>
       <div class="intro__go">
-        <button type="button" class="btn btn--primary intro__play" data-act="play">${icon('play', { size: 20 })}<span>Play the introduction</span></button>
-        <a class="btn btn--ghost" href="#/">Skip to the course</a>
+        <button type="button" class="intro__cta intro__cta--play" data-act="play">${icon('play', { size: 20 })}<span>Play the introduction</span></button>
+        <button type="button" class="intro__cta intro__cta--ghost" data-act="skip">Skip to the two versions</button>
       </div>
-      <p class="intro__note meta">About a minute, with sound. Nothing plays until you press Play.</p>
+      <p class="intro__note">About a minute, with sound. Nothing plays until you press Play.</p>
     </div>
 
     <div class="intro__act intro__act--logo" aria-hidden="true">
-      <div class="intro__crt"><video class="intro__logo" src="${esc(ctx.video('LOGO.mp4'))}" muted playsinline preload="auto" width="160" height="120"></video></div>
-      <p class="intro__credit mono">Medical Engineering &middot; The Toronto Hospital &middot; 1998</p>
+      <div class="intro__crt"><video class="intro__logo" src="${LOGO}" muted playsinline preload="auto" width="160" height="120"></video></div>
+      <p class="intro__credit">Medical Engineering &middot; The Toronto Hospital &middot; 1998</p>
     </div>
 
     <div class="intro__act intro__act--title" aria-hidden="true">
-      <p class="intro__big serif"><span class="intro__big-a">${letters('Aspects of')}</span><span class="intro__big-b">${letters('Electrosurgery')}</span></p>
-      <p class="intro__modes mono"><span>cut</span><span>blend</span><span>coag</span></p>
+      <p class="intro__big"><span class="intro__big-a">${letters('Aspects of')}</span><span class="intro__big-b">${letters('Electrosurgery')}</span></p>
+      <p class="intro__modes"><span>cut</span><span>blend</span><span>coag</span></p>
     </div>
 
     <div class="intro__act intro__act--host">
       <figure class="intro__host">
-        <div class="intro__frame"><video class="intro__video" src="${esc(ctx.video('AES1.mp4'))}" playsinline preload="auto" width="240" height="180" aria-label="Original 1998 video: Dr. Anthony C. Easty welcomes the viewer to the Aspects of Electrosurgery CD-ROM."></video></div>
+        <div class="intro__frame"><video class="intro__video" src="${HOST}" playsinline preload="auto" width="240" height="180" aria-label="Original 1998 video: Dr. Anthony C. Easty welcomes the viewer to the Aspects of Electrosurgery CD-ROM."></video></div>
         <figcaption class="intro__third">
-          <span class="intro__tag mono">Original 1998 welcome</span>
-          <strong class="serif">Dr. Anthony C. Easty</strong>
+          <span class="intro__tag">Original 1998 welcome</span>
+          <strong>Dr. Anthony C. Easty</strong>
           <span>Director, Medical Engineering, The Toronto Hospital</span>
         </figcaption>
       </figure>
       <p class="intro__cc" aria-live="off"><span></span></p>
     </div>
 
-    <div class="intro__act intro__act--doors">
-      <p class="intro__kicker mono">Three doors, as in 1998</p>
-      <ol class="intro__doors">
-        ${areas.map((a, i) => `<li style="--i:${i}"><a class="intro__door" href="${esc(areaStart(a)?.route || '#/')}">
-          <img src="${esc(a.image)}" alt="" loading="eager" decoding="async">
-          <span class="intro__door-n serif" aria-hidden="true">${a.n}</span>
-          <span class="intro__door-t"><strong class="serif">${esc(a.name)}</strong><span>${esc(a.subtitle)}</span></span>
-        </a></li>`).join('')}
-      </ol>
-      <a class="btn btn--primary intro__enter" href="#/">${icon('arrowRight', { size: 18 })}<span>Enter the course</span></a>
+    <div class="intro__act intro__act--fork">
+      <p class="intro__kicker">Two ways in</p>
+      <ul class="intro__doors">
+        <li style="--i:0"><a class="intro__door intro__door--98" href="1998/">
+          <img class="is-pixel" src="landing/1998-menu.png" alt="" width="640" height="480" decoding="async">
+          <span class="intro__door-n" aria-hidden="true">1998</span>
+          <span class="intro__door-t"><strong>Run the 1998 original</strong><span>The disc exactly as it shipped: its own artwork, timing and logic.</span></span>
+        </a></li>
+        <li style="--i:1"><a class="intro__door intro__door--26" href="modern/">
+          <img src="landing/2026-home.jpg" alt="" width="1440" height="900" decoding="async">
+          <span class="intro__door-n" aria-hidden="true">2026</span>
+          <span class="intro__door-t"><strong>Open the 2026 edition</strong><span>The same narration and operating-room video, in an interface for today&rsquo;s screens.</span></span>
+        </a></li>
+      </ul>
+      <p class="intro__note">Both have sound. Nothing plays until you press Start or Play. <a href="#compare">Or compare them first</a>.</p>
     </div>
 
     <div class="intro__bar" hidden>
       <button type="button" class="intro__btn" data-act="toggle" aria-label="Pause">${icon('pause', { size: 18 })}</button>
       <ol class="intro__segs" aria-label="Progress">${ACTS.map((a) => `<li data-seg="${a}"><i></i><span>${ACT_LABEL[a]}</span></li>`).join('')}</ol>
-      <button type="button" class="intro__btn intro__btn--text" data-act="replay" hidden>Replay</button>
-      <a class="intro__btn intro__btn--text" href="#/" data-act="skip">Skip</a>
+      <button type="button" class="intro__btn intro__btn--text" data-act="replay" hidden>Play the introduction</button>
+      <button type="button" class="intro__btn intro__btn--text" data-act="skip">Skip</button>
     </div>
-  </section>`;
+  </div>`;
 
-  const el = root.querySelector('.intro');
+  const el = root; el.dataset.act = 'gate';
   const logo = el.querySelector('.intro__logo');
   const host = el.querySelector('.intro__video');
   const cc = el.querySelector('.intro__cc span');
@@ -133,9 +136,9 @@ export async function mount(root, ctx) {
     bar.hidden = a === 'gate';
     const i = ACTS.indexOf(a);
     el.querySelectorAll('[data-seg]').forEach((s, k) => { s.classList.toggle('is-done', k < i); s.classList.toggle('is-on', k === i); });
-    el.querySelector('[data-act="replay"]').hidden = a !== 'doors';
-    el.querySelector('[data-act="skip"]').hidden = a === 'doors';
-    toggleBtn.hidden = a === 'doors';
+    el.querySelector('[data-act="replay"]').hidden = a !== 'fork';
+    el.querySelector('.intro__bar [data-act="skip"]').hidden = a === 'fork';
+    toggleBtn.hidden = a === 'fork';
     el.querySelector('.intro__act--logo').setAttribute('aria-hidden', a === 'logo' ? 'false' : 'true');
   }
   function setPaused(p) {
@@ -143,9 +146,17 @@ export async function mount(root, ctx) {
     toggleBtn.setAttribute('aria-label', p ? 'Play' : 'Pause');
     toggleBtn.innerHTML = icon(p ? 'play' : 'pause', { size: 18 });
     if (p) { logo.pause(); host.pause(); music.pause(); }
-    else { if (act === 'logo') play(logo); if (act === 'host') play(host); else if (act !== 'gate') play(music); }
+    else { if (act === 'logo') play(logo); if (act === 'host') play(host); else if (act !== 'gate' && inView) play(music); }
   }
   const stopAll = () => { fadeId++; for (const m of [logo, host, music]) { try { m.pause(); } catch { /* not loaded */ } } };
+
+  // the end of the sequence, and where Skip goes
+  function toFork(withMusic) {
+    setAct('fork'); cc.textContent = '';
+    if (withMusic) { music.volume = 0; play(music); fade(VOL, 900); }
+    el.querySelector('.intro__door').focus({ preventScroll: true });
+  }
+  const skip = () => { token++; stopAll(); setPaused(false); stopAll(); toFork(false); };
 
   async function run(from = 'logo') {
     const my = ++token; setPaused(false); stopAll(); cc.textContent = '';
@@ -169,9 +180,7 @@ export async function mount(root, ctx) {
       if (!await ended(host, my, 36000)) return;
       host.pause();
     }
-    setAct('doors'); cc.textContent = '';
-    music.volume = 0; play(music); fade(VOL, 900);
-    el.querySelector('.intro__enter').focus({ preventScroll: true });
+    toFork(true);
   }
 
   host.addEventListener('timeupdate', () => {
@@ -189,24 +198,25 @@ export async function mount(root, ctx) {
       if (a === 'play') { const p = host.play(); if (p?.then) p.then(() => { if (act !== 'host') host.pause(); }).catch(() => {}); }
       run('logo');
     } else if (a === 'toggle') setPaused(!paused);
-    else if (a === 'skip') { token++; stopAll(); }
+    else if (a === 'skip') skip();
   };
   const onKey = (e) => {
     if (e.target.closest?.('a, input, textarea, select')) return;
-    if (act === 'gate' || e.metaKey || e.ctrlKey || e.altKey) return;
-    if ((e.key === ' ' || e.key === 'k') && act !== 'doors' && !e.target.closest?.('button')) { e.preventDefault(); setPaused(!paused); }
-    else if (e.key === 'Escape') { token++; stopAll(); ctx.navigate('#/'); }
+    if (act === 'gate' || !inView || e.metaKey || e.ctrlKey || e.altKey) return;
+    if ((e.key === ' ' || e.key === 'k') && act !== 'fork' && !e.target.closest?.('button')) { e.preventDefault(); setPaused(!paused); }
+    else if (e.key === 'Escape' && act !== 'fork') skip();
   };
+  // the page goes on below: no music once the opening has scrolled away
+  let inView = true;
+  const io = new IntersectionObserver(([en]) => {
+    inView = en.intersectionRatio > 0.25;
+    if (!inView && act !== 'gate' && act !== 'fork' && !paused) setPaused(true);
+    if (!inView && act === 'fork') fade(0, 600);
+  }, { threshold: [0, 0.25, 0.5] });
+  io.observe(el);
   el.addEventListener('click', onClick);
   document.addEventListener('keydown', onKey);
 
-  window.__intro = { state: () => ({ act, paused, t: host.currentTime, music: !music.paused, cc: cc.textContent }), go: (a) => run(a), skip: () => { token++; stopAll(); ctx.navigate('#/'); } };
+  window.__intro = { state: () => ({ act, paused, t: host.currentTime, music: !music.paused, cc: cc.textContent }), go: (a) => run(a), skip };
 
-  return () => {
-    token++; stopAll();
-    for (const m of [logo, host]) { m.removeAttribute('src'); m.load(); }
-    music.removeAttribute('src');
-    document.removeEventListener('keydown', onKey);
-    delete window.__intro;
-  };
 }
