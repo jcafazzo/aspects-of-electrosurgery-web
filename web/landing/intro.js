@@ -50,16 +50,18 @@ export function mount(root) {
 
   root.innerHTML = `
   <div class="intro__in">
+    <canvas class="intro__scope" aria-hidden="true"></canvas>
     <svg class="intro__wave" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true" focusable="false">
       <defs><linearGradient id="intro-wg" x1="0" x2="1"><stop offset="0" stop-color="#f5b83a"/><stop offset=".5" stop-color="#63d8c6"/><stop offset="1" stop-color="#5aa2ff"/></linearGradient></defs>
       <path d="${wavePath()}" pathLength="1"/>
     </svg>
 
     <div class="intro__act intro__act--gate">
-      <video class="intro__chip" src="${LOGO}" muted loop autoplay playsinline width="160" height="120" aria-hidden="true" tabindex="-1"></video>
-      <p class="intro__kicker">The Toronto Hospital &middot; 1998</p>
+      <div class="intro__lockup" role="img" aria-label="The Toronto Hospital, a University of Toronto teaching hospital, Department of Medical Engineering: the logo on the 1998 disc">
+        <video class="intro__chip" src="${LOGO}" muted playsinline preload="auto" width="160" height="120" tabindex="-1"></video>
+        <img class="intro__word" src="landing/tth-wordmark.png" alt="" width="819" height="261" decoding="async">
+      </div>
       <div class="intro__marquee">
-        <canvas class="intro__scope" aria-hidden="true"></canvas>
         <h1 class="intro__h"><span>Aspects of</span> <em>Electrosurgery</em></h1>
       </div>
       <p class="intro__lead">A 1998 teaching disc, running again in the browser.</p>
@@ -74,7 +76,7 @@ export function mount(root) {
 
     <div class="intro__act intro__act--logo" aria-hidden="true">
       <div class="intro__crt"><video class="intro__logo" src="${LOGO}" muted playsinline preload="auto" width="160" height="120"></video></div>
-      <p class="intro__credit">Medical Engineering &middot; The Toronto Hospital &middot; 1998</p>
+      <img class="intro__word intro__word--big" src="landing/tth-wordmark.png" alt="" width="819" height="261" decoding="async">
     </div>
 
     <div class="intro__act intro__act--title" aria-hidden="true">
@@ -219,13 +221,14 @@ export function mount(root) {
     if (!inView && act === 'fork') fade(0, 600);
   }, { threshold: [0, 0.25, 0.5] });
   io.observe(el);
-  // Opening screen: a live trace behind the title. It cycles through the three
-  // outputs the course teaches (cut: continuous; blend: interrupted; coag: short
-  // damped bursts) and swells under the pointer.
-  const cv = el.querySelector('.intro__scope');
-  const TRACE = ['#f5b83a', '#63d8c6', '#5aa2ff'];
+  // Opening screen. A live trace runs behind the title: it cycles through the
+  // three outputs the course teaches (cut: continuous; blend: interrupted; coag:
+  // short damped bursts), dimmed where the title sits. The pointer is the
+  // electrode: the trace swells under it and it throws sparks.
+  const cv = el.querySelector('.intro__scope'), mq = el.querySelector('.intro__marquee');
+  const TRACE = ['245,184,58', '99,216,198', '90,162,255'];
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let ptr = -1;
+  let ptr = null, lastT = 0; const sparks = [];
   const frac = (v) => ((v % 1) + 1) % 1;
   const out = (k, u) => {
     if (k === 0) return Math.sin(u * 6.2832);
@@ -234,27 +237,64 @@ export function mount(root) {
   };
   function drawScope(now) {
     if (!still) requestAnimationFrame(drawScope);
+    const dt = Math.min(0.05, (now - lastT) / 1000 || 0); lastT = now;
     if (act !== 'gate' || !inView || !cv.clientWidth) return;
+    const R = el.getBoundingClientRect(), M = mq.getBoundingClientRect();
     const w = cv.clientWidth, h = cv.clientHeight, d = Math.min(2, devicePixelRatio || 1);
     if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
     const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
     const t = still ? 1 : now / 1000, seg = 4.2, k = Math.floor(t / seg) % 3, f = (t % seg) / seg;
     const env = Math.min(1, f / 0.1, (1 - f) / 0.1), wl = Math.max(18, w / 46);
-    g.lineJoin = 'round'; g.strokeStyle = TRACE[k]; g.shadowColor = TRACE[k];
-    for (const [lw, blur, a] of [[6, 30, 0.22], [2, 12, 0.95]]) {
+    const cy = M.top - R.top + M.height * 0.58, amp = M.height * 0.42;
+    // bright at the edges of the screen, faint behind the words
+    const side = Math.max(0.04, Math.min(0.3, (M.left - R.left) / w)), col = TRACE[k];
+    const grad = g.createLinearGradient(0, 0, w, 0);
+    for (const [p, a] of [[0, 1], [side, 0.8], [Math.min(0.49, side + 0.1), 0.13], [Math.max(0.51, 1 - side - 0.1), 0.13], [1 - side, 0.8], [1, 1]]) grad.addColorStop(p, `rgba(${col},${a})`);
+    g.lineJoin = 'round'; g.strokeStyle = grad; g.shadowColor = `rgba(${col},.9)`;
+    for (const [lw, blur, a] of [[6, 30, 0.2], [2, 10, 0.95]]) {
       g.beginPath();
       for (let x = 0; x <= w; x += 2) {
-        const near = ptr < 0 ? 0 : Math.exp(-((x - ptr) ** 2) / (2 * 150 * 150));
+        const near = !ptr ? 0 : Math.exp(-((x - ptr.x) ** 2) / (2 * 150 * 150));
         const edge = Math.min(1, x / 140, (w - x) / 140);
-        const y = h / 2 - out(k, x / wl - t * 5) * h * 0.27 * env * edge * (0.6 + 0.8 * near);
+        const y = cy - out(k, x / wl - t * 5) * amp * env * edge * (0.6 + 0.8 * near);
         if (x) g.lineTo(x, y); else g.moveTo(x, y);
       }
       g.lineWidth = lw; g.shadowBlur = blur; g.globalAlpha = a; g.stroke();
     }
+    // the electrode: a glow at the pointer, and sparks
+    g.shadowBlur = 0; g.globalAlpha = 1;
+    if (ptr) {
+      const rg = g.createRadialGradient(ptr.x, ptr.y, 0, ptr.x, ptr.y, 120);
+      rg.addColorStop(0, `rgba(${col},.16)`); rg.addColorStop(1, `rgba(${col},0)`);
+      g.fillStyle = rg; g.fillRect(ptr.x - 120, ptr.y - 120, 240, 240);
+    }
+    g.lineCap = 'round'; g.shadowColor = 'rgba(255,211,107,.9)'; g.shadowBlur = 8; g.lineWidth = 1.6;
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const s = sparks[i]; s.life += dt; if (s.life > s.max) { sparks.splice(i, 1); continue; }
+      s.vy += 520 * dt; s.x += s.vx * dt; s.y += s.vy * dt;
+      g.strokeStyle = `rgba(255,${200 + Math.round(55 * (1 - s.life / s.max))},${Math.round(150 * (1 - s.life / s.max)) + 60},${(1 - s.life / s.max).toFixed(2)})`;
+      g.beginPath(); g.moveTo(s.x, s.y); g.lineTo(s.x - s.vx * 0.035, s.y - s.vy * 0.035); g.stroke();
+    }
   }
   requestAnimationFrame(drawScope);
-  el.addEventListener('pointermove', (e) => { ptr = e.clientX - cv.getBoundingClientRect().left; });
-  el.addEventListener('pointerleave', () => { ptr = -1; });
+  el.addEventListener('pointermove', (e) => {
+    const R = el.getBoundingClientRect(); ptr = { x: e.clientX - R.left, y: e.clientY - R.top };
+    if (act !== 'gate' || still || e.pointerType === 'touch') return;
+    mq.style.setProperty('--tx', `${((ptr.x / R.width) - 0.5) * 7}deg`); mq.style.setProperty('--ty', `${(0.5 - (ptr.y / R.height)) * 5}deg`);
+    if (sparks.length < 140) for (let i = 0; i < 2; i++) sparks.push({ x: ptr.x, y: ptr.y, vx: (Math.random() - 0.5) * 300, vy: (Math.random() - 0.75) * 300, life: 0, max: 0.3 + Math.random() * 0.45 });
+  });
+  el.addEventListener('pointerleave', () => { ptr = null; mq.style.removeProperty('--tx'); mq.style.removeProperty('--ty'); });
+
+  // The 1998 logo animation plays, then resolves into the hospital's logo as it
+  // is on the disc; pointing at it plays it again.
+  const lock = el.querySelector('.intro__lockup'), chip = el.querySelector('.intro__chip');
+  const resolve = () => lock.classList.add('is-resolved');
+  const spin = () => { lock.classList.remove('is-resolved'); try { chip.currentTime = 0; } catch { /* not ready */ } chip.playbackRate = 2; const p = chip.play(); if (p?.catch) p.catch(resolve); };
+  chip.addEventListener('ended', resolve);
+  if (still) { resolve(); chip.addEventListener('loadedmetadata', () => { chip.currentTime = Math.max(0, chip.duration - 0.05); }, { once: true }); }
+  else { spin(); setTimeout(() => { if (chip.paused && !chip.ended) resolve(); }, 6000); }
+  lock.addEventListener('pointerenter', (e) => { if (!still && e.pointerType !== 'touch' && lock.classList.contains('is-resolved')) spin(); });
+
   el.addEventListener('click', onClick);
   document.addEventListener('keydown', onKey);
 

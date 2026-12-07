@@ -122,9 +122,21 @@
 
 /* ---- the opening screen, before Play ---- */
 .intro[data-act="gate"] .intro__wave { opacity: 0; }
-.intro__marquee { position: relative; display: grid; justify-items: center; }
-.intro__scope { position: absolute; z-index: -1; left: 50%; width: 100vw; height: 150%; top: -18%; transform: translateX(-50%); pointer-events: none; opacity: .8; animation: intro-fade 1.4s ease .9s backwards; }
-.intro__chip { width: 96px; height: 72px; border-radius: 10px; object-fit: cover; image-rendering: pixelated; background: #000; box-shadow: 0 0 0 1px rgb(255 255 255 / .14), 0 0 46px -4px rgb(40 90 255 / .9); animation: intro-up 900ms var(--ease-out) both; }
+.intro__marquee { position: relative; display: grid; justify-items: center; transform: perspective(1100px) rotateY(var(--tx, 0deg)) rotateX(var(--ty, 0deg)); transition: transform 350ms ease-out; }
+.intro__scope { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity 600ms ease; }
+.intro[data-act="gate"] .intro__scope { opacity: 1; animation: intro-fade 1.4s ease .9s backwards; }
+/* slow coloured light behind everything */
+.intro::before { content: ""; position: absolute; inset: -25%; pointer-events: none; animation: intro-drift 16s ease-in-out infinite alternate;
+  background: radial-gradient(34% 26% at 22% 34%, rgb(245 184 58 / .16), transparent 70%), radial-gradient(40% 30% at 78% 66%, rgb(47 192 171 / .22), transparent 70%), radial-gradient(28% 26% at 64% 22%, rgb(90 162 255 / .16), transparent 70%); }
+@keyframes intro-drift { from { transform: translate(-3%, 2%) rotate(-6deg) scale(1); } to { transform: translate(4%, -3%) rotate(8deg) scale(1.15); } }
+/* the hospital's logo: the animation, then the wordmark from the disc */
+.intro__lockup { display: inline-flex; align-items: center; cursor: default; animation: intro-up 900ms var(--ease-out) both; }
+.intro__chip { flex: none; width: 104px; height: 78px; border-radius: 10px; object-fit: cover; image-rendering: pixelated; background: #000; box-shadow: 0 0 0 1px rgb(255 255 255 / .14), 0 0 50px -4px rgb(40 90 255 / .95); transition: width 900ms var(--ease-out), height 900ms var(--ease-out), box-shadow 900ms ease; }
+.intro__word { display: block; height: auto; }
+.intro__lockup .intro__word { width: 0; max-width: none; opacity: 0; margin-left: 0; transform: translateX(-16px); transition: width 900ms var(--ease-out), opacity 700ms ease 250ms, margin 900ms var(--ease-out), transform 900ms var(--ease-out); }
+.intro__lockup.is-resolved .intro__chip { width: 76px; height: 57px; box-shadow: 0 0 0 1px rgb(255 255 255 / .1), 0 0 30px -8px rgb(40 90 255 / .8); }
+.intro__lockup.is-resolved .intro__word { width: min(250px, 56vw); opacity: 1; margin-left: 14px; transform: none; }
+.intro__word--big { width: min(420px, 74vw); }
 .intro[data-act="gate"] .intro__kicker { animation: intro-up 900ms var(--ease-out) .1s both; }
 .intro[data-act="gate"] .intro__h span { animation: intro-up 900ms var(--ease-out) .2s both; }
 .intro[data-act="gate"] .intro__h em { background-image: linear-gradient(100deg, #ffd36b 0%, #eaf0f1 26%, #a5ebdf 44%, #fff 52%, #a5ebdf 60%, #eaf0f1 80%, #ffd36b 100%); background-size: 200% 100%; filter: drop-shadow(0 4px 22px rgb(5 7 10 / .9));
@@ -152,8 +164,8 @@
   .intro__modes, .intro__kicker, .intro__credit { letter-spacing: .12em; font-size: .6875rem; }
   .intro__third { font-size: .8125rem; }
   .intro__cta { width: 100%; justify-content: center; }
-  .intro__chip { width: 72px; height: 54px; }
-  .intro__scope { height: 190%; top: -45%; }
+  .intro__lockup.is-resolved .intro__chip { width: 60px; height: 45px; }
+  .intro__lockup.is-resolved .intro__word { width: min(210px, 58vw); margin-left: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .intro *, .intro *::before, .intro *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
