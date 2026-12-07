@@ -252,7 +252,7 @@ const underwaterScene = () => diagram({
         `<rect class="uro-bar uro-bar--hi" x="${x0}" y="${y + 38}" width="470" height="18" rx="6" data-at="${beat}"/>`,
       ].join('')),
       // power gauge: "maximum power outputs in the range of 300 W"
-      `<path class="uro-gauge-track" d="M75 340 A 115 115 0 0 1 305 340" pathLength="1"/>`,
+      `<path class="uro-gauge-track" d="M75 340 A 115 115 0 0 1 305 340" pathLength="1" data-at="watts"/>`,
       `<path class="uro-gauge-fill" d="M75 340 A 115 115 0 0 1 296 307" pathLength="1" data-at="watts"/>`,
       T(190, 326, '300 W', { tone: 'heat', at: 'watts', cls: 'uro-t--big' }),
       T(190, 384, 'maximum power output', { tone: 'muted', at: 'watts', cls: 'uro-sec' }),

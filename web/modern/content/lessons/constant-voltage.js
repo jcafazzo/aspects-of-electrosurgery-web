@@ -158,7 +158,7 @@ function schematic({ feedback = false } = {}) {
         <path class="cv-lead" d="M${zsX + 40} ${S.top - 18} L${zsX + 92} ${S.top - 62}"/>`}`,
     html: `
       ${tag(S.bx + 10, S.by - 18, 'ESU', { cls: 'cv-esulab' })}
-      ${tag(S.src + 62, 300, 'V<sub>S</sub>', { cls: 'cv-sym cv-sym--v' })}
+      ${tag(S.src + (feedback ? 40 : 62), feedback ? 360 : 300, 'V<sub>S</sub>', { cls: 'cv-sym cv-sym--v' })}
       ${tag(zsX, S.top + 46, 'Z<sub>S</sub>', { cls: 'cv-sym', anchor: 'c', hl: 'zs' })}
       ${tag(S.node + 22, S.top, 'V<sub>Output</sub>', { cls: 'cv-sym cv-sym--v', hl: 'vout' })}
       ${tag(S.node + 42, ztY - 8, 'Z<sub>tissue</sub>', { cls: 'cv-sym cv-sym--z', hl: 'zt' })}

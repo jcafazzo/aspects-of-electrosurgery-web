@@ -14,11 +14,15 @@ import { icon, mark } from './lib/icons.js';
 import { findByRoute, areas, areaStart } from './content/catalog.js';
 
 const ASSETS = '../assets/';
-const VIDEO = '../video/';
+// The 2026 edition plays cleaned copies of the 1998 sound (tools/modern_audio.sh):
+// narration from ./audio/<hash>.m4a, footage from ./video/ (same picture, cleaned
+// soundtrack). Images, and the generator tones (ctx.rawAsset), stay original.
+const VIDEO = 'video/';
+const asset = (h) => (/\.wav$/i.test(h) ? 'audio/' + h.replace(/\.wav$/i, '.m4a') : ASSETS + h);
 const DATA = '../data/';
 
 const progress = createProgress();
-const audio = createNarration((h) => ASSETS + h);
+const audio = createNarration(asset);
 const dataCache = new Map();
 
 // Route table. `load` returns a module promise; `fallback` names the
@@ -60,7 +64,8 @@ const pages = {
 
 const ctx = {
   navigate: (hash) => { location.hash = hash.startsWith('#') ? hash : '#' + hash; },
-  assets: (hash) => ASSETS + hash,
+  assets: asset,
+  rawAsset: (hash) => ASSETS + hash,
   video: (name) => VIDEO + name,
   /** Fetch ../data/<MOVIE>.json (cached). */
   data: (movie) => {

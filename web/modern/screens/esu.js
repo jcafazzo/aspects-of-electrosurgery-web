@@ -495,7 +495,7 @@ export function mount(root, ctx) {
     cleanups.push(() => mbar.remove());
     const all = (sel) => [...root.querySelectorAll(sel), ...mbar.querySelectorAll(sel)];
     const segSvg = $('.esu-seg');
-    const tones = createTones({ cut: ctx.assets(snd.cut), coag: ctx.assets(snd.coag) });
+    const tones = createTones({ cut: ctx.rawAsset(snd.cut), coag: ctx.rawAsset(snd.coag) });
     cleanups.push(() => tones.destroy());
 
     // ---- intro narration (score sound channel, frame 1)

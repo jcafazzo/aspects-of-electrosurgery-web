@@ -159,7 +159,7 @@
 .ec-dots--l3 { opacity: 0; }
 .ls-stage.is-flow .ec-dots--l3 { opacity: 1; }
 .ec-lift { transition: transform 900ms var(--ease-out), opacity 700ms ease; }
-.ls-stage.is-broken .ec-lift { transform: translate(90px, -70px); opacity: .45; }
+.ls-stage.is-broken .ec-lift { transform: translate(-120px, -30px); opacity: .45; }
 
 /* ---------- lesson ohms (LEC4, LEC5, LECB, LEC7) ---------- */
 .ec-oh-run { opacity: 0; --ec-dur: 1.4s; }

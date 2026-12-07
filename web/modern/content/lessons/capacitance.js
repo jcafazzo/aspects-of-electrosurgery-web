@@ -314,7 +314,6 @@ function plateScene({ step }) {
       el.querySelector('[data-p="bot"]').setAttribute('transform', `translate(0 ${(-d).toFixed(1)})`);
       el.querySelector('[data-k="dimline"]').setAttribute('d', `M${g.x0 + g.w + DX + 26} ${(g.yT + TH + d).toFixed(1)} V${(g.yB - DY - d).toFixed(1)}`);
       const cK = el.querySelector('[data-k="C"]'), dK = el.querySelector('[data-k="d"]');
-      cK.style.transformOrigin = '100px 290px'; cK.style.transformBox = 'view-box';
       cK.setAttribute('transform', `translate(${80 + 22} ${305 - 22}) scale(${(0.8 + 0.7 * k).toFixed(3)}) translate(${-(80 + 22)} ${-(305 - 22)})`);
       dK.setAttribute('transform', `translate(280 325) scale(${(1.15 - 0.45 * k).toFixed(3)}) translate(-280 -325)`);
     },
