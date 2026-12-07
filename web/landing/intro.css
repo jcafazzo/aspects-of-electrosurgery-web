@@ -35,6 +35,10 @@
 .intro__cta { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 14px 22px; border-radius: 999px; border: 1px solid transparent; font: 700 1rem/1 var(--sans); cursor: pointer; text-decoration: none; }
 .intro__cta--play { font-size: 1.0625rem; padding: 16px 28px; background: #63d8c6; color: #050607; box-shadow: 0 0 0 1px rgb(99 216 198 / .5), 0 0 44px -6px rgb(99 216 198 / .7); }
 .intro__cta--play:hover { background: #a5ebdf; }
+.intro__cta--98 { border-radius: 6px; background: transparent; border-color: #55b8ee; color: #55b8ee; font: italic 700 1.12rem/1 var(--serif); }
+.intro__cta--98:hover { background: #55b8ee; color: #050607; }
+.intro__cta--26 { border-radius: 6px; background: transparent; border-color: #63d8c6; color: #63d8c6; }
+.intro__cta--26:hover { background: #63d8c6; color: #050607; }
 .intro__cta--ghost { background: transparent; color: #c9d4d8; border-color: rgb(255 255 255 / .28); }
 .intro__cta--ghost:hover { color: #fff; border-color: rgb(255 255 255 / .6); }
 .intro__cta:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }

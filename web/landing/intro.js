@@ -56,14 +56,16 @@ export function mount(root) {
     </svg>
 
     <div class="intro__act intro__act--gate">
-      <p class="intro__kicker">Medical Engineering, The Toronto Hospital &middot; Interactive CD-ROM, 1998 &middot; rebuilt for the browser, 2026</p>
+      <p class="intro__kicker">The Toronto Hospital &middot; 1998</p>
       <h1 class="intro__h"><span>Aspects of</span> <em>Electrosurgery</em></h1>
-      <p class="intro__lead">A teaching disc about the physics, the technology and the clinical practice of electrosurgery, made in 1998. Here it runs again, twice. It opens the way the disc did: its logo, its music, and the welcome from its narrator, Dr. Tony Easty.</p>
+      <p class="intro__lead">A 1998 teaching disc, running again in the browser.</p>
       <div class="intro__go">
         <button type="button" class="intro__cta intro__cta--play" data-act="play">${icon('play', { size: 20 })}<span>Play the introduction</span></button>
-        <button type="button" class="intro__cta intro__cta--ghost" data-act="skip">Skip to the two versions</button>
       </div>
-      <p class="intro__note">About a minute, with sound. Nothing plays until you press Play.</p>
+      <div class="intro__go intro__go--ways">
+        <a class="intro__cta intro__cta--98" href="1998/">Run the 1998 original</a>
+        <a class="intro__cta intro__cta--26" href="modern/">Open the 2026 edition</a>
+      </div>
     </div>
 
     <div class="intro__act intro__act--logo" aria-hidden="true">
@@ -94,15 +96,14 @@ export function mount(root) {
         <li style="--i:0"><a class="intro__door intro__door--98" href="1998/">
           <img class="is-pixel" src="landing/1998-menu.png" alt="" width="640" height="480" decoding="async">
           <span class="intro__door-n" aria-hidden="true">1998</span>
-          <span class="intro__door-t"><strong>Run the 1998 original</strong><span>The disc exactly as it shipped: its own artwork, timing and logic.</span></span>
+          <span class="intro__door-t"><strong>Run the 1998 original</strong><span>The disc exactly as it shipped.</span></span>
         </a></li>
         <li style="--i:1"><a class="intro__door intro__door--26" href="modern/">
           <img src="landing/2026-home.jpg" alt="" width="1440" height="900" decoding="async">
           <span class="intro__door-n" aria-hidden="true">2026</span>
-          <span class="intro__door-t"><strong>Open the 2026 edition</strong><span>The same narration and operating-room video, in an interface for today&rsquo;s screens.</span></span>
+          <span class="intro__door-t"><strong>Open the 2026 edition</strong><span>The same narration and video, rebuilt for today&rsquo;s screens.</span></span>
         </a></li>
       </ul>
-      <p class="intro__note">Both have sound. Nothing plays until you press Start or Play. <a href="#compare">Or compare them first</a>.</p>
     </div>
 
     <div class="intro__bar" hidden>

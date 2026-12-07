@@ -49,7 +49,7 @@ img{max-width:100%;display:block}
 .cta.c26:hover{background:var(--fg)}
 
 /* ---- compare ---- */
-.compare{padding-block:34px 90px}
+.compare{padding-block:0 96px}
 .compare h2,.editions h2,.how h2{font:800 clamp(2.1rem,5.4vw,4rem)/.98 var(--sans);letter-spacing:-.03em;text-wrap:balance}
 .compare .head{display:grid;gap:14px;margin-bottom:22px}
 .compare .head p{max-width:62ch;color:var(--fg)}
@@ -72,7 +72,7 @@ img{max-width:100%;display:block}
 .cap div:last-child{text-align:right}
 
 /* ---- two editions ---- */
-.editions{padding-block:0 96px}
+.editions{padding-block:34px 90px}
 .editions h2{margin-bottom:26px}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
 .ed{display:grid;gap:18px;align-content:start;padding:26px 26px 28px;border-radius:6px;min-width:0}
@@ -133,37 +133,12 @@ img{max-width:100%;display:block}
 </style>
 </head>
 <body>
-<a class="skip" href="#compare">Skip to the comparison</a>
+<a class="skip" href="#editions">Skip to the two versions</a>
 
 <header class="intro" id="intro" aria-label="Aspects of Electrosurgery: the opening of the 1998 disc, then the 1998 original or the 2026 edition"><noscript><h1 style="font:italic 400 3rem/1 var(--serif);padding:40px 24px 12px">Aspects of Electrosurgery</h1><p style="padding:0 24px 40px"><a href="1998/">Run the 1998 original</a> · <a href="modern/">Open the 2026 edition</a></p></noscript></header>
 
 <main>
-<section class="compare gutter" id="compare" aria-labelledby="cmp-h">
-  <div class="wrap">
-    <div class="head">
-      <h2 id="cmp-h">The same screen, 28 years apart</h2>
-      <p>Drag the handle, or use the arrow keys. On the left is a frame from the 1998 disc at its native 640 × 480. On the right is the same place in the 2026 edition.</p>
-      <div class="tabs" role="group" aria-label="Choose a screen to compare">
-        <button type="button" aria-pressed="true" data-k="menu">The way in</button>
-        <button type="button" aria-pressed="false" data-k="lesson">A lecture</button>
-        <button type="button" aria-pressed="false" data-k="or">The operating room</button>
-      </div>
-    </div>
-    <div class="cmp" id="cmp">
-      <img class="new" id="imgNew" src="landing/2026-home.jpg" width="1440" height="900" alt="2026 edition home page: the title Aspects of Electrosurgery over a dim hospital corridor, with a Begin in the Lecture Hall button.">
-      <div class="old"><img id="imgOld" src="landing/1998-menu.png" width="640" height="480" alt="1998 main menu: four 3D blocks numbered 1, 2 and 3 plus an Exit block, with the list Lecture Hall: The Fundamentals, Biomed Lab: The Technology, Operating Room: The Clinical Practice."></div>
-      <input type="range" id="cmpRange" min="0" max="100" value="50" step="1" aria-label="How much of the 1998 screen to show">
-      <div class="bar"></div>
-      <span class="lab l98">1998</span><span class="lab l26">2026</span>
-    </div>
-    <div class="cap mono">
-      <div id="capOld"><b>1998</b> · Main menu. Three rooms and an exit, drawn as building blocks.</div>
-      <div id="capNew"><b>2026</b> · Home. The same three rooms, as a course you can resume.</div>
-    </div>
-  </div>
-</section>
-
-<section class="editions gutter" aria-labelledby="ed-h">
+<section class="editions gutter" id="editions" aria-labelledby="ed-h">
   <div class="wrap">
     <h2 id="ed-h">Two ways in</h2>
     <div class="two">
@@ -199,6 +174,31 @@ img{max-width:100%;display:block}
   </div>
 </section>
 
+<section class="compare gutter" id="compare" aria-labelledby="cmp-h">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="cmp-h">The same screen, 28 years apart</h2>
+      <p>Drag the handle to compare.</p>
+      <div class="tabs" role="group" aria-label="Choose a screen to compare">
+        <button type="button" aria-pressed="true" data-k="menu">The way in</button>
+        <button type="button" aria-pressed="false" data-k="lesson">A lecture</button>
+        <button type="button" aria-pressed="false" data-k="or">The operating room</button>
+      </div>
+    </div>
+    <div class="cmp" id="cmp">
+      <img class="new" id="imgNew" src="landing/2026-home.jpg" width="1440" height="900" alt="2026 edition home page: the title Aspects of Electrosurgery over a dim hospital corridor, with a Begin in the Lecture Hall button.">
+      <div class="old"><img id="imgOld" src="landing/1998-menu.png" width="640" height="480" alt="1998 main menu: four 3D blocks numbered 1, 2 and 3 plus an Exit block, with the list Lecture Hall: The Fundamentals, Biomed Lab: The Technology, Operating Room: The Clinical Practice."></div>
+      <input type="range" id="cmpRange" min="0" max="100" value="50" step="1" aria-label="How much of the 1998 screen to show">
+      <div class="bar"></div>
+      <span class="lab l98">1998</span><span class="lab l26">2026</span>
+    </div>
+    <div class="cap mono">
+      <div id="capOld"><b>1998</b> · Main menu. Three rooms and an exit, drawn as building blocks.</div>
+      <div id="capNew"><b>2026</b> · Home. The same three rooms, as a course you can resume.</div>
+    </div>
+  </div>
+</section>
+
 <section class="how gutter" aria-labelledby="how-h">
   <div class="wrap">
     <h2 id="how-h">How a CD-ROM came back</h2>
@@ -216,7 +216,7 @@ img{max-width:100%;display:block}
     <div class="hd">
       <div>
         <h2 id="cr-h">Credits</h2>
-        <p>As published on the disc in 1998. The names below are transcribed from its rolling credits, with the original line breaks and spellings.</p>
+        <p>As published on the disc in 1998.</p>
       </div>
       <img class="logo" src="assets/baa301ebe808214d.png" width="392" height="138" alt="The Toronto Hospital, A University of Toronto Teaching Hospital, Department of Medical Engineering (1998 logo).">
     </div>
@@ -243,7 +243,6 @@ img{max-width:100%;display:block}
     </div>
     <div class="rollvid">
       <button class="btn" type="button" id="rollBtn" aria-expanded="false" aria-controls="rollBox">Play the original credit roll</button>
-      <span class="mono" style="color:var(--ink2)">Silent, 2 min 21 s, 19.7 MB. It loads only when you press the button.</span>
       <div id="rollBox" hidden></div>
     </div>
     <div class="now">
@@ -256,7 +255,7 @@ img{max-width:100%;display:block}
     </div>
     <div class="fine">
       <p>Aspects of Electrosurgery is © 1998 The Toronto Hospital. This is teaching material from 1998, kept as a record of its time. It is not current clinical guidance.</p>
-      <p>The disc's continuing-education sign-in is switched off in the 1998 rebuild, and neither version awards credit. Director, Macromedia and QuickTime are trademarks of their owners. Nobody named here has reviewed or endorsed the 2026 web editions.</p>
+      <p>The disc's continuing-education sign-in is switched off in the 1998 rebuild, and neither version awards credit. Director, Macromedia and QuickTime are trademarks of their owners.</p>
     </div>
   </div>
 </footer>
