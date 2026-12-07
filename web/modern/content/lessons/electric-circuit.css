@@ -241,3 +241,9 @@
 @media (prefers-reduced-motion: reduce) {
   .pf-d { animation: none; }
 }
+
+/* phones: no text under 11 px */
+@media (max-width: 760px) {
+  .pf-sub { font-size: .72em; }
+}
+@media (max-width: 760px) { .ls-stage .ec-slider > span { font-size: .6875rem; } }

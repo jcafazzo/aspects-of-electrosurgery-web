@@ -42,6 +42,8 @@ const topicFallback = (type, generic) => (params) => {
 
 const routes = [
   { name: 'home', re: /^\/?$/, load: () => import('./screens/home.js') },
+  { name: 'intro', re: /^\/intro$/, load: () => import('./screens/intro.js'),
+    fallback: { kicker: 'Introduction', title: 'Opening titles', body: 'The logo, the music and the welcome that opened the 1998 disc.' } },
   { name: 'lesson', re: /^\/lesson\/([\w-]+)$/, load: () => import('./screens/lesson.js'),
     fallback: topicFallback('lesson', { kicker: 'Lesson', title: 'Narrated lesson', body: 'The narrated lesson re-sets the original slides and narration as a readable, scrubbable lesson with synchronised diagrams.' }) },
   { name: 'esu', re: /^\/esu$/, load: () => import('./screens/esu.js'),
@@ -109,6 +111,11 @@ async function render() {
   const my = ++seq;
   const path = decodeURIComponent(location.hash.replace(/^#/, '')) || '/';
   const hash = `#${path}`;
+  // First visit: the course opens with its titles, as the 1998 disc did (screens/intro.js).
+  if (path === '/' && currentHash === null && !/[?&](mute|nointro)\b/.test(location.search)) {
+    let seen = true; try { seen = !!localStorage.getItem('aes26.intro.seen'); } catch { /* private mode: no intro loop */ }
+    if (!seen) { location.replace('#/intro'); return; }
+  }
   if (currentHash !== null && currentHash !== hash) ctx.prevRoute = currentHash;
   currentHash = hash;
   try { cleanup?.(); } catch (e) { console.error(e); }

@@ -83,3 +83,8 @@
   .vi-z__v, .vi-src { display: none; }
   .vi-z__z { font-size: .8125rem; }
 }
+
+/* phones: no text under 11 px */
+@media (max-width: 760px) {
+  .vt-head { font-size: .6875rem; letter-spacing: .04em; }
+}

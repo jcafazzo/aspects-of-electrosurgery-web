@@ -154,3 +154,8 @@
 .sc-hlabel.sc-label--coag { color: #7fa8ff; }
 .ls-scene .sc-hlabel[data-at] { opacity: 0; transition: opacity 500ms ease; }
 .ls-scene .sc-hlabel[data-at].is-shown { opacity: 1; }
+
+/* phones: no text under 11 px */
+@media (max-width: 760px) {
+  .sc-callout__chip.is-wrapped { white-space: normal; line-height: 1.2; }
+}

@@ -53,3 +53,8 @@
   .mf-freq { left: 50%; top: 20%; }
 }
 @media (prefers-reduced-motion: reduce) { .mf-wave path { animation: none !important; stroke-dashoffset: 0; } }
+
+/* phones: no text under 11 px */
+@media (max-width: 760px) {
+  .mf-grp span, .mf-k10 { font-size: .6875rem; }
+}

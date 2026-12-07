@@ -271,7 +271,7 @@ const figSrc = (api, p) => (isPath(p) ? p : api.asset(p));
 
 function fitFigure(el, fr, w, h, max) {
   const fit = () => {
-    const s = Math.max(0.5, Math.min(max, (el.clientWidth * 0.86) / w, (el.clientHeight * 0.78) / h));
+    const s = Math.max(0.2, Math.min(max, (el.clientWidth * 0.86) / w, Math.min(el.clientHeight * 0.78, el.clientHeight - 70) / h));
     fr.style.setProperty('--w', `${Math.round(w * s)}px`); fr.style.setProperty('--h', `${Math.round(h * s)}px`);
   };
   const ro = new ResizeObserver(fit); ro.observe(el); fit();

@@ -37,3 +37,5 @@
   .in-note li[data-at]:not(.is-shown) { display: none; }
   .in-note:not(:has(li:not([data-at]), li.is-shown)) { visibility: hidden; }
 }
+/* phones: at most the two newest rows, so the card never runs off the stage */
+@media (max-width: 760px) { .in-note li.is-shown:has(~ li.is-shown ~ li.is-shown) { display: none; } }

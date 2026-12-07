@@ -78,8 +78,8 @@ function circuitGroup() {
       <rect x="684" y="202" width="10" height="136" rx="5" fill="#fff" opacity=".07"/>
     </g>
     <g class="ls-lab ls-lab--circ">
-      <text x="150" y="262" text-anchor="end">voltage</text><text x="150" y="292" text-anchor="end">source</text>
-      <text x="780" y="262">resistive</text><text x="780" y="292">element</text>
+      <text x="150" y="262" text-anchor="end">voltage<tspan x="150" dy="1.25em">source</tspan></text>
+      <text x="780" y="262">resistive<tspan x="780" dy="1.25em">element</tspan></text>
       <text x="480" y="78" text-anchor="middle">current path</text>
     </g>
   </g>`;

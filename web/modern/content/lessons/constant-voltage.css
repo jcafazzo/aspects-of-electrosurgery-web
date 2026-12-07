@@ -108,3 +108,8 @@
 @media (prefers-reduced-motion: reduce) {
   .cv-spark { animation: none; }
 }
+
+/* phones: no text under 11 px */
+@media (max-width: 760px) {
+  .cv-ask__k { font-size: .6875rem; letter-spacing: .1em; }
+}

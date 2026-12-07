@@ -154,3 +154,8 @@
 /* CLIN65 photograph: keep it clear of the step heading */
 .ls-stage.lap-fig .sc-figure { inset: 13% 0 5%; }
 @media (max-width: 760px) { .ls-stage.lap-fig .sc-figure { inset: 16% 0 2%; } }
+
+/* phones: no text under 11 px */
+@media (max-width: 760px) {
+  .lap-mode figcaption { font-size: .6875rem; }
+}

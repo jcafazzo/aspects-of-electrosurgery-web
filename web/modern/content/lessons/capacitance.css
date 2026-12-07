@@ -124,3 +124,8 @@
 @media (prefers-reduced-motion: reduce) {
   .ls-stage.is-attach .cap-attach { animation: none; stroke-dashoffset: 0; }
 }
+
+/* phones: no text under 11 px */
+@media (max-width: 760px) {
+  .cap-meter__n { font-size: 18px; }
+}

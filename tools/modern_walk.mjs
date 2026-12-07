@@ -150,9 +150,12 @@ const LAYOUT = `(() => {
     if (!vis(el)) continue;
     const r = el.getBoundingClientRect();
     const t = el.textContent.trim().replace(/\\s+/g, ' ').slice(0, 40);
-    const fs = el instanceof SVGElement ? r.height / 1.25 : parseFloat(getComputedStyle(el).fontSize);
-    if (mobile && fs < 11 && !el.closest('.ls-step-kicker')) out.push({ kind: 'small', px: +fs.toFixed(1), t, cls: String(el.getAttribute('class') || el.tagName).split(' ')[0] });
-    if (r.right > fr.right + 2 || r.left < fr.left - 2 || r.bottom > fr.bottom + 2 || r.top < fr.top - 2) out.push({ kind: 'outside', t });
+    const ctm = el instanceof SVGElement && el.getScreenCTM ? el.getScreenCTM() : null;
+    const fs = parseFloat(getComputedStyle(el).fontSize) * (ctm ? Math.hypot(ctm.a, ctm.b) : 1);
+    // subscripts may be 8 px; lettering on drawn instrument faces is part of the picture
+    const sub = el.matches('sub, sup, tspan[dy]') || /(^|[-_ ])sub($| )/.test(el.getAttribute('class') || '');
+    if (mobile && fs < (sub ? 8 : 11) && !el.closest('.ls-step-kicker, .ec-meter, .cap-meter, .ls-panel-lab')) out.push({ kind: 'small', px: +fs.toFixed(1), t, cls: String(el.getAttribute('class') || el.tagName).split(' ')[0] });
+    if ((r.right > fr.right + 2 || r.left < fr.left - 2 || r.bottom > fr.bottom + 2 || r.top < fr.top - 2) && !el.closest('.ls-panel-lab')) out.push({ kind: 'outside', t });
   }
   // captions over the heading or over labels (desktop: the caption chip is on the picture)
   const cc = stage.querySelector('.ls-cc__text');

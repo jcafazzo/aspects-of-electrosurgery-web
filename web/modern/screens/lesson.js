@@ -300,33 +300,64 @@ export async function mount(root, ctx) {
   // screen. Grow every SVG <text> of the stage in place (about its own anchor:
   // font-size only) until it renders at >= 11.5 px, by at most 1.6x, so the
   // drawings stay as authored but their words stay legible. Undone above 760 px.
-  const MIN_PX = 11.5, MAX_GROW = 1.6;
+  const MIN_PX = 11.5, MAX_GROW = 3, MAX_GROW_FACE = 1.6;
+  // lettering that is part of a drawn instrument (meter dials, the generator's front panel)
+  const FACE = '.ec-meter, .cap-meter, .ls-panel-lab';
   function boostLabels() {
     const phone = innerWidth <= 760;
     const box = layer.getBoundingClientRect();
     for (const t of layer.querySelectorAll('svg text')) {
       if (t.dataset.fs0 != null) { t.style.fontSize = t.dataset.fs0; if (!phone) delete t.dataset.fs0; }
+      if (t.dataset.tf0 != null) { t.style.transform = t.dataset.tf0; delete t.dataset.tf0; }
       if (!phone) continue;
       const m = t.getScreenCTM?.(); if (!m) continue;
       const fs = parseFloat(getComputedStyle(t).fontSize); if (!fs) continue;
-      const px = fs * Math.hypot(m.a, m.b);
-      if (!(px > 0) || px >= MIN_PX) continue;
-      t.dataset.fs0 = t.style.fontSize || '';
-      let grow = Math.min(MAX_GROW, MIN_PX / px);
-      t.style.fontSize = `${(fs * grow).toFixed(2)}px`;
-      // never push a label out of the stage: give back what it needs to fit
+      const k = Math.hypot(m.a, m.b), px = fs * k;
+      if (!(px > 0)) continue;
+      const grow = px >= MIN_PX ? 1 : Math.min(t.closest(FACE) ? MAX_GROW_FACE : MAX_GROW, MIN_PX / px);
+      if (grow > 1) { t.dataset.fs0 = t.style.fontSize || ''; t.style.fontSize = `${(fs * grow).toFixed(2)}px`; }
+      // never leave a label hanging out of the stage: slide it back in (plain,
+      // unrotated labels that fit), or shrink it, but not under the minimum
       const r = t.getBoundingClientRect();
-      const over = Math.max(0, r.right - (box.right - 2), (box.left + 2) - r.left);
-      if (over > 0 && r.width > 0) {
-        const fit = Math.max(1, grow * (1 - over / r.width));
+      if (r.width <= 0 || r.height <= 0 || r.bottom < box.top || r.top > box.bottom) continue;
+      const overR = r.right - (box.right - 3), overL = (box.left + 3) - r.left;
+      if (overR <= 0 && overL <= 0) continue;
+      if (overR > box.width || overL > box.width) continue;      // parked off-stage on purpose
+      const plain = !t.hasAttribute('transform') && getComputedStyle(t).transform === 'none' && Math.abs(m.b) < 1e-3;
+      let width = r.width;
+      if (width > box.width - 6) {
+        const fit = Math.max(Math.min(grow, MIN_PX / px), grow * (box.width - 6) / width);
+        if (t.dataset.fs0 == null) t.dataset.fs0 = t.style.fontSize || '';
         t.style.fontSize = `${(fs * fit).toFixed(2)}px`;
       }
+      if (plain) {
+        const q = t.getBoundingClientRect();
+        const dR = q.right - (box.right - 3), dL = (box.left + 3) - q.left;
+        if (dR > 0 || dL > 0) { t.dataset.tf0 = t.style.transform || ''; t.style.transform = `translate(${((dR > 0 ? -dR : dL) / k).toFixed(1)}px, 0)`; }
+      }
+    }
+    // photo callouts: wrap a chip that would leave the stage
+    for (const c of layer.querySelectorAll('.sc-callout__chip')) {
+      c.classList.remove('is-wrapped'); c.style.maxWidth = '';
+      if (!phone) continue;
+      const r = c.getBoundingClientRect(); if (!r.width) continue;
+      const left = c.closest('.sc-callout--left');
+      const room = left ? r.right - (box.left + 4) : (box.right - 4) - r.left;
+      c.style.translate = '';
+      if (r.width <= room) continue;
+      // wrap when there is room for words; otherwise slide the chip back over its leader line
+      if (room > 110) { c.classList.add('is-wrapped'); c.style.maxWidth = `${Math.floor(room)}px`; }
+      else c.style.translate = `${(left ? 1 : -1) * Math.ceil(r.width - room)}px 0`;
     }
   }
   let boostRaf = 0;
   const scheduleBoost = () => { cancelAnimationFrame(boostRaf); boostRaf = requestAnimationFrame(() => requestAnimationFrame(boostLabels)); };
   const boostRO = new ResizeObserver(scheduleBoost);
   boostRO.observe(layer);
+  // a scene that zooms or re-frames itself changes the rendered size of its labels
+  layer.addEventListener('transitionend', (e) => { if (e.propertyName === 'transform' && innerWidth <= 760) scheduleBoost(); });
+  // ... and some scenes move their own camera frame by frame: keep the labels sized while a phone shows them
+  const boostTimer = setInterval(() => { if (innerWidth <= 760 && layer.isConnected && !document.hidden) boostLabels(); }, 400);
 
   // Persistent custom stage (optional).
   let stageInst = null;
@@ -828,6 +859,7 @@ export async function mount(root, ctx) {
     [...leaving].forEach(finishLeave);
     headRO.disconnect(); boostRO.disconnect(); cancelAnimationFrame(boostRaf);
     try { sceneInst?.destroy?.(sceneEl); stageInst?.destroy?.(); } catch (e) { console.error(e); }
+    clearInterval(boostTimer); boostRO.disconnect();
     av?.destroy();
     bar?.destroy();
     if (window.__lesson === api) delete window.__lesson;

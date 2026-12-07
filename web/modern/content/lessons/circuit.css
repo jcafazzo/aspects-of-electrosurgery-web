@@ -143,6 +143,7 @@
   .ls-fcard__n, .ls-fcard__k { display: none; }
   .ls-stage.is-f-energy .ls-fcard--watts, .ls-stage.is-f-pvi .ls-fcard--watts, .ls-stage.is-f-pvi .ls-fcard--energy { display: none; }
   .ls-lab--split text, .ls-stage[data-scene="split"] .ls-lab--circ text { font-size: 44px; }
+  .ls-lab--circ text { transition: none; }   /* the player sizes labels on phones (screens/lesson.js) */
   .ls-stage[data-scene="split"] .ls-lab--split text:nth-child(3) { opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {

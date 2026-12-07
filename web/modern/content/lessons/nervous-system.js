@@ -333,9 +333,11 @@ const GR = { x0: 404, x1: 936, base: 470, dec: 89, d0: -0.55, rowH: 45, barH: 31
 const gx = (d) => f1(GR.x0 + (d - GR.d0) * GR.dec);
 // The labelled box of each bar: as wide as its label, centred on its range when
 // the range is closed, starting at the range for open ranges, kept on the stage.
+// Phones grow the bar labels to 11.5 px (screens/lesson.js): the boxes are sized for that.
+const CHAR_W = typeof matchMedia === 'function' && matchMedia('(max-width: 760px)').matches ? 15.5 : 8.6;
 const labelBox = (l) => {
   const xs = gx(l.from), xe = Math.min(gx(l.to), GR.x1);
-  const w = Math.max(xe - xs, l.label.length * 8.6 + 26);
+  const w = Math.max(xe - xs, l.label.length * CHAR_W + 26);
   let x = l.open ? xs : (xs + xe) / 2 - w / 2;
   x = Math.max(GR.x0 - 30, Math.min(x, 954 - w));
   const y = GR.base - 30 - (l.row + 1) * GR.rowH + 6;
