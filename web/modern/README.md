@@ -21,6 +21,7 @@ content/SOURCES.md    all 268 movies -> catalog item / exam / reference / shell,
 content/lessons/      lesson modules (<slug>.js [+ .css]); _toolkit.js = live toolkit demo
 content/cases/        case modules (<slug>.js + VTTs)
 content/quizzes/      exam modules (hall.js, lab.js, or.js + their *-figures.js)
+lib/palette.js        quick jump: Ctrl/Cmd+K or "/" (styles/palette.css), catalog + glossary + actions
 lib/progress.js       localStorage completion store
 lib/narration.js      shared narration player (one at a time)
 lib/transport.js      audio transport bar component bound to a narration-like source
@@ -49,6 +50,7 @@ tools/modern_transcribe.sh <hash|VIDEO|file>…                cached local capt
 node tools/modern_check.mjs [slug|id|exam…]                  validate content modules + catalog
 node tools/modern_shot.mjs '#/route' [--mobile] [--step n] [--play s] [--question] out.png
 node tools/modern_walk.mjs [slug…] [--shots DIR] [--rate n]  headless behaviour walk of all lesson/case routes (pass/fail table)
+node tools/modern_smoke.mjs                                  shell smoke test: quick jump, route normalisation, announcements, phone app bar
 ```
 
 ## Routes
@@ -71,6 +73,15 @@ catalog topic and its 1998 movies. **To add a topic, create its content file**;
 no router or catalog change needed (the route already exists in the catalog).
 Screens inject their own stylesheet (`ensureCss`); keep selectors prefixed by the
 screen's root class.
+
+Shell behaviour (`app.js`): hashes are normalised (`#//`, `#/esu/` work);
+route swaps run inside a View Transition when supported (skipped under reduced
+motion; the app bar keeps still); a thin loading bar appears only if a route
+takes more than ~140 ms; every page change is announced in a polite live region
+(`[data-announcer]`); hovering or focusing an in-app link preloads the screen and
+its content module (`modulepreload`). `ctx.palette` opens the quick jump
+(`open(query)`, `close()`, `results()`); screens that use "/" themselves call
+`preventDefault()` and keep it (the palette listens on `window`, after them).
 
 Navigation: HOME links every item; the lesson and case players show previous /
 next items computed from `catalog.sequence()` (course intro, then per area: module
