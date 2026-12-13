@@ -61,6 +61,8 @@ ul[role="list"], ol[role="list"] { list-style: none; padding: 0; }
 /* Opacity only: a transform (even mid-animation) would make .screen the
    containing block of position: fixed descendants (docked bars, popovers). */
 @keyframes screen-in { from { opacity: 0; } }
+/* Inside a view transition the cross-fade already covers the entrance. */
+html[data-vt] .screen { animation: none; }
 
 /* ---------- type helpers ---------- */
 .kicker {
@@ -122,7 +124,44 @@ ul[role="list"], ol[role="list"] { list-style: none; padding: 0; }
 .navmenu a { padding: var(--space-3) var(--space-4); border-radius: var(--radius-sm); color: var(--text-2); font-weight: 500; }
 .navmenu a:hover, .navmenu a[aria-current="page"] { background: var(--surface-3); color: var(--text-1); }
 @media (max-width: 900px) { .appbar__nav { display: none; } .appbar__tools { margin-left: auto; } .btn.appbar__menu { display: inline-flex; } }
-@media (max-width: 520px) { .appbar__orig span { display: none; } .appbar__orig { padding-inline: var(--space-2); } .brand__ed { display: none; } }
+@media (max-width: 520px) {
+  /* Phones: the 1998 link moves into the menu; the name sets on two lines instead of truncating. */
+  .btn.appbar__orig { display: none; }
+  .brand__ed { display: none; }
+  .brand { flex: none; }
+  .brand__name { font-size: 1rem; line-height: 1.1; overflow: visible; }
+  .brand__name2 { display: block; }
+  .appbar__tools { gap: var(--space-1); }
+}
+.navmenu__search {
+  display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-2);
+  padding: var(--space-3) var(--space-4); border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+  background: var(--surface-1); color: var(--text-2); font: inherit; font-weight: 500; text-align: left; cursor: pointer;
+}
+.navmenu__search:hover { color: var(--text-1); border-color: color-mix(in oklab, var(--accent) 45%, transparent); }
+.navmenu a { display: flex; align-items: center; gap: var(--space-3); }
+.navmenu__pip { width: 8px; height: 8px; border-radius: 2px; background: var(--area); flex: none; }
+.navmenu a:not(:has(.navmenu__pip))::before { content: ""; width: 8px; flex: none; } /* align with the area links */
+
+/* Route loading bar: shown only when a screen takes a moment (app.js sets
+   html[data-loading] after a short delay, so fast routes never flash it). */
+.routebar {
+  position: fixed; z-index: calc(var(--z-appbar) + 1); top: var(--safe-t); left: 0; right: 0; height: 2px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--accent-strong) 40%, var(--cut) 60%, transparent);
+  background-size: 50% 100%; background-repeat: no-repeat; opacity: 0; transition: opacity var(--dur-2) var(--ease-out);
+}
+html[data-loading] .routebar { opacity: 1; animation: routebar 1.1s var(--ease-in-out) infinite; }
+@keyframes routebar { from { background-position: -50% 0; } to { background-position: 150% 0; } }
+@media (prefers-reduced-motion: reduce) { html[data-loading] .routebar { animation: none; background-size: 100% 100%; } }
+
+/* Route change cross-fade (View Transitions; app.js skips it under reduced motion).
+   The app bar keeps its own snapshot so it stays still while the view changes. */
+.appbar { view-transition-name: appbar; }
+::view-transition-old(root) { animation: vt-out 160ms var(--ease-in-out) both; }
+::view-transition-new(root) { animation: vt-in 260ms var(--ease-out) both; }
+::view-transition-group(appbar) { animation: none; }
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(6px); } }
 
 /* ---------- buttons ---------- */
 .btn {
