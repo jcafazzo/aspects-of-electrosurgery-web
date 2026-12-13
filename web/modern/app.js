@@ -12,6 +12,7 @@ import { createProgress } from './lib/progress.js';
 import { createNarration } from './lib/narration.js';
 import { icon, mark } from './lib/icons.js';
 import { findByRoute, areas, areaStart } from './content/catalog.js';
+import { createPalette } from './lib/palette.js';
 
 const ASSETS = '../assets/';
 // The 2026 edition plays cleaned copies of the 1998 sound (tools/modern_audio.sh):
@@ -105,9 +106,22 @@ function placeholder(root, info, missing) {
 }
 
 let currentHash = null;
+/** '#//lesson/ohms/' -> '/lesson/ohms' (doubled or trailing slashes from
+ *  hand-typed or older links); '' -> '/'. */
+export const normPath = (hash) => {
+  let p = '';
+  try { p = decodeURIComponent(String(hash || '').replace(/^#/, '')); } catch { p = String(hash || '').replace(/^#/, ''); }
+  p = ('/' + p).replace(/\/{2,}/g, '/');
+  return p.length > 1 ? p.replace(/\/+$/, '') : '/';
+};
+
+const html = document.documentElement;
+const announcer = document.querySelector('[data-announcer]');
+const canTransition = () => typeof document.startViewTransition === 'function' && !ctx.reducedMotion() && !document.hidden;
+
 async function render() {
   const my = ++seq;
-  const path = decodeURIComponent(location.hash.replace(/^#/, '')) || '/';
+  const path = normPath(location.hash);
   const hash = `#${path}`;
   if (currentHash !== null && currentHash !== hash) ctx.prevRoute = currentHash;
   currentHash = hash;
@@ -126,19 +140,39 @@ async function render() {
   document.documentElement.dataset.route = ctx.route;
   document.querySelectorAll('[data-nav]').forEach((a) => { if (a.dataset.nav === ctx.route) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
 
+  // Slow routes (first visit, big data JSON) show the bar; fast ones never flash it.
+  const slow = setTimeout(() => { if (my === seq) html.dataset.loading = ''; }, 140);
+  const settle = () => { clearTimeout(slow); if (my === seq) delete html.dataset.loading; };
+
   let mod = null;
   if (route) {
     try { mod = await route.load(); } catch (e) { if (route.name === 'home') console.error(e); mod = null; }
   }
   if (my !== seq) return; // a newer navigation won
 
-  view.replaceChildren(root);
   const fallback = () => (typeof route.fallback === 'function' ? route.fallback(ctx.params) : route.fallback) || pages.about;
+  // Swap (and the synchronous part of mount) inside a view transition when
+  // supported: the old screen fades out while the new one rises in.
+  let result = null, mountError = null;
+  const swap = () => {
+    view.replaceChildren(root);
+    if (mod?.mount) {
+      if (mod.title) document.title = `${mod.title} - Aspects of Electrosurgery`;
+      try { result = mod.mount(root, ctx); } catch (e) { mountError = e; }
+    }
+  };
+  if (render.didFirst && canTransition()) {
+    html.dataset.vt = '';
+    const vt = document.startViewTransition(swap);
+    // A newer navigation skips this transition: ready/finished then reject (harmless).
+    vt.ready.catch(() => {});
+    vt.finished.catch(() => {}).finally(() => { if (my === seq) delete html.dataset.vt; });
+    try { await vt.updateCallbackDone; } catch (e) { if (!view.contains(root)) swap(); }
+  } else swap();
+
   if (mod?.mount) {
-    if (mod.title) document.title = `${mod.title} - Aspects of Electrosurgery`;
-    let result = null;
     try {
-      result = mod.mount(root, ctx);
+      if (mountError) throw mountError;
       if (result && typeof result.then === 'function') result = await result;
     } catch (e) {
       if (my !== seq) return;
@@ -154,16 +188,20 @@ async function render() {
     cleanup = placeholder(root, pages[pageKey] || { kicker: 'Not found', title: 'That page is not part of the course', body: 'The link may be from an older build. Head back to the course to continue.' }, pages[pageKey] ? false : null);
   }
 
+  settle();
   // Focus management for screen readers / keyboard users, without scroll jumps on first load.
   if (render.didFirst) {
     window.scrollTo({ top: 0, behavior: 'instant' });
     (root.querySelector('h1') || view).setAttribute('tabindex', '-1');
     (root.querySelector('h1') || view).focus({ preventScroll: true });
+    // Announce the new page (focus on the <h1> alone is not read by every reader).
+    if (announcer) { announcer.textContent = ''; setTimeout(() => { if (my === seq) announcer.textContent = document.title.replace(/ - Aspects of Electrosurgery$/, ''); }, 60); }
   }
   render.didFirst = true;
 }
 
 // Theme toggle (dark is the hero; light is token-driven).
+let toggleTheme = () => {};
 function initTheme() {
   const btn = document.querySelector('[data-theme-toggle]');
   const paint = () => {
@@ -172,14 +210,36 @@ function initTheme() {
     btn.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
     document.querySelector('meta[name=theme-color]').content = dark ? '#0a0d10' : '#f3f5f4';
   };
-  btn.addEventListener('click', () => {
+  toggleTheme = () => {
     const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
     document.documentElement.dataset.theme = next;
     try { localStorage.setItem('aes2026.theme', next); } catch {}
     paint();
-  });
+  };
+  btn.addEventListener('click', () => toggleTheme());
   paint();
 }
+
+// Warm the next screen: on hover/focus/touch of an in-app link, preload the
+// screen module and its content module, so the route swaps without a wait.
+const warmed = new Set();
+function warm(href) {
+  const m = /^#\/(lesson|case|quiz|esu|glossary)(?:\/([\w-]+))?$/.exec(normPath(href) === '/' ? '' : '#' + normPath(href));
+  if (!m) return;
+  const [, type, slug] = m;
+  const urls = [`screens/${type}.js`];
+  if (type === 'lesson' && slug) urls.push(`content/lessons/${slug}.js`);
+  if (type === 'case' && slug) urls.push(`content/cases/${slug}.js`);
+  for (const u of urls) {
+    if (warmed.has(u)) continue;
+    warmed.add(u);
+    document.head.append(Object.assign(document.createElement('link'), { rel: 'modulepreload', href: u }));
+  }
+}
+const onIntent = (e) => { const a = e.target.closest?.('a[href^="#/"]'); if (a) warm(a.getAttribute('href')); };
+addEventListener('pointerover', onIntent, { passive: true });
+addEventListener('focusin', onIntent);
+addEventListener('touchstart', onIntent, { passive: true });
 
 // Shell bits rendered from JS so the SVGs stay in one place.
 document.querySelector('[data-mark]').outerHTML = mark(30);
@@ -187,6 +247,10 @@ document.querySelectorAll('[data-icon]').forEach((n) => { n.outerHTML = icon(n.d
 // Area links of the mobile menu go to each area's first item (from the catalog).
 document.querySelectorAll('[data-area-start]').forEach((a) => { const ar = areas.find((x) => x.id === a.dataset.areaStart); const it = ar && areaStart(ar); if (it?.route) a.href = it.route; });
 initTheme();
+const palette = createPalette(ctx, { toggleTheme: () => toggleTheme() });
+ctx.palette = palette;
+// Shortcut hint matches the platform.
+if (/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) document.querySelectorAll('[data-kbd]').forEach((k) => { k.textContent = '\u2318K'; });
 
 // Elevate the app bar once the page scrolls.
 const bar = document.querySelector('[data-appbar]');
@@ -196,6 +260,8 @@ onScroll();
 
 addEventListener('hashchange', () => { try { document.getElementById('navmenu')?.hidePopover(); } catch {} render(); });
 render();
+// Once idle, preload the three player screens most routes lead to.
+(window.requestIdleCallback || ((f) => setTimeout(f, 3000)))(() => ['#/lesson', '#/case', '#/quiz'].forEach(warm));
 
 // Exposed for debugging and for screens that want it without importing.
 window.__aes = ctx;

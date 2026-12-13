@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="styles/tokens.css">
 <link rel="stylesheet" href="styles/base.css">
 <link rel="stylesheet" href="styles/home.css">
+<link rel="stylesheet" href="styles/palette.css">
 <script type="module" src="app.js"></script>
 </head>
 <body>
@@ -25,7 +26,7 @@
     <a class="brand" href="#/" aria-label="Aspects of Electrosurgery, home">
       <span data-mark></span>
       <span class="brand__text">
-        <span class="brand__name">Aspects of Electrosurgery</span>
+        <span class="brand__name">Aspects of <span class="brand__name2">Electrosurgery</span></span>
         <span class="brand__ed">2026 edition &middot; preview</span>
       </span>
     </a>
@@ -36,6 +37,9 @@
       <a href="#/glossary" data-nav="glossary">Glossary</a>
     </nav>
     <div class="appbar__tools">
+      <button class="btn btn--ghost btn--sm appbar__search" type="button" data-palette aria-label="Quick jump" aria-keyshortcuts="Control+K Meta+K /" title="Quick jump (Ctrl K or /)">
+        <span data-icon="search"></span><span>Jump to</span><kbd class="kbd" data-kbd>Ctrl K</kbd>
+      </button>
       <a class="btn btn--ghost btn--sm appbar__orig" href="../1998/" title="Open the faithful 1998 rebuild">
         <span data-icon="disc"></span><span>1998 original</span>
       </a>
@@ -43,10 +47,11 @@
       <button class="btn btn--icon btn--ghost appbar__menu" type="button" popovertarget="navmenu" aria-label="Menu"><span data-icon="menu"></span></button>
     </div>
     <nav id="navmenu" class="navmenu" popover aria-label="Menu">
+      <button class="navmenu__search" type="button" data-palette><span data-icon="search"></span><span>Jump to a topic or term</span></button>
       <a href="#/" data-nav="home">Course</a>
-      <a href="#/lesson/electric-circuit" data-area-start="hall">Lecture Hall</a>
-      <a href="#/lesson/waveforms" data-area-start="lab">Biomed Lab</a>
-      <a href="#/case/or1" data-area-start="or">Operating Room</a>
+      <a href="#/lesson/electric-circuit" data-area-start="hall" style="--area:var(--area-1)"><span class="navmenu__pip"></span>Lecture Hall</a>
+      <a href="#/lesson/waveforms" data-area-start="lab" style="--area:var(--area-2)"><span class="navmenu__pip"></span>Biomed Lab</a>
+      <a href="#/case/or1" data-area-start="or" style="--area:var(--area-3)"><span class="navmenu__pip"></span>Operating Room</a>
       <a href="#/esu" data-nav="esu">ESU model</a>
       <a href="#/quiz" data-nav="quiz">Exam</a>
       <a href="#/glossary" data-nav="glossary">Glossary</a>
@@ -56,7 +61,9 @@
   </div>
 </header>
 
+<div class="routebar" aria-hidden="true"></div>
 <main id="view" class="view" tabindex="-1"></main>
+<p class="visually-hidden" data-announcer aria-live="polite" aria-atomic="true"></p>
 
 <footer class="sitefoot">
   <div class="wrap sitefoot__inner">
