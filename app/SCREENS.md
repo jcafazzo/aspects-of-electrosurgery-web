@@ -1,0 +1,274 @@
+# Disc inventory
+
+One row per source movie, not per animation frame. Check marks track phone access, not independent recreation of every Director state.
+
+- [x] AES1 — Instructions for use #/lesson/instructions
+- [x] AES1A — Instructions for use #/lesson/instructions
+- [x] AES2 — Instructions for use #/lesson/instructions
+- [ ] AES3 — installer
+- [x] BIB1 — Bibliography #/bibliography
+- [x] BIO1 — Waveforms #/lesson/waveforms
+- [x] BIO2 — Waveforms #/lesson/waveforms
+- [x] BIO3 — Waveforms #/lesson/waveforms
+- [x] BIO4 — Waveforms #/lesson/waveforms
+- [x] BIO5 — Waveforms #/lesson/waveforms
+- [x] BIO6 — Waveforms #/lesson/waveforms
+- [x] BIO7 — Waveforms #/lesson/waveforms
+- [x] BIO8 — Waveforms #/lesson/waveforms
+- [x] BIO9 — Waveforms #/lesson/waveforms
+- [x] BIO9B — Waveforms #/lesson/waveforms
+- [x] BIO10 — Variables affecting output #/lesson/variables
+- [x] BIO11 — Variables affecting output #/lesson/variables
+- [x] BIO12 — Variables affecting output #/lesson/variables
+- [x] BIO13 — Variables affecting output #/lesson/variables
+- [x] BIO14 — Variables affecting output #/lesson/variables
+- [x] BIO14B — Variables affecting output #/lesson/variables
+- [x] BIO14C — Variables affecting output #/lesson/variables
+- [x] BIO15 — Conventional vs. constant-voltage generators #/lesson/constant-voltage
+- [x] BIO16 — Conventional vs. constant-voltage generators #/lesson/constant-voltage
+- [x] BIO17 — Conventional vs. constant-voltage generators #/lesson/constant-voltage
+- [x] BIO18 — Conventional vs. constant-voltage generators #/lesson/constant-voltage
+- [x] BIO19 — Conventional vs. constant-voltage generators #/lesson/constant-voltage
+- [x] BIO20 — Conventional vs. constant-voltage generators #/lesson/constant-voltage
+- [x] BIO21 — Conventional vs. constant-voltage generators #/lesson/constant-voltage
+- [x] BIO22 — Conventional vs. constant-voltage generators #/lesson/constant-voltage
+- [x] BIO23 — Conventional vs. constant-voltage generators #/lesson/constant-voltage
+- [x] BIO24 — Conventional vs. constant-voltage generators #/lesson/constant-voltage
+- [x] BIO25 — Conventional vs. constant-voltage generators #/lesson/constant-voltage
+- [x] BIO26 — Conventional vs. constant-voltage generators #/lesson/constant-voltage
+- [x] BIO27 — Basic design and features #/lesson/pad-design
+- [x] BIO28 — Basic design and features #/lesson/pad-design
+- [x] BIO29 — Basic design and features #/lesson/pad-design
+- [x] BIO30 — Basic design and features #/lesson/pad-design
+- [x] BIO31 — Basic design and features #/lesson/pad-design
+- [x] BIO32 — Basic design and features #/lesson/pad-design
+- [x] BIO33 — Contact integrity monitors #/lesson/contact-monitors
+- [x] BIO34 — Contact integrity monitors #/lesson/contact-monitors
+- [x] BIO35 — Contact integrity monitors #/lesson/contact-monitors
+- [x] BIO36 — Other safety monitors #/lesson/safety-monitors
+- [ ] BIO37 — Archive
+- [x] BIO38 — Other safety monitors #/lesson/safety-monitors
+- [x] BIO39 — Other safety monitors #/lesson/safety-monitors
+- [x] BIO40 — Other safety monitors #/lesson/safety-monitors
+- [x] BIO41 — Equipment safety standards #/lesson/safety-standards
+- [x] BIO42 — Equipment safety standards #/lesson/safety-standards
+- [x] BIO43 — Equipment safety standards #/lesson/safety-standards
+- [x] BIO44 — Equipment safety standards #/lesson/safety-standards
+- [x] BIO45 — Equipment safety standards #/lesson/safety-standards
+- [x] BIO46 — Equipment safety standards #/lesson/safety-standards
+- [x] BIO47 — Equipment safety standards #/lesson/safety-standards
+- [x] BIOMED — The interactive electrosurgical unit #/esu
+- [ ] CCN — course-completion code
+- [x] CLIN1 — Cutting #/case/or1
+- [x] CLIN2 — Cutting #/case/or1
+- [x] CLIN3 — Cutting #/case/or1
+- [x] CLIN4 — Cutting #/case/or1
+- [x] CLIN5 — Cutting #/case/or1
+- [x] CLIN6 — Cutting #/case/or1
+- [x] CLIN7 — Desiccation and fulguration #/case/desfulg
+- [x] CLIN8 — Desiccation and fulguration #/case/desfulg
+- [x] CLIN9 — Desiccation and fulguration #/case/desfulg
+- [x] CLIN10 — Desiccation and fulguration #/case/desfulg
+- [x] CLIN11 — Desiccation and fulguration #/case/desfulg
+- [x] CLIN12 — Desiccation and fulguration #/case/desfulg
+- [x] CLIN13 — Desiccation and fulguration #/case/desfulg
+- [x] CLIN14 — Monopolar electrode types #/lesson/monopolar
+- [x] CLIN15 — Monopolar electrode types #/lesson/monopolar
+- [x] CLIN16 — Monopolar electrode types #/lesson/monopolar
+- [x] CLIN17 — Bipolar electrosurgery #/case/bipolar
+- [x] CLIN18 — Bipolar electrosurgery #/case/bipolar
+- [x] CLIN19 — Bipolar electrosurgery #/case/bipolar
+- [x] CLIN20 — Bipolar electrosurgery #/case/bipolar
+- [x] CLIN21 — Bipolar electrosurgery #/case/bipolar
+- [x] CLIN22 — Bipolar electrosurgery #/case/bipolar
+- [x] CLIN23 — Bipolar electrosurgery #/case/bipolar
+- [x] CLIN24 — Bipolar electrosurgery #/case/bipolar
+- [x] CLIN25 — Bipolar electrosurgery #/case/bipolar
+- [x] CLIN26 — Preparation and setup #/case/preparation
+- [x] CLIN27 — Preparation and setup #/case/preparation
+- [x] CLIN28 — Preparation and setup #/case/preparation
+- [x] CLIN29 — Preparation and setup #/case/preparation
+- [x] CLIN30 — Preparation and setup #/case/preparation
+- [x] CLIN31 — Preparation and setup #/case/preparation
+- [x] CLIN32 — The dispersive electrode #/lesson/dispersive-electrode
+- [x] CLIN33 — The dispersive electrode #/lesson/dispersive-electrode
+- [x] CLIN34 — The dispersive electrode #/lesson/dispersive-electrode
+- [x] CLIN35 — The dispersive electrode #/lesson/dispersive-electrode
+- [x] CLIN36 — The dispersive electrode #/lesson/dispersive-electrode
+- [x] CLIN37 — The dispersive electrode #/lesson/dispersive-electrode
+- [x] CLIN38 — The dispersive electrode #/lesson/dispersive-electrode
+- [x] CLIN39 — The dispersive electrode #/lesson/dispersive-electrode
+- [x] CLIN40 — The dispersive electrode #/lesson/dispersive-electrode
+- [x] CLIN41 — The dispersive electrode #/lesson/dispersive-electrode
+- [x] CLIN42 — The dispersive electrode #/lesson/dispersive-electrode
+- [x] CLIN43 — The dispersive electrode #/lesson/dispersive-electrode
+- [x] CLIN44 — The dispersive electrode #/lesson/dispersive-electrode
+- [x] CLIN45 — The dispersive electrode #/lesson/dispersive-electrode
+- [x] CLIN46 — Contact quality monitors #/case/contact-quality
+- [x] CLIN47 — Contact quality monitors #/case/contact-quality
+- [x] CLIN47A — Contact quality monitors #/case/contact-quality
+- [x] CLIN48 — Contact quality monitors #/case/contact-quality
+- [x] CLIN49 — Alternate ground site burns #/lesson/alternate-site-burns
+- [x] CLIN50 — Alternate ground site burns #/lesson/alternate-site-burns
+- [x] CLIN51 — Alternate ground site burns #/lesson/alternate-site-burns
+- [x] CLIN52 — Alternate ground site burns #/lesson/alternate-site-burns
+- [x] CLIN53 — Interference with other devices #/case/other-devices
+- [x] CLIN54 — Interference with other devices #/case/other-devices
+- [x] CLIN55 — Interference with other devices #/case/other-devices
+- [x] CLIN56 — Interference with other devices #/case/other-devices
+- [x] CLIN57 — Interference with other devices #/case/other-devices
+- [x] CLIN58 — Interference with other devices #/case/other-devices
+- [x] CLIN59 — Interference with other devices #/case/other-devices
+- [x] CLIN60 — Interference with other devices #/case/other-devices
+- [x] CLIN61 — Interference with other devices #/case/other-devices
+- [x] CLIN62 — Interference with other devices #/case/other-devices
+- [x] CLIN63 — Interference with other devices #/case/other-devices
+- [x] CLIN64 — Electrosurgical applications in laparoscopy #/lesson/laparoscopy
+- [x] CLIN65 — Electrosurgical applications in laparoscopy #/lesson/laparoscopy
+- [x] CLIN66 — Electrosurgical applications in laparoscopy #/lesson/laparoscopy
+- [x] CLIN67 — Uniqueness #/case/uniqueness
+- [x] CLIN68 — Insulation failure #/lesson/insulation-failure
+- [x] CLIN69 — Insulation failure #/lesson/insulation-failure
+- [x] CLIN70 — Insulation failure #/lesson/insulation-failure
+- [x] CLIN71 — Insulation failure #/lesson/insulation-failure
+- [x] CLIN72 — Insulation failure #/lesson/insulation-failure
+- [x] CLIN73 — Insulation failure #/lesson/insulation-failure
+- [x] CLIN74 — Insulation failure #/lesson/insulation-failure
+- [x] CLIN75 — Insulation failure #/lesson/insulation-failure
+- [x] CLIN76 — Insulation failure #/lesson/insulation-failure
+- [x] CLIN77 — Insulation failure #/lesson/insulation-failure
+- [x] CLIN78 — Insulation failure #/lesson/insulation-failure
+- [x] CLIN79 — Insulation failure #/lesson/insulation-failure
+- [x] CLIN80 — Insulation failure #/lesson/insulation-failure
+- [x] CLIN81 — Direct coupling #/lesson/direct-coupling
+- [ ] CLIN82 — Archive
+- [x] CLIN83 — Direct coupling #/lesson/direct-coupling
+- [x] CLIN84 — Direct coupling #/lesson/direct-coupling
+- [x] CLIN85 — Direct coupling #/lesson/direct-coupling
+- [x] CLIN86 — Direct coupling #/lesson/direct-coupling
+- [x] CLIN87 — Capacitive coupling #/lesson/capacitive-coupling
+- [x] CLIN88 — Capacitive coupling #/lesson/capacitive-coupling
+- [x] CLIN89 — Capacitive coupling #/lesson/capacitive-coupling
+- [x] CLIN90 — Capacitive coupling #/lesson/capacitive-coupling
+- [x] CLIN90B — Capacitive coupling #/lesson/capacitive-coupling
+- [x] CLIN91 — Capacitive coupling #/lesson/capacitive-coupling
+- [x] CLIN91B — Capacitive coupling #/lesson/capacitive-coupling
+- [x] CLIN92 — Capacitive coupling #/lesson/capacitive-coupling
+- [x] CLIN92B — Capacitive coupling #/lesson/capacitive-coupling
+- [x] CLIN93 — Capacitive coupling #/lesson/capacitive-coupling
+- [ ] CLIN94 — Archive
+- [ ] CLIN95 — Archive
+- [x] CLIN96 — Capacitive coupling #/lesson/capacitive-coupling
+- [x] CLIN97 — Capacitive coupling #/lesson/capacitive-coupling
+- [x] CLIN98 — Capacitive coupling #/lesson/capacitive-coupling
+- [x] CLIN99 — Capacitive coupling #/lesson/capacitive-coupling
+- [x] CLIN100 — Capacitive coupling #/lesson/capacitive-coupling
+- [ ] CMA — Archive
+- [x] CREDITS — Credits #/credits
+- [x] INT1 — Instructions for use #/lesson/instructions
+- [x] INT2 — Instructions for use #/lesson/instructions
+- [x] INT3 — Instructions for use #/lesson/instructions
+- [x] INT4 — Instructions for use #/lesson/instructions
+- [x] INT5 — Instructions for use #/lesson/instructions
+- [x] INT6 — Instructions for use #/lesson/instructions
+- [x] INT7 — Instructions for use #/lesson/instructions
+- [x] INT8 — Instructions for use #/lesson/instructions
+- [x] INT9 — Instructions for use #/lesson/instructions
+- [x] INT10 — Instructions for use #/lesson/instructions
+- [ ] INTER — Archive
+- [ ] INTRO — sponsor/logo splash (LOGO.mp4)
+- [x] LEC1 — The electric circuit #/lesson/electric-circuit
+- [x] LEC2 — The electric circuit #/lesson/electric-circuit
+- [x] LEC3 — The electric circuit #/lesson/electric-circuit
+- [x] LEC4 — Ohm's law #/lesson/ohms
+- [x] LEC5 — Ohm's law #/lesson/ohms
+- [ ] LEC6 — Archive
+- [x] LEC7 — Ohm's law #/lesson/ohms
+- [x] LEC8 — Analogy of the electric circuit #/lesson/analogy
+- [x] LEC9 — Analogy of the electric circuit #/lesson/analogy
+- [x] LEC10 — Analogy of the electric circuit #/lesson/analogy
+- [x] LEC11 — Analogy of the electric circuit #/lesson/analogy
+- [x] LEC12 — Analogy of the electric circuit #/lesson/analogy
+- [x] LEC13 — Preferential flow of current #/lesson/preferential-flow
+- [x] LEC14 — Preferential flow of current #/lesson/preferential-flow
+- [x] LEC15 — Preferential flow of current #/lesson/preferential-flow
+- [x] LEC16 — Preferential flow of current #/lesson/preferential-flow
+- [x] LEC17 — Preferential flow of current #/lesson/preferential-flow
+- [x] LEC18 — Preferential flow of current #/lesson/preferential-flow
+- [x] LEC19 — The electrosurgical circuit #/lesson/circuit
+- [x] LEC20 — The electrosurgical circuit #/lesson/circuit
+- [x] LEC21 — The electrosurgical circuit #/lesson/circuit
+- [x] LEC22 — The electrosurgical circuit #/lesson/circuit
+- [x] LEC23 — The electrosurgical circuit #/lesson/circuit
+- [x] LEC24 — The electrosurgical circuit #/lesson/circuit
+- [x] LEC25 — Heat transfer #/lesson/heat-transfer
+- [x] LEC26 — Resistance and heat #/lesson/resistance-heat
+- [x] LEC27 — Resistance and heat #/lesson/resistance-heat
+- [x] LEC28 — Heat generation in tissue #/lesson/heat-generation
+- [x] LEC29 — Heat generation in tissue #/lesson/heat-generation
+- [x] LEC30 — Heat generation in tissue #/lesson/heat-generation
+- [x] LEC31 — Heat generation in tissue #/lesson/heat-generation
+- [x] LEC32 — Heat generation in tissue #/lesson/heat-generation
+- [x] LEC33 — The bioheat equation #/lesson/bioheat
+- [x] LEC34 — The bioheat equation #/lesson/bioheat
+- [x] LEC35 — The human nervous system #/lesson/nervous-system
+- [x] LEC36 — The human nervous system #/lesson/nervous-system
+- [x] LEC37 — Current in terms of magnitude and frequency #/lesson/magnitude-frequency
+- [x] LEC38 — Current in terms of magnitude and frequency #/lesson/magnitude-frequency
+- [x] LEC39 — Current in terms of magnitude and frequency #/lesson/magnitude-frequency
+- [x] LEC40 — Current in terms of magnitude and frequency #/lesson/magnitude-frequency
+- [x] LEC41 — Demonstrations #/lesson/demonstrations
+- [x] LEC42 — Demonstrations #/lesson/demonstrations
+- [x] LEC43 — Capacitance #/lesson/capacitance
+- [x] LEC44 — Capacitance #/lesson/capacitance
+- [x] LEC45 — Capacitance #/lesson/capacitance
+- [x] LEC46 — Capacitance #/lesson/capacitance
+- [x] LEC47 — Capacitance #/lesson/capacitance
+- [x] LEC48 — Capacitance #/lesson/capacitance
+- [x] LEC49 — Capacitance #/lesson/capacitance
+- [x] LEC50 — Capacitance #/lesson/capacitance
+- [x] LEC51 — Capacitance #/lesson/capacitance
+- [x] LEC52 — Capacitance #/lesson/capacitance
+- [x] LEC53 — Capacitance #/lesson/capacitance
+- [x] LEC54 — Capacitance #/lesson/capacitance
+- [x] LEC55 — Capacitance #/lesson/capacitance
+- [x] LEC56 — Capacitance #/lesson/capacitance
+- [x] LECB — Ohm's law #/lesson/ohms
+- [ ] MACAES1 — Mac copy
+- [ ] MACAES1A — Mac copy
+- [ ] MACAES2 — Mac copy
+- [ ] MACAES3 — Mac copy
+- [ ] MACINSTL — Mac installer
+- [ ] MACINTRO — Mac copy
+- [ ] MACMENU — Mac copy
+- [ ] MACPASS — Mac copy
+- [ ] MACQUIT — Mac copy
+- [ ] MACSTART — Mac copy
+- [ ] MENU — main + area menus (MENU.mp4, OPENING.m4a)
+- [ ] PASSWORD — sign-in
+- [x] PLUME — Electrosurgical plume #/case/plume
+- [x] PLUME2 — Electrosurgical plume #/case/plume
+- [x] PLUME3 — Electrosurgical plume #/case/plume
+- [x] PLUME4 — Electrosurgical plume #/case/plume
+- [x] PLUME5 — Electrosurgical plume #/case/plume
+- [ ] QUIT — quit screen (-> BIB1 -> CREDITS)
+- [x] QUIZ — The Fundamentals exam #/quiz/hall
+- [x] QUIZ2 — The Technical exam #/quiz/lab
+- [x] QUIZ3 — The Clinical Aspects exam #/quiz/or
+- [ ] START — loader
+- [x] TERMS — Glossary of terms #/glossary
+- [x] URO1 — Electrosurgical applications in urology #/lesson/urology
+- [x] URO2 — Electrosurgical applications in urology #/lesson/urology
+- [x] URO3 — Electrosurgical applications in urology #/lesson/urology
+- [x] URO4 — Electrosurgical applications in urology #/lesson/urology
+- [x] URO5 — Electrosurgical applications in urology #/lesson/urology
+- [x] URO6 — Electrosurgical applications in urology #/lesson/urology
+- [x] URO7 — Electrosurgical applications in urology #/lesson/urology
+- [x] URO8 — Electrosurgical applications in urology #/lesson/urology
+- [x] URO9 — Electrosurgical applications in urology #/lesson/urology
+- [x] URO10 — Electrosurgical applications in urology #/lesson/urology
+- [x] URO11 — Electrosurgical applications in urology #/lesson/urology
+- [x] URO12 — Electrosurgical applications in urology #/lesson/urology
+- [x] URO13 — Electrosurgical applications in urology #/lesson/urology
+
+Checked means the source movie maps to a phone route, not that each internal frame or interaction was independently verified.
